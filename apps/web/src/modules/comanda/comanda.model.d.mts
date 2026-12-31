@@ -1,0 +1,10 @@
+import type { LinhaRascunhoPedido } from '../pedidos/pedido41d.model.mjs';
+export const MAX_LINHAS_COMANDA:number;
+export function chaveComanda(uid:string,estabelecimentoId:string):string;
+export function validarLinhasComanda(linhas:LinhaRascunhoPedido[],estabelecimentoId:string):LinhaRascunhoPedido[];
+export function lerComanda(sessao:Storage|null,chave:string,estabelecimentoId:string):LinhaRascunhoPedido[];
+export function gravarComanda(sessao:Storage|null,chave:string,linhas:LinhaRascunhoPedido[],estabelecimentoId:string):void;
+export function adicionarComanda(linhas:LinhaRascunhoPedido[],nova:LinhaRascunhoPedido,estabelecimentoId:string):LinhaRascunhoPedido[];
+export function alterarQuantidadeComanda(linhas:LinhaRascunhoPedido[],chaveLocal:string,quantidade:number,estabelecimentoId:string):LinhaRascunhoPedido[];
+export function quantidadeComanda(linhas:readonly LinhaRascunhoPedido[]):number;
+export function totalComanda(linhas:readonly LinhaRascunhoPedido[]):number|null;

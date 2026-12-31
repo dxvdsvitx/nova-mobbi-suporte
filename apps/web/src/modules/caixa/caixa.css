@@ -1,0 +1,57 @@
+/* V137A: layout local. Controles, status e modais pertencem ao DS. */
+.web-caixa-inicio{display:grid;align-content:start;gap:18px;max-width:var(--mobbi-page-max-width);min-width:0;}
+.web-caixa-painel{width:100%;max-width:760px;box-sizing:border-box;display:grid;gap:14px;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);padding:18px 20px;background:var(--mobbi-surface);min-width:0;}
+.web-caixa-descricao,.web-caixa-status-texto p{margin:0;color:var(--mobbi-text-secondary);font-size:13px;line-height:1.5;}
+.web-caixa-status{display:flex;align-items:center;gap:12px;min-width:0;}
+.web-caixa-icone{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:var(--mobbi-radius-sm);background:var(--mobbi-surface-soft);color:var(--mobbi-text-secondary);}
+.web-caixa-icone.is-open{background:var(--mobbi-success-soft);color:var(--mobbi-success);}
+.web-caixa-status-texto{display:grid;gap:3px;flex:1;min-width:0;}
+.web-caixa-status-texto strong{font-size:15px;}
+.web-caixa-acao{flex:none;}
+.web-caixa-dados{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px 0 0;border-top:1px solid var(--mobbi-border);}
+.web-caixa-dados dt{font-size:12px;color:var(--mobbi-text-secondary);margin-bottom:3px;}
+.web-caixa-dados dd{margin:0;font-size:13px;font-weight:600;overflow-wrap:anywhere;}
+.web-caixa-rodape{border-top:1px solid var(--mobbi-border);padding-top:8px;}
+.web-caixa-rodape>span{font-size:11px;color:var(--mobbi-text-secondary);}
+.web-caixa-indicador{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;}
+.web-caixa-ponto{width:7px;height:7px;border-radius:50%;background:var(--mobbi-text-muted);flex:none;}
+.web-caixa-ponto.is-open{background:var(--mobbi-success);}
+@media(max-width:600px){.web-caixa-inicio{gap:14px;}.web-caixa-painel{padding:14px;gap:12px;}.web-caixa-status{flex-wrap:wrap;}.web-caixa-status-texto{flex:1 1 calc(100% - 54px);}.web-caixa-acao{width:100%;}.web-caixa-dados{gap:10px;}}
+/* Fechamento: hierarquia compacta, baseada no resumo aprovado como referência. */
+.web-caixa-fechamento{display:grid;gap:14px;min-width:0;font-size:var(--mobbi-font-subtitle);line-height:1.45;}
+.web-caixa-fechamento-intro{margin:0;color:var(--mobbi-text-secondary);}
+.web-caixa-fechamento-secao{display:grid;gap:8px;min-width:0;}
+.web-caixa-fechamento-titulo{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.web-caixa-fechamento-titulo h3{font-size:var(--mobbi-font-table-header);font-weight:650;text-transform:uppercase;letter-spacing:.035em;color:var(--mobbi-text-secondary);margin:0;}
+.web-caixa-fechamento-titulo>span{color:var(--mobbi-text-secondary);font-size:var(--mobbi-font-helper);}
+.web-caixa-movimento,.web-caixa-vendas,.web-caixa-valores{margin:0;min-width:0;font-variant-numeric:tabular-nums;}
+.web-caixa-movimento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.web-caixa-movimento>div{display:grid;align-content:start;gap:4px;min-width:0;padding:9px 8px;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-sm);}
+.web-caixa-movimento dt{color:var(--mobbi-text-secondary);font-size:var(--mobbi-font-helper);overflow-wrap:anywhere;}
+.web-caixa-fechamento dd{margin:0;}
+.web-caixa-movimento dd{font-weight:650;font-size:var(--mobbi-font-body);}
+.web-caixa-vendas{padding:10px 12px;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-sm);background:var(--mobbi-brand-soft);}
+.web-caixa-vendas dt{font-weight:600;overflow-wrap:anywhere;}
+.web-caixa-vendas dd{margin-top:3px;font-size:var(--mobbi-font-number);font-weight:700;line-height:1.2;color:var(--mobbi-brand-primary-hover);overflow-wrap:anywhere;}
+.web-caixa-valores{display:grid;gap:0;padding:6px 12px;background:var(--mobbi-surface-soft);border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-sm);}
+.web-caixa-valores>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0;padding:6px 0;}
+.web-caixa-valores dt{color:var(--mobbi-text-secondary);min-width:0;overflow-wrap:anywhere;}
+.web-caixa-valores dd{color:var(--mobbi-text-secondary);font-weight:500;white-space:nowrap;flex:none;}
+.web-caixa-valores .web-caixa-pendentes dt,.web-caixa-valores .web-caixa-pendentes dd{color:var(--mobbi-text-primary);}
+.web-caixa-valores .web-caixa-pendentes dd{font-weight:650;}
+.web-caixa-pendente-titulo{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;}
+.web-caixa-pendentes-contagem{display:inline-block;padding:2px 5px;border-radius:var(--mobbi-radius-xs);background:var(--mobbi-warning-soft);color:var(--mobbi-warning);font-size:10px;line-height:1.3;font-weight:600;white-space:nowrap;}
+.web-caixa-valores small{display:block;margin-top:2px;color:var(--mobbi-text-secondary);font-size:var(--mobbi-font-helper);line-height:1.35;}
+.web-caixa-valores>.web-caixa-cancelados{border-top:1px solid var(--mobbi-border);margin-top:4px;padding-top:10px;}
+.web-caixa-movimento .web-caixa-valor-cancelado,.web-caixa-valores .web-caixa-valor-cancelado{color:var(--mobbi-danger);}
+.web-caixa-fechamento-nota{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-sm);background:var(--mobbi-surface-soft);color:var(--mobbi-text-secondary);font-size:var(--mobbi-font-helper);line-height:1.45;}
+.web-caixa-fechamento-nota svg{flex:none;margin-top:1px;color:var(--mobbi-brand-primary);}
+.web-caixa-fechamento-nota p{margin:0;}
+@media(max-width:700px){
+ .web-caixa-fechamento{gap:12px;}
+ .web-caixa-movimento{gap:6px;}
+ .web-caixa-movimento>div{padding:8px 6px;}
+ .web-caixa-valores{padding:5px 10px;}
+}
+@media(max-width:390px){.web-caixa-movimento{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:340px){.web-caixa-valores>div{flex-wrap:wrap;}}

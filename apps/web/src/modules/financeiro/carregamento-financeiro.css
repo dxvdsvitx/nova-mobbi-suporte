@@ -1,0 +1,2 @@
+.web-financeiro__carregamento{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 0;color:var(--mobbi-text-secondary);font-size:13px;line-height:1.4;min-width:0}
+@media(prefers-reduced-motion:reduce){.web-financeiro__carregamento>span[aria-hidden]{animation:none}}

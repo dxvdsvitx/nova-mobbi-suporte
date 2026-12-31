@@ -1,0 +1,281 @@
+/* Etapa 4.1A: apenas layout do módulo. Sem variantes locais de controles ou modais. */
+.web-pedidos { display:grid; align-content:start; gap:0; max-width:var(--mobbi-page-max-width); min-width:0; }
+.web-pedidos__header { display:flex; align-items:start; justify-content:space-between; flex-wrap:wrap; gap:16px; padding:0 0 18px; }
+.web-pedidos__heading { flex:1; min-width:220px; }
+.web-pedidos__heading p { margin:6px 0 0; color:var(--mobbi-text-secondary); font-size:13px; line-height:1.5; }
+.web-pedidos__header-actions { display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:10px; min-width:0; }
+/* Títulos das abas livres de controles: Toque mora exclusivamente no cabeçalho. */
+.web-pedidos__tabs-layout {min-width:0;max-width:100%;border-bottom:1px solid var(--mobbi-border);}
+.web-pedidos__tabs-layout > .mb-tabs {border-bottom:0;}
+.web-pedidos__toque-action {white-space:nowrap;}
+/* Button global possui um span interno: espaçar ícone e texto dentro dele, não no button. */
+.web-pedidos__toque-content, .web-pedidos__sound-switch-content {display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;}
+.web-pedidos__toque-content svg, .web-pedidos__sound-switch-content svg {flex:0 0 auto;}
+.web-pedidos__sound-modal {width:min(100%,420px);}
+.web-pedidos__sound-settings {display:grid; gap:12px;}
+.web-pedidos__sound-target {display:grid;gap:8px;padding-bottom:13px;border-bottom:1px solid var(--mobbi-border);min-width:0;}
+.web-pedidos__sound-delay {color:var(--mobbi-text-secondary);font-size:11px;line-height:1.4;}
+.web-pedidos__sound-intro {margin:0; font-size:13px; line-height:1.5; color:var(--mobbi-text-secondary);}
+.web-pedidos__sound-row {display:flex; align-items:center; justify-content:space-between; gap:14px;}
+.web-pedidos__sound-row-text {display:grid; gap:3px; font-size:13px;}
+.web-pedidos__sound-row-text small {font-size:12px; color:var(--mobbi-text-secondary);}
+.web-pedidos__sound-switch {white-space:nowrap;}
+.web-pedidos__sound-mode {display:grid; gap:8px;}
+.web-pedidos__sound-mode-label {font-size:13px; font-weight:650;}
+.web-pedidos__sound-choices {display:flex; gap:8px; flex-wrap:wrap;}
+.web-pedidos__sound-choice {flex:1; min-width:100px;}
+.web-pedidos__sound-note {margin:0; font-size:11px; line-height:1.45; color:var(--mobbi-text-secondary);}
+.web-pedidos__pending-fila { margin:0; padding:14px 4px; color:var(--mobbi-text-secondary); font-size:13px; line-height:1.5; }
+
+.web-pedidos__panel { min-width:0; background:var(--mobbi-surface); border:1px solid var(--mobbi-border); border-radius:0 0 var(--mobbi-radius-md) var(--mobbi-radius-md); padding:18px 20px 24px; }
+.web-pedidos__placeholder { margin-top:14px; padding:18px; border:1px dashed var(--mobbi-border-strong); border-radius:var(--mobbi-radius-sm); background:var(--mobbi-surface-soft); }
+.web-pedidos__placeholder strong { display:block; font-size:13px; font-weight:700; }
+.web-pedidos__placeholder p { margin:7px 0 0; color:var(--mobbi-text-secondary); font-size:13px; line-height:1.6; max-width:620px; }
+@media (max-width:700px) {
+  .web-pedidos__header { flex-direction:column; align-items:stretch; padding-bottom:14px; gap:12px; }
+  .web-pedidos__heading { min-width:0; }
+  .web-pedidos__header-actions { justify-content:flex-end; width:100%; gap:8px; }
+  .web-pedidos__tabs-layout > .mb-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;gap:0;width:100%;}
+  .web-pedidos__tabs-layout .mb-tabs__link {justify-content:center;min-height:44px;padding:8px 3px;text-align:center;white-space:normal;line-height:1.25;font-size:12px;}
+  .web-pedidos__toque-action {flex:0 0 auto;}
+  .web-pedidos__panel { padding:14px 12px 18px; }
+  .web-pedidos__placeholder { padding:14px; }
+  .web-pedidos__heading p { font-size:13px; }
+  .web-pedidos__sound-settings { gap:12px; }
+  .web-pedidos__sound-target {gap:7px;}
+}
+@media (max-width:360px) {
+  .web-pedidos__tabs-layout .mb-tabs__link {font-size:11px;padding-inline:2px;}
+}
+/* Pedidos etapa 2A — cards independentes, referência orders-ticket-row da V1.
+   Tokens e controles compartilhados da V2; nenhuma regra global de UI. */
+.web-pedidos__panel {padding:12px 0 0;border:0;border-radius:0;background:transparent;container-type:inline-size;}
+.web-pedidos__pending-fila {padding:20px;background:var(--mobbi-surface);border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);}
+.web-pedidos__lista {display:grid;gap:10px;min-width:0;}
+.web-pedidos__comanda {display:grid;grid-template-columns:minmax(180px,1.45fr) minmax(105px,.8fr) minmax(110px,.88fr) minmax(75px,.48fr) minmax(92px,.66fr) auto;gap:12px;align-items:center;padding:12px 14px;min-height:88px;min-width:0;border:1px solid var(--mobbi-border);border-radius:14px;background:var(--mobbi-surface);box-shadow:0 4px 14px rgb(63 43 91 / 3.5%);font-size:13px;}
+.web-pedidos__panel--cozinha .web-pedidos__comanda {grid-template-columns:minmax(180px,1.45fr) minmax(105px,.8fr) minmax(92px,.66fr) auto;}
+.web-pedidos__identidade {display:flex;align-items:center;gap:10px;min-width:0;}
+.web-pedidos__ticket {display:grid;place-items:center;min-width:48px;max-width:110px;min-height:32px;padding:6px 8px;border:0;border-radius:10px;background:var(--mobbi-brand-soft);color:var(--mobbi-brand-primary-hover);font-size:13px;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;flex-shrink:0;}
+.web-pedidos__identidade-texto,.web-pedidos__atendimento,.web-pedidos__pagamento {display:grid;justify-items:start;gap:3px;min-width:0;overflow-wrap:anywhere;}
+.web-pedidos__identidade-texto>strong {font-size:14px;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.web-pedidos__comanda small,.web-pedidos__detail small {font-size:12px;color:var(--mobbi-text-secondary);}
+.web-pedidos__itens-resumo {margin:0;font-size:12px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mobbi-text-secondary);}
+.web-pedidos__valor {display:grid;gap:3px;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.web-pedidos__valor strong {font-size:15px;}
+.web-pedidos__acoes {display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;}
+.web-pedidos__button-content {display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+.web-pedidos__comanda .web-pedidos__campo-label {display:block;font-size:11px;font-weight:550;color:color-mix(in srgb,var(--mobbi-text-muted) 80%,var(--mobbi-text-secondary));}
+.web-pedidos__situacao {display:flex;align-items:center;min-width:0;}
+.web-pedidos__card-topo {display:contents;}
+.web-pedidos__pagamento-status {display:inline-flex;order:-1;}
+/* Pedidos 2D — assinatura operacional inspirada na V1. O acento pertence
+   à situação do preparo, nunca ao pagamento. Sem novos estilos globais. */
+.web-pedidos__comanda[data-situacao="novo"] {--pedido-acento:var(--mobbi-brand-primary);}
+.web-pedidos__comanda[data-situacao="confirmado"] {--pedido-acento:#c47a24;}
+.web-pedidos__comanda[data-situacao="finalizado"] {--pedido-acento:#39a77b;}
+.web-pedidos__comanda[data-situacao="cancelado"] {--pedido-acento:var(--mobbi-danger);}
+.web-pedidos__comanda[data-situacao] {
+  border-color:color-mix(in srgb,var(--pedido-acento) 24%,var(--mobbi-border));
+  border-left:4px solid var(--pedido-acento);
+  box-shadow:0 3px 12px rgb(63 43 91 / 3.5%);
+}
+/* Variação compacta exclusivamente nas ações de comanda. Componentes e estados do DS mantidos. */
+.web-pedidos__acao-principal,.web-pedidos__acao-detalhes,.web-pedidos__acao-impressao {border-radius:var(--mobbi-radius-pill);}
+.web-pedidos__acao-detalhes {border-color:var(--mobbi-brand-ring);background:var(--mobbi-surface);color:var(--mobbi-brand-primary-hover);}
+@media (hover:hover) and (pointer:fine) {
+ .web-pedidos__acao-principal,.web-pedidos__acao-detalhes {min-height:var(--mobbi-control-height-compact);padding:0 12px;font-size:12px;}
+ .web-pedidos__acao-impressao {width:34px;height:34px;min-width:34px;min-height:34px;}
+}
+@media (pointer:coarse) {
+ .web-pedidos__acao-principal,.web-pedidos__acao-detalhes,.web-pedidos__acao-impressao {min-height:var(--mobbi-hit-area-min);}
+ .web-pedidos__acao-impressao {min-width:var(--mobbi-hit-area-min);}
+}
+.web-pedidos__mais {display:flex;justify-content:center;padding:14px;}
+.web-pedidos__empty {display:grid;gap:5px;text-align:center;padding:30px 12px;font-size:13px;background:var(--mobbi-surface);border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);}
+.web-pedidos__empty span {color:var(--mobbi-text-secondary);}
+.web-pedidos__preview {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 0;flex-wrap:wrap;}
+.web-pedidos__preview-actions {display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.web-pedidos__aviso-preview {display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;margin-top:10px;border:1px solid var(--mobbi-delete-border);border-radius:var(--mobbi-radius-md);background:var(--mobbi-surface);}
+.web-pedidos__aviso-preview>div {flex:1 1 200px;display:grid;gap:4px;font-size:13px;overflow-wrap:anywhere;}
+.web-pedidos__aviso-preview strong,.web-pedidos__cancel-resumo {color:var(--mobbi-danger);}
+.web-pedidos__aviso-preview small {color:var(--mobbi-text-secondary);}
+.web-pedidos__cancel-resumo {grid-column:1/-1;display:flex;align-items:start;gap:7px;border-top:1px solid var(--mobbi-border);padding-top:10px;font-size:12px;overflow-wrap:anywhere;}
+.web-pedidos__cancel-resumo svg {flex:none;}
+.web-pedidos__detail-modal {width:min(100%,660px);}
+.web-pedidos__detail {display:grid;gap:14px;min-width:0;font-size:13px;}
+.web-pedidos__detail-identidade {display:flex;align-items:center;gap:12px;}
+.web-pedidos__detail-identidade .web-pedidos__ticket {min-width:56px;min-height:40px;font-size:16px;}
+.web-pedidos__detail-identidade-texto {flex:1;display:grid;gap:4px;min-width:0;overflow-wrap:anywhere;}
+.web-pedidos__detail-identidade-texto>strong {font-size:17px;}
+.web-pedidos__detail-impressao {flex:none;align-self:flex-start;border-radius:var(--mobbi-radius-pill);color:var(--mobbi-text-secondary);}
+@media (hover:hover) and (pointer:fine) {.web-pedidos__detail-impressao {width:34px;height:34px;min-width:34px;min-height:34px;}}
+@media (pointer:coarse) {.web-pedidos__detail-impressao {min-width:var(--mobbi-hit-area-min);min-height:var(--mobbi-hit-area-min);}}
+.web-pedidos__detail-meta {display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--mobbi-text-secondary);}
+.web-pedidos__detail-data {display:flex;align-items:center;gap:7px;color:var(--mobbi-text-secondary);font-size:12px;}
+.web-pedidos__detail-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.web-pedidos__detail-grid--single {grid-template-columns:1fr;}
+.web-pedidos__detail-grid>div,.web-pedidos__detail-section {display:grid;gap:8px;min-width:0;overflow-wrap:anywhere;padding:12px;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);}
+.web-pedidos__detail-grid h3,.web-pedidos__detail-section h3 {display:flex;align-items:center;gap:7px;font-size:13px;margin:0;font-weight:700;}
+.web-pedidos__detail-grid h3 svg,.web-pedidos__detail-section h3 svg {color:var(--mobbi-brand-primary);flex:none;}
+.web-pedidos__detail-grid>div>strong {font-weight:400;color:var(--mobbi-text-primary);}
+.web-pedidos__detail-section h3 small {margin-left:auto;font-weight:400;}
+.web-pedidos__detail-section p,.web-pedidos__detail>p {margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;}
+.web-pedidos__detail-itens {display:grid;}
+.web-pedidos__detail-item {display:flex;align-items:start;gap:10px;padding:10px 0;border-bottom:1px solid var(--mobbi-border);}
+.web-pedidos__detail-item:last-child {border:0;padding-bottom:0;}
+.web-pedidos__detail-item>div {flex:1;display:grid;gap:4px;min-width:0;overflow-wrap:anywhere;}
+.web-pedidos__detail-item>span {white-space:nowrap;font-variant-numeric:tabular-nums;}
+.web-pedidos__quantidade {padding:5px 7px;background:var(--mobbi-brand-soft);color:var(--mobbi-brand-primary);border-radius:var(--mobbi-radius-sm);font-weight:700;}
+.web-pedidos__observacao {background:var(--mobbi-surface-soft);}
+.web-pedidos__cancel-detail {background:var(--mobbi-danger-soft);border-color:var(--mobbi-delete-border);}
+.web-pedidos__cancel-detail h3,.web-pedidos__cancel-detail h3 svg {color:var(--mobbi-danger);}
+.web-pedidos__detail-total {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.web-pedidos__detail-grand {padding:12px;border-radius:var(--mobbi-radius-md);background:var(--mobbi-surface-soft);font-size:15px;}
+.web-pedidos__detail-grand>strong:last-child {font-size:19px;}
+.web-pedidos__detail-note {line-height:1.4;}
+.web-pedidos__comanda-papel {display:grid;gap:10px;width:min(100%,280px);margin:auto;padding:15px;color:#17131e;background:#fff;border:1px dashed var(--mobbi-border-strong);overflow-wrap:anywhere;}
+.web-pedidos__comanda-papel>div {display:grid;gap:3px;padding-top:10px;border-top:1px dashed var(--mobbi-border-strong);}
+@container (max-width:1050px){
+ .web-pedidos__comanda,.web-pedidos__panel--cozinha .web-pedidos__comanda {grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;}
+ .web-pedidos__identidade {grid-column:1/-1;}
+ .web-pedidos__acoes {grid-column:2/-1;}
+ .web-pedidos__panel--cozinha .web-pedidos__acoes {grid-column:1/-1;}
+}
+@container (max-width:850px){
+ .web-pedidos__comanda,.web-pedidos__panel--cozinha .web-pedidos__comanda {grid-template-columns:repeat(3,minmax(0,1fr));gap:11px 12px;padding:12px;}
+ .web-pedidos__identidade {grid-column:1/-1;}
+ .web-pedidos__acoes {grid-column:1/-1;border-top:1px solid var(--mobbi-border);padding-top:10px;}
+ .web-pedidos__panel--cozinha .web-pedidos__atendimento {grid-column:1/-1;}
+}
+@container (max-width:500px){
+ .web-pedidos__comanda,.web-pedidos__panel--cozinha .web-pedidos__comanda {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+ .web-pedidos__valor {grid-column:1;text-align:left;display:grid;gap:3px;}
+ .web-pedidos__acoes {justify-content:flex-end;}
+ .web-pedidos__ticket {min-width:44px;min-height:32px;}
+ .web-pedidos__situacao {grid-column:2;justify-content:flex-start;}
+ .web-pedidos__panel--cozinha .web-pedidos__situacao {grid-column:1/-1;}
+}
+@media(max-width:500px){.web-pedidos__detail-grid {grid-template-columns:1fr;}.web-pedidos__detail-item {gap:7px;}.web-pedidos__detail-item>span:last-child {font-size:12px;}}
+
+/* Pedidos 2J — cabeçalho operacional inspirado na V1; controles DS. */
+.web-pedidos__origem-switch {display:inline-flex;justify-self:start;align-items:center;gap:2px;padding:3px;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-lg);background:var(--mobbi-surface);margin-bottom:12px;}
+.web-pedidos__origem-switch>button {min-width:78px;}
+@media(hover:hover) and (pointer:fine){.web-pedidos__origem-switch>button {min-height:32px;padding:0 14px;}}
+.web-pedidos__site-breve {min-height:260px;display:grid;align-content:center;justify-items:center;text-align:center;gap:10px;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);background:var(--mobbi-surface);padding:24px;}
+.web-pedidos__site-breve svg {color:var(--mobbi-brand-primary);}
+.web-pedidos__site-breve h2 {margin:0;font-size:17px;}
+.web-pedidos__site-breve span {color:var(--mobbi-text-secondary);font-size:12px;font-weight:600;}
+.web-pedidos__site-breve p {margin:0;max-width:390px;color:var(--mobbi-text-secondary);font-size:13px;line-height:1.5;}
+.web-pedidos__fila-cabecalho {display:grid;grid-template-columns:minmax(220px,1fr) minmax(300px,1.2fr);align-items:center;gap:16px;padding:14px 16px;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-lg) var(--mobbi-radius-lg) 0 0;background:var(--mobbi-surface);}
+.web-pedidos__fila-heading {display:grid;gap:5px;min-width:0;}
+.web-pedidos__eyebrow {display:flex;align-items:center;gap:7px;color:var(--mobbi-brand-primary);font-size:11px;font-weight:750;letter-spacing:.085em;text-transform:uppercase;}
+.web-pedidos__eyebrow::before {content:'';width:20px;height:2px;border-radius:2px;background:var(--mobbi-brand-500);flex:none;}
+.web-pedidos__fila-heading h2 {margin:0;font-size:19px;line-height:1.25;}
+.web-pedidos__fila-heading p {margin:0;font-size:12px;line-height:1.4;color:var(--mobbi-text-secondary);}
+.web-pedidos__filtros-barra {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:end;gap:12px;min-width:0;}
+.web-pedidos__busca,.web-pedidos__filtro-tipo {min-width:0;}
+.web-pedidos__busca svg {color:var(--mobbi-text-secondary);}
+.web-pedidos__filtros-mobile {display:none;}
+.web-pedidos__tabs-layout {padding:8px 10px;background:var(--mobbi-surface-soft);border:1px solid var(--mobbi-border);border-top:0;border-radius:0 0 var(--mobbi-radius-lg) var(--mobbi-radius-lg);}
+.web-pedidos__tabs-layout > .mb-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible;}
+.web-pedidos__tabs-layout .mb-tabs__link {justify-content:center;min-width:0;min-height:44px;border:1px solid transparent;border-radius:var(--mobbi-radius-md);padding:7px 8px;text-align:center;white-space:normal;}
+.web-pedidos__tab-label {display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;line-height:1.25;--pedido-tab-cor:var(--mobbi-brand-primary-hover);--pedido-tab-fundo:var(--mobbi-brand-soft);}
+.web-pedidos__tab-label[data-situacao="confirmado"] {--pedido-tab-cor:var(--mobbi-warning);--pedido-tab-fundo:var(--mobbi-warning-soft);}
+.web-pedidos__tab-label[data-situacao="finalizado"] {--pedido-tab-cor:var(--mobbi-success);--pedido-tab-fundo:var(--mobbi-success-soft);}
+.web-pedidos__tab-label[data-situacao="cancelado"] {--pedido-tab-cor:var(--mobbi-danger);--pedido-tab-fundo:var(--mobbi-danger-soft);}
+.web-pedidos__tab-count {display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:23px;height:23px;padding:0 5px;border-radius:var(--mobbi-radius-pill);background:var(--mobbi-action-secondary-hover);color:var(--mobbi-text-secondary);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;}
+.web-pedidos__tabs-layout .mb-tabs__link.is-active {border-color:var(--mobbi-brand-ring);background:var(--mobbi-brand-soft);color:var(--mobbi-brand-primary-hover);}
+.web-pedidos__tabs-layout .mb-tabs__link.is-active:has([data-situacao="confirmado"]) {background:var(--mobbi-warning-soft);color:var(--mobbi-warning);border-color:color-mix(in srgb,var(--mobbi-warning) 25%,transparent);}
+.web-pedidos__tabs-layout .mb-tabs__link.is-active:has([data-situacao="finalizado"]) {background:var(--mobbi-success-soft);color:var(--mobbi-success);border-color:color-mix(in srgb,var(--mobbi-success) 25%,transparent);}
+.web-pedidos__tabs-layout .mb-tabs__link.is-active:has([data-situacao="cancelado"]) {background:var(--mobbi-danger-soft);color:var(--mobbi-danger);border-color:color-mix(in srgb,var(--mobbi-danger) 25%,transparent);}
+.web-pedidos__tabs-layout .is-active .web-pedidos__tab-count {background:var(--pedido-tab-cor);color:var(--mobbi-on-brand);}
+.web-pedidos__contadores-nota {margin:6px 2px 0;color:var(--mobbi-text-secondary);font-size:11px;line-height:1.4;}
+@media (max-width:1000px){.web-pedidos__fila-cabecalho {grid-template-columns:1fr;gap:10px;}}
+@media (max-width:700px) {
+ .web-pedidos__fila-cabecalho {padding:12px;}
+ .web-pedidos__filtros-barra {grid-template-columns:minmax(0,1fr) auto;gap:8px;}
+ .web-pedidos__filtros-mobile {display:block;}
+ .web-pedidos__filtro-tipo {display:none;grid-column:1/-1;}
+ .web-pedidos__filtro-tipo[data-aberto="true"] {display:block;}
+ .web-pedidos__tabs-layout {padding:5px;}
+ .web-pedidos__tabs-layout > .mb-tabs {gap:3px;}
+ .web-pedidos__tabs-layout .mb-tabs__link {min-height:48px;padding:5px 2px;font-size:11px;}
+ .web-pedidos__tab-label {flex-direction:column;gap:4px;}
+ .web-pedidos__tab-count {min-width:20px;height:20px;font-size:10px;}
+}
+
+/* Refinamento: um único bloco de situação e pagamento, independente das
+   colunas inferiores. Sidebar aberta/fechada usa a largura útil do contêiner. */
+@media (min-width:701px) {
+ .web-pedidos__comanda>.web-pedidos__card-topo>.web-pedidos__situacao {justify-content:flex-end;gap:5px;flex-wrap:nowrap;white-space:nowrap;min-width:max-content;}
+ @container (min-width:1051px) {
+  .web-pedidos__comanda {grid-template-columns:minmax(180px,1.45fr) minmax(105px,.8fr) minmax(110px,.88fr) minmax(75px,.48fr) max-content auto;grid-template-areas:"identidade atendimento pagamento valor situacao acoes";}
+  .web-pedidos__panel--cozinha .web-pedidos__comanda {grid-template-columns:minmax(180px,1.45fr) minmax(105px,.8fr) max-content auto;grid-template-areas:"identidade atendimento situacao acoes";}
+ }
+ .web-pedidos__card-topo>.web-pedidos__identidade {grid-area:identidade;}
+ .web-pedidos__card-topo>.web-pedidos__situacao {grid-area:situacao;}
+ .web-pedidos__comanda>.web-pedidos__atendimento {grid-area:atendimento;}
+ .web-pedidos__comanda>.web-pedidos__pagamento {grid-area:pagamento;}
+ .web-pedidos__comanda>.web-pedidos__valor {grid-area:valor;}
+ .web-pedidos__comanda>.web-pedidos__acoes {grid-area:acoes;}
+ @container (max-width:1050px) {
+  .web-pedidos__comanda {grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.8fr) auto;grid-template-areas:"topo topo topo topo" "atendimento pagamento valor acoes";gap:6px 10px;padding:9px 12px;min-height:88px;}
+  .web-pedidos__comanda>.web-pedidos__card-topo {grid-area:topo;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 10px;min-width:0;}
+  .web-pedidos__card-topo>.web-pedidos__identidade {flex:1 1 135px;min-width:0;}
+  .web-pedidos__comanda>.web-pedidos__card-topo>.web-pedidos__situacao {flex:0 0 auto;margin-left:auto;max-width:100%;}
+  .web-pedidos__comanda>.web-pedidos__valor {min-width:0;white-space:normal;overflow-wrap:anywhere;}
+  .web-pedidos__comanda>.web-pedidos__acoes {border-top:0;padding-top:0;max-width:200px;min-width:0;justify-self:end;}
+  .web-pedidos__panel--cozinha .web-pedidos__comanda {grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"topo topo topo" "atendimento acoes acoes";gap:6px 10px;padding:9px 12px;}
+  .web-pedidos__panel--cozinha .web-pedidos__comanda>.web-pedidos__acoes {max-width:none;}
+ }
+ @container (max-width:559px) {
+  .web-pedidos__comanda[data-acao-principal="true"] {grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"topo topo topo" "atendimento pagamento valor" "acoes acoes acoes";}
+  .web-pedidos__panel--cozinha .web-pedidos__comanda[data-acao-principal="true"] {grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"topo topo" "atendimento acoes";}
+  .web-pedidos__comanda>.web-pedidos__acoes {max-width:none;}
+ }
+ @container (max-width:360px) {
+  .web-pedidos__comanda,.web-pedidos__comanda[data-acao-principal="true"] {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"topo topo" "atendimento pagamento" "valor valor" "acoes acoes";}
+  .web-pedidos__panel--cozinha .web-pedidos__comanda,.web-pedidos__panel--cozinha .web-pedidos__comanda[data-acao-principal="true"] {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"topo topo" "atendimento atendimento" "acoes acoes";}
+  .web-pedidos__comanda>.web-pedidos__card-topo>.web-pedidos__situacao {min-width:0;white-space:normal;}
+ }
+}
+@media (max-width:700px) {
+ .web-pedidos__comanda>.web-pedidos__card-topo {display:none;}
+}
+
+/* Pedidos 2F/2G/2H — densidade operacional desktop, sem reduzir alvos de toque.
+   A altura é mínima, não fixa: itens longos e motivos podem expandir o card. */
+@media (hover:hover) and (pointer:fine) {
+  @container (min-width:1051px) {
+    .web-pedidos__lista {gap:9px;}
+    .web-pedidos__comanda {min-height:90px;padding:10px 12px;gap:10px;line-height:1.3;}
+    .web-pedidos__comanda .web-pedidos__identidade {gap:8px;}
+    .web-pedidos__comanda .web-pedidos__ticket {min-width:44px;min-height:28px;padding:4px 7px;font-size:12px;}
+    .web-pedidos__comanda .web-pedidos__identidade-texto,
+    .web-pedidos__comanda .web-pedidos__atendimento,
+    .web-pedidos__comanda .web-pedidos__pagamento,
+    .web-pedidos__comanda .web-pedidos__valor {gap:3px;}
+    .web-pedidos__comanda .web-pedidos__identidade-texto>strong {font-size:13px;}
+    .web-pedidos__comanda .web-pedidos__identidade-texto>small {font-size:11px;line-height:1.35;}
+    .web-pedidos__comanda .web-pedidos__itens-resumo {font-size:11px;line-height:1.35;}
+    .web-pedidos__comanda .web-pedidos__campo-label {line-height:1.2;}
+    .web-pedidos__comanda .web-pedidos__valor strong {font-size:14px;}
+    .web-pedidos__comanda .web-pedidos__acoes {gap:5px;}
+    .web-pedidos__comanda .web-pedidos__acao-principal,
+    .web-pedidos__comanda .web-pedidos__acao-detalhes {min-height:32px;padding:0 10px;}
+    .web-pedidos__comanda .web-pedidos__acao-impressao {width:32px;height:32px;min-width:32px;min-height:32px;}
+    .web-pedidos__comanda .web-pedidos__cancel-resumo {padding-top:5px;line-height:1.3;}
+  }
+}
+
+/* 3CD-B: confirmação direta, sem card interno ou badges de transição. */
+.web-pedidos__confirm-modal {width:min(100%,440px);}
+.web-pedidos__confirm-content {gap:14px;}
+.web-pedidos__confirm-content p {margin:0;line-height:1.5;}
+.web-pedidos__confirm-resumo {display:grid;gap:4px;min-width:0;overflow-wrap:anywhere;}
+.web-pedidos__confirm-resumo strong {font-size:14px;}
+.web-pedidos__confirm-resumo small {line-height:1.45;}
+.web-pedidos__contadores-nota {display:block;color:var(--mobbi-text-secondary);font-size:11px;}
+.web-pedidos__confirm-actions {width:100%;display:flex;gap:8px;}
+.web-pedidos__confirm-actions> * {flex:1;min-width:0;white-space:normal;}
+

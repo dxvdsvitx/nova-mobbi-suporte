@@ -1,0 +1,11 @@
+export type CienciaRegistro={em:number;marcador?:string};
+export type CienciasNotificacoes=Record<string,CienciaRegistro>;
+export const COLECAO_CIENCIA:string;
+export const LIMITE_CIENCIAS:number;
+export function normalizarCiencias(v:unknown):CienciasNotificacoes;
+export function estaCiente(ciencias:CienciasNotificacoes|null|undefined,id:string):boolean;
+export function cienciaDe(ciencias:CienciasNotificacoes|null|undefined,id:string):CienciaRegistro|null;
+export function aplicarCiencia<T extends {id:string}>(avisos:T[],ciencias:CienciasNotificacoes|null|undefined):(T&{lida:boolean})[];
+export function registrarCiencia(anteriores:CienciasNotificacoes|null|undefined,ids:string[],opcoes?:{agora?:number;marcadores?:Record<string,string>}):CienciasNotificacoes;
+export function mesclarCiencias(anteriores:CienciasNotificacoes|null|undefined,novas:string[],visiveis:string[],opcoes?:{agora?:number}):CienciasNotificacoes;
+export function visivelAposCiencia(aviso:{id:string;tipo:string}|null|undefined,ciencias:CienciasNotificacoes|null|undefined):boolean;

@@ -1,0 +1,1 @@
+export function criarDeliveryContingenciaSDK(args:unknown):{cancelar(p:unknown,esperada:{ativa:boolean;versao:number},recibo?:unknown):Promise<any>;politica():Promise<{ativa:boolean;versao:number}>;migrarCorridasCanonicas(esperada:{ativa:boolean;versao:number}):Promise<number>;executar(p:unknown,esperada:{ativa:boolean;versao:number}):Promise<any>};

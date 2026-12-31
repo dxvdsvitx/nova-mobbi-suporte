@@ -1,0 +1,145 @@
+body.mobbi-loader-travado {
+  overflow: hidden !important;
+}
+
+.mobbi-splash-overlay,
+.mobbi-loading-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999999;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.mobbi-splash-overlay {
+  background: radial-gradient(circle at center, #ffffff 0%, #fbf8ff 52%, #f4efff 100%);
+}
+
+.mobbi-loading-overlay {
+  background: rgba(248, 246, 252, 0.88);
+  backdrop-filter: blur(6px);
+}
+
+.mobbi-splash-overlay.saindo,
+.mobbi-loading-overlay.saindo {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.mobbi-splash-conteudo,
+.mobbi-loading-conteudo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.mobbi-splash-conteudo {
+  gap: 18px;
+}
+
+.mobbi-loading-conteudo {
+  gap: 20px;
+}
+
+.mobbi-splash-logo {
+  width: min(360px, 70vw);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 18px 45px rgba(109, 61, 255, 0.18));
+}
+
+.mobbi-splash-texto,
+.mobbi-loading-texto {
+  color: #7540e8;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.mobbi-splash-texto {
+  font-size: 15px;
+  opacity: 0;
+  animation: mobbiTextoEntrada 0.35s ease 0.85s forwards;
+}
+
+.mobbi-loading-texto {
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.mobbi-splash-letter {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mobbiSplashLetter 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+.mobbi-splash-drop {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: mobbiSplashDrop 0.32s cubic-bezier(0.34, 1.25, 0.64, 1) forwards;
+}
+
+@keyframes mobbiSplashLetter {
+  0% { opacity: 0; transform: translateY(13px) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes mobbiSplashDrop {
+  0% { opacity: 0; transform: scale(0); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes mobbiTextoEntrada {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.mobbi-loading-liquid {
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+  border-radius: 30px;
+  overflow: hidden;
+  border: 1.5px solid rgba(186, 152, 242, 0.26);
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 8px 32px rgba(116, 64, 242, 0.11),
+    0 2px 6px rgba(116, 64, 242, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.mobbi-loading-svg {
+  display: block;
+  width: 120px;
+  height: 120px;
+}
+
+@media (max-width: 640px) {
+  .mobbi-splash-logo {
+    width: min(290px, 78vw);
+  }
+
+  .mobbi-loading-liquid,
+  .mobbi-loading-svg {
+    width: 112px;
+    height: 112px;
+    border-radius: 28px;
+  }
+
+  .mobbi-loading-texto {
+    font-size: 15px;
+  }
+}
+
+/* Mobbi 2: não gastar GPU com blur constante em celulares modestos. */
+@media (max-width: 700px) {
+  .mobbi-loading-overlay { backdrop-filter: none; }
+}
+/* A identidade animada original da Mobbi permanece ativa no Web e no Core.
+   A preferência de movimento do dispositivo não bloqueia splash nem loading;
+   manter a opção de acessibilidade explícita para etapa posterior, se necessária. */

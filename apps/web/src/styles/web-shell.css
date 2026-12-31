@@ -1,0 +1,26 @@
+/* Mobbi Web — superfície externa padrão das páginas autenticadas.
+   Não tingir o login, o Core, a barra superior nem os componentes internos.
+   O fundo aprovado deve valer para Início, Cardápio e novos módulos do Web. */
+.mobbi-shell--web .mobbi-shell__content {
+  background-color: #FCFBFE;
+}
+
+/* Sidebar branca aprovada, independentemente da rota ativa. */
+.mobbi-shell--web > .mobbi-shell__sidebar {
+  background-color: #FFFFFF;
+}
+
+/* PADRÃO PERMANENTE MOBBI — imagens por URL em superfícies de produto/serviço.
+   Manter imagem proporcional, preencher completamente a moldura e centralizar o corte.
+   Reutilizar a classe mobbi-image-cover nos próximos módulos com imagens por URL.
+   Não aplicar às logos, assinaturas ou documentos que exijam exibição integral. */
+.mobbi-image-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Marca fixa apenas no ambiente DEMO; sem interceptar cliques. */
+.web-demo-indicador{position:fixed;z-index:10000;bottom:4px;left:50%;transform:translateX(-50%);pointer-events:none;background:#fff4d7;color:#714b0b;border:1px solid #ecd69c;border-radius:4px;padding:3px 9px;font-size:11px;font-weight:600;line-height:1.2;white-space:nowrap}

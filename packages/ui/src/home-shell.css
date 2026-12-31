@@ -1,0 +1,123 @@
+/* Mobbi — Shell de início, compartilhado entre Web e Core. Sem cards no conteúdo. */
+.mobbi-shell { --shell-purple:#8950ef; --shell-border:#e8e4ee; --shell-sidebar-width:220px; display:flex; min-height:100dvh; width:100%; background:#fff; color:#241d2d; font-family:var(--mobbi-font),Inter,system-ui,sans-serif; }
+.mobbi-shell * { box-sizing:border-box; }
+.mobbi-shell.is-collapsed { --shell-sidebar-width:72px; }
+.mobbi-shell__sidebar { position:relative; width:var(--shell-sidebar-width); flex:0 0 var(--shell-sidebar-width); background:#faf9fc; border-right:1px solid var(--shell-border); display:flex; flex-direction:column; min-height:100dvh; transition:width .16s ease, flex-basis .16s ease; }
+.mobbi-shell__brand-row { display:flex; align-items:center; justify-content:center; gap:8px; height:64px; padding:0 16px; border-bottom:1px solid var(--shell-border); }
+.mobbi-shell__brand { width:124px; height:auto; max-height:56px; object-fit:contain; display:block; margin:0 auto; }
+.mobbi-shell__brand-icon { display:none; width:36px; height:36px; margin:0 auto; object-fit:contain; }
+.mobbi-shell__collapse, .mobbi-shell__icon-btn, .mobbi-shell__mobile-menu { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; flex:0 0 36px; border:1px solid #e3ddeb; border-radius:7px; background:#fff; color:#675b75; cursor:pointer; }
+.mobbi-shell__collapse:hover,.mobbi-shell__icon-btn:hover,.mobbi-shell__mobile-menu:hover { background:#f8f4fd; color:#7540e8; border-color:#d5c8e8; }
+.mobbi-shell__nav { padding:18px 12px; display:flex; flex-direction:column; gap:3px; }
+.mobbi-shell__nav-link { display:flex; align-items:center; gap:10px; min-height:44px; width:100%; border:1px solid transparent; border-radius:12px; padding:0 12px; color:#63596e; background:transparent; font:inherit; font-size:13px; font-weight:650; cursor:pointer; white-space:nowrap; }
+.mobbi-shell__nav-link svg { flex-shrink:0; }
+.mobbi-shell__nav-link:hover { background:#f0ebf8; }
+.mobbi-shell__nav-link.is-active { background:#f0eafd; border-color:#e6d7fb; color:#7135e4; font-weight:700; }
+.mobbi-shell__sidebar-bottom { margin-top:auto; padding:14px 16px; color:#a49aaf; font-size:10px; line-height:1.4; border-top:1px solid var(--shell-border); }
+.mobbi-shell.is-collapsed .mobbi-shell__brand { display:none; }
+.mobbi-shell.is-collapsed .mobbi-shell__brand-icon { display:block; }
+.mobbi-shell.is-collapsed .mobbi-shell__brand-row { padding:0 8px; height:64px; }
+.mobbi-shell.is-collapsed .mobbi-shell__nav { padding:18px 12px; }
+.mobbi-shell.is-collapsed .mobbi-shell__nav-link { justify-content:center; padding:0; }
+.mobbi-shell.is-collapsed .mobbi-shell__nav-link span,.mobbi-shell.is-collapsed .mobbi-shell__sidebar-bottom { display:none; }
+.mobbi-shell__workspace { flex:1; min-width:0; min-height:100dvh; }
+.mobbi-shell__topbar { height:64px; display:flex; align-items:center; padding:0 22px 0 16px; border-bottom:1px solid var(--shell-border); background:white; gap:10px; }
+.mobbi-shell__top-spacer { flex:1; min-width:0; }
+.mobbi-shell__top-actions { display:flex; align-items:center; gap:12px; position:relative; margin-left:auto; }
+/* Nivio: controle compacto 30x30, seta para a esquerda ao recolher. */
+.mobbi-shell__collapse--top { width:30px; height:30px; min-width:30px; min-height:30px; flex:0 0 30px; border-radius:6px; box-shadow:0 2px 8px rgb(20 22 40 / 7%); }
+.mobbi-shell__collapse--top svg { width:16px; height:16px; transform:rotate(180deg); }
+.mobbi-shell.is-collapsed .mobbi-shell__collapse--top svg { transform:none; }
+/* Nivio: sininho redondo 38x38; os outros botões continuam com seus estilos. */
+.mobbi-shell__icon-btn { min-width:42px; min-height:42px; }
+.mobbi-shell__top-actions > .mobbi-shell__icon-btn { width:38px; height:38px; min-width:38px; min-height:38px; flex:0 0 38px; border-radius:50%; background:#fff; }
+.mobbi-shell__icon-btn.is-selected { background:#f2eafb; color:#7135e4; }
+.mobbi-shell__account-tag { display:inline-flex; align-items:center; justify-content:center; min-height:26px; padding:0 10px; border:1px solid #e2dceb; border-radius:999px; background:#fff; color:#5a5066; font-size:11px; font-weight:720; line-height:1; white-space:nowrap; }
+.mobbi-shell__account-tag--core { color:#4f4660; }
+.mobbi-shell__avatar { display:grid; place-items:center; width:40px; height:40px; border:1px solid #d9c6ef; border-radius:50%; color:#7135e4; background:#fff; font-size:12px; line-height:1; font-weight:720; cursor:pointer; }
+.mobbi-shell__avatar:hover,.mobbi-shell__avatar.is-selected { background:#e8dcfa; }
+.mobbi-shell__content { padding:34px 34px 40px; min-height:calc(100dvh - 64px); background:#fff; }
+.mobbi-shell__content h1 { margin:0; font-size:21px; font-weight:730; color:#261e2f; letter-spacing:-.02em; }
+.mobbi-shell__popover { position:absolute; z-index:15; top:calc(100% + 13px); right:0; width:min(320px,calc(100vw - 28px)); background:#fff; border:1px solid #e5deed; border-radius:9px; box-shadow:0 13px 36px rgba(51,29,74,.12); overflow:hidden; }
+.mobbi-shell__popover-title { padding:15px 17px; border-bottom:1px solid #ede9f1; font-weight:690; font-size:14px; }
+.mobbi-shell__empty { margin:0; padding:22px 15px; text-align:center; font-size:13px; color:#81778a; }
+.mobbi-shell__popover--profile { right:0; padding:7px; }
+.mobbi-shell__profile-info { display:flex; flex-direction:column; gap:3px; padding:11px 10px 12px; border-bottom:1px solid #ede9f1; margin-bottom:5px; overflow:hidden; }
+.mobbi-shell__profile-info strong { font-size:13px; color:#33293e; }
+.mobbi-shell__profile-info span { font-size:12px; color:#807487; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mobbi-shell__popover--profile button { display:flex; align-items:center; gap:11px; width:100%; min-height:44px; border:0; border-radius:6px; color:#574c61; background:transparent; font:inherit; text-align:left; font-size:13px; cursor:pointer; padding:0 11px; }
+.mobbi-shell__popover--profile button:hover { color:#7540e8; background:#f8f4fe; }
+.mobbi-shell__mobile-menu { display:none; }
+.mobbi-shell__scrim { display:none; }
+@media (max-width:700px) {
+  .mobbi-shell__sidebar { position:fixed; z-index:22; inset:0 auto 0 0; width:min(265px,80vw); flex-basis:auto; box-shadow:0 8px 30px #21152f17; transform:translateX(-105%); transition:transform .16s ease; }
+  .mobbi-shell.drawer-open .mobbi-shell__sidebar { transform:translateX(0); }
+  .mobbi-shell__scrim { display:block; position:fixed; inset:0; z-index:21; background:rgba(23,16,32,.3); border:0; }
+  .mobbi-shell__mobile-menu { display:flex; width:44px; height:44px; flex:0 0 44px; }
+  .mobbi-shell__top-actions { gap:6px; }
+  .mobbi-shell__top-actions > .mobbi-shell__icon-btn { width:44px; height:44px; min-width:44px; min-height:44px; flex-basis:44px; }
+  .mobbi-shell__avatar { width:44px; height:44px; }
+  .mobbi-shell__popover--profile button { min-height:48px; }
+  .mobbi-shell__collapse--top, .mobbi-shell__account-tag, .mobbi-shell__plan-tag { display:none; }
+  .mobbi-shell__topbar { padding:0 12px; gap:7px; height:58px; }
+  .mobbi-shell__content { padding:20px 14px; min-height:calc(100dvh - 58px); }
+  .mobbi-shell__content h1 { font-size:20px; }
+  .mobbi-shell__sidebar .mobbi-shell__brand-row { display:flex; height:64px; padding:0 16px; }
+  .mobbi-shell__sidebar .mobbi-shell__brand, .mobbi-shell.is-collapsed .mobbi-shell__sidebar .mobbi-shell__brand { display:block; width:124px; max-height:56px; object-fit:contain; }
+  .mobbi-shell__sidebar .mobbi-shell__brand-icon, .mobbi-shell.is-collapsed .mobbi-shell__sidebar .mobbi-shell__brand-icon { display:none; }
+  .mobbi-shell__sidebar .mobbi-shell__nav { padding:18px 12px; }
+  /* O drawer mobile sempre exibe o menu completo, mesmo se o desktop estiver recolhido. */
+  .mobbi-shell__sidebar .mobbi-shell__nav-link,
+  .mobbi-shell.is-collapsed .mobbi-shell__sidebar .mobbi-shell__nav-link { justify-content:flex-start; padding:0 12px; }
+  .mobbi-shell__sidebar .mobbi-shell__nav-link > span:not(.mobbi-shell__nav-badge),
+  .mobbi-shell.is-collapsed .mobbi-shell__sidebar .mobbi-shell__nav-link > span:not(.mobbi-shell__nav-badge),
+  .mobbi-shell__sidebar .mobbi-shell__sidebar-bottom,
+  .mobbi-shell.is-collapsed .mobbi-shell__sidebar .mobbi-shell__sidebar-bottom { display:block; }
+}
+
+/* Links semânticos do Core, com URL própria e suporte ao histórico real. */
+.mobbi-shell__nav-link { text-decoration:none; }
+.mobbi-shell__nav-link:focus-visible { outline:2px solid var(--mobbi-brand-primary); outline-offset:2px; }
+
+/* V094 — marcador de unidades na comanda, sem confundir com pedidos recebidos. */
+.mobbi-shell__nav-link .mobbi-shell__nav-badge{display:grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border-radius:6px;background:#eee5fc;color:#7438d4;font-size:11px;font-weight:750;margin-left:auto;font-variant-numeric:tabular-nums;}
+.mobbi-shell.is-collapsed .mobbi-shell__nav-link .mobbi-shell__nav-badge{display:grid;position:absolute;margin:0;top:-6px;right:-6px;font-size:9px;min-width:17px;height:17px;padding:0 3px;}
+.mobbi-shell.is-collapsed .mobbi-shell__nav-link{position:relative;}
+@media(max-width:700px){.mobbi-shell.is-collapsed .mobbi-shell__nav-link .mobbi-shell__nav-badge{position:static;margin-left:auto;min-width:21px;height:21px;font-size:11px;padding:0 5px;}}
+
+.mobbi-shell__notification-trigger{position:relative;}
+.mobbi-shell__notification-badge{position:absolute;right:-5px;top:-5px;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;border:1px solid #fff;border-radius:99px;background:#7135e4;color:#fff;font-size:10px;font-weight:700;line-height:1;}
+
+/* Central Web: popover junto ao sininho, inclusive no mobile. Core preservado. */
+.mobbi-shell__notice-scrim,.mobbi-shell__notice-close{display:none;}
+.mobbi-shell__popover--notice-web{width:min(370px,calc(100vw - 24px));max-height:calc(100dvh - 82px);display:flex;flex-direction:column;right:0;top:calc(100% + 12px);}
+.mobbi-shell__popover--notice-web .mobbi-shell__popover-title{padding:8px 14px;min-height:44px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+@media(max-width:700px){
+ .mobbi-shell__popover--notice-web{position:absolute;inset:calc(100% + 11px) 0 auto auto;width:min(370px,calc(100vw - 24px));max-height:calc(100dvh - 78px);border-radius:10px;z-index:24;animation:mobbi-notice-from-top .14s ease-out;}
+ .mobbi-shell__popover--notice-web .mobbi-shell__popover-title{padding:2px 12px;}
+ .mobbi-shell__notice-close{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:7px;background:transparent;color:#675b75;cursor:pointer;}
+}
+@keyframes mobbi-notice-from-top{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.mobbi-shell__popover--notice-web{animation:none;}}
+
+/* Níveis contextuais: mesma superfície e mesmos links do menu principal. */
+.mobbi-shell__nav-level{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mobbi-shell__nav--context{min-width:0;overflow-x:clip}
+.mobbi-shell__nav-level--transition[data-level=context]{animation:mobbi-nav-enter .2s ease-out both}
+.mobbi-shell__nav-level--transition[data-level=principal]{animation:mobbi-nav-back .2s ease-out both}
+@keyframes mobbi-nav-enter{from{opacity:.35;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes mobbi-nav-back{from{opacity:.35;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+.mobbi-shell__nav-enter{display:flex;align-items:center;margin-left:auto}
+.mobbi-shell__nav-context-title{display:flex;align-items:center;gap:10px;padding:15px 12px 10px;margin-top:6px;border-top:1px solid var(--shell-border);font-size:13px;font-weight:700;color:var(--mobbi-brand-primary);min-width:0}
+.mobbi-shell__nav-context-title svg{flex-shrink:0}
+.mobbi-shell__nav-link[data-nav-back=true]{color:var(--mobbi-brand-primary);text-align:left}
+.mobbi-shell__nav--context .mobbi-shell__nav-link{white-space:normal;min-width:0;text-align:left;padding-block:8px}
+.mobbi-shell__nav--context .mobbi-shell__nav-link>span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.mobbi-shell__nav-link--blocked{opacity:.58;cursor:default}
+.mobbi-shell__nav-link--blocked:hover{background:transparent}
+@media(min-width:701px){
+ .mobbi-shell.is-collapsed .mobbi-shell__nav-context-title{justify-content:center;padding-inline:0}
+ .mobbi-shell.is-collapsed .mobbi-shell__nav-context-title span,.mobbi-shell.is-collapsed .mobbi-shell__nav-link--blocked>svg:last-child{display:none}
+}
+@media(max-width:700px){.mobbi-shell__nav--context{flex:1;min-height:0;overflow-y:auto}.mobbi-shell__nav-context-title{flex-shrink:0}}
+@media(prefers-reduced-motion:reduce){.mobbi-shell__nav-level--transition[data-level]{animation:none}}

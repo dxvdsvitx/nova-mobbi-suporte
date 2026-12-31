@@ -1,0 +1,403 @@
+/* V098 — pedido único: composição, revisão e total no mesmo modal. */
+.mobbi-comanda__trigger {
+  position:fixed;
+  right:max(12px,calc((100vw - var(--shell-sidebar-width, 0px) - 480px) / 2));
+  bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  z-index:18;box-sizing:border-box;
+  display:flex;align-items:center;gap:11px;
+  width:min(480px,calc(100vw - var(--shell-sidebar-width, 0px) - 24px));
+  min-height:70px;padding:9px 11px;
+  border:1px solid #c6b0ef;border-radius:11px;
+  background:#fff;color:var(--mobbi-text-primary);
+  box-shadow:0 3px 16px rgba(42,24,73,.12);
+}
+/* O SVG fornecido é uma máscara: nítido em qualquer escala e cor do tema. */
+.mobbi-comanda__symbol {display:inline-block;flex-shrink:0;background:currentColor;
+  -webkit-mask:url('/icons/icone-bloco-lapis.svg') center / contain no-repeat;
+  mask:url('/icons/icone-bloco-lapis.svg') center / contain no-repeat;}
+.mobbi-comanda__trigger-icon {display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;
+  background:#f1e8ff;border-radius:9px;color:var(--mobbi-brand-primary);}
+.mobbi-comanda__trigger-info {display:grid;gap:4px;flex:1;min-width:0;line-height:1.2;}
+.mobbi-comanda__trigger-info>strong {font-size:14px;font-weight:740;white-space:nowrap;}
+.mobbi-comanda__trigger-info>span {font-size:12px;color:var(--mobbi-text-secondary);font-variant-numeric:tabular-nums;line-height:1.35;}
+.mobbi-comanda__trigger-info b {color:var(--mobbi-brand-primary);font-weight:750;white-space:nowrap;}
+.mobbi-comanda__trigger-action {min-height:38px;flex-shrink:0;padding:0 13px;white-space:nowrap;font-size:12px;}
+/* Reserva espaço real na página, sem sobrepor os últimos controles ou listas do Web. */
+.mobbi-shell--web .mobbi-shell__content:has(.mobbi-comanda__trigger) {
+  padding-bottom:calc(125px + env(safe-area-inset-bottom,0px));
+}
+.mobbi-comanda__modal {width:min(100%,680px);}
+.mobbi-comanda__conteudo {display:grid;gap:13px;min-width:0;font-size:13px;}
+.mobbi-comanda__status {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;padding:0 0 1px;}
+.mobbi-comanda__status-texto {display:grid;gap:2px;}
+.mobbi-comanda__status-texto>strong {font-size:13px;color:var(--mobbi-text-primary);}
+.mobbi-comanda__status-count {font-size:11px;color:var(--mobbi-brand-primary);background:#f4edff;border:1px solid #e9dcff;border-radius:6px;padding:5px 9px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.mobbi-comanda__lista {display:grid;max-height:min(43dvh,390px);overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--mobbi-border);border-radius:9px;background:#fff;}
+.mobbi-comanda__linha {display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border-bottom:1px solid var(--mobbi-border);min-width:0;}
+.mobbi-comanda__linha:last-child {border-bottom:0;}
+.mobbi-comanda__linha>img,.mobbi-comanda__sem-foto {width:52px;height:52px;flex:0 0 52px;object-fit:cover;border-radius:7px;border:1px solid var(--mobbi-border);background:#faf9fc;}
+.mobbi-comanda__sem-foto {display:grid;place-items:center;color:#9389a0;}
+.mobbi-comanda__info {display:grid;align-content:start;gap:4px;min-width:0;flex:1;}
+.mobbi-comanda__info strong {font-size:13px;line-height:1.45;overflow-wrap:anywhere;}
+.mobbi-comanda__info small {font-size:11px;color:var(--mobbi-text-secondary);overflow-wrap:anywhere;}
+.mobbi-comanda__acoes {display:inline-flex;gap:0;align-items:center;justify-self:start;margin-top:4px;border:1px solid var(--mobbi-border);border-radius:7px;overflow:hidden;background:#fff;}
+.mobbi-comanda__acoes button {border:0;background:#f8f7fa;color:#342942;min-width:31px;height:30px;cursor:pointer;font-size:15px;}
+.mobbi-comanda__acoes button:hover:not(:disabled) {background:#efedf3;}
+.mobbi-comanda__acoes button:disabled {opacity:.38;cursor:not-allowed;}
+.mobbi-comanda__acoes output {min-width:36px;text-align:center;font-variant-numeric:tabular-nums;font-size:12px;}
+.mobbi-comanda__direita {margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:12px;min-width:0;align-self:stretch;}
+.mobbi-comanda__preco {font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mobbi-brand-primary);font-size:14px;}
+.mobbi-comanda__excluir {width:29px;height:29px;display:grid;place-items:center;background:transparent;border:1px solid transparent;border-radius:6px;color:var(--mobbi-text-secondary);cursor:pointer;}
+.mobbi-comanda__excluir:hover {background:#f7f6fa;border-color:var(--mobbi-border);color:#8b4359;}
+.mobbi-comanda__excluir:focus-visible,.mobbi-comanda__limpar:focus-visible,.mobbi-comanda__acoes button:focus-visible {outline:2px solid var(--mobbi-brand-primary);outline-offset:2px;}
+.mobbi-comanda__total {display:flex;justify-content:space-between;gap:10px 18px;align-items:center;padding:14px 15px;border:1px solid #e4dded;background:#f8f6fb;border-radius:9px;}
+.mobbi-comanda__total-texto {display:grid;gap:4px;min-width:0;}
+.mobbi-comanda__total-texto>strong {font-size:13px;font-weight:650;}
+.mobbi-comanda__total-valor {font-size:20px;font-variant-numeric:tabular-nums;color:var(--mobbi-brand-primary);white-space:nowrap;}
+.mobbi-comanda__rodape-nota {display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;}
+.mobbi-comanda__aviso {margin:0;color:var(--mobbi-text-secondary);font-size:11px;line-height:1.5;}
+.mobbi-comanda__limpar {background:none;border:0;color:var(--mobbi-text-secondary);font-size:12px;cursor:pointer;padding:3px 1px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;}
+.mobbi-comanda__limpar:hover {color:var(--mobbi-text-primary);}
+.mobbi-comanda__confirm-modal {width:min(100%,500px);}
+.mobbi-comanda__confirm-body {display:grid;gap:8px;font-size:14px;line-height:1.6;color:var(--mobbi-text-primary);}
+.mobbi-comanda__confirm-body p {margin:0;}
+.mobbi-comanda__confirm-body p+p {font-size:12px;color:var(--mobbi-text-secondary);}
+@media(max-width:700px) {
+  /* No mobile a sidebar vira drawer: centralizar na largura total da tela. */
+  .mobbi-comanda__trigger {left:50%;right:auto;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(480px,calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));}
+  .mobbi-shell--web .mobbi-shell__content:has(.mobbi-comanda__trigger) {padding-bottom:calc(136px + env(safe-area-inset-bottom,0px));}
+  /* Com teclado virtual aberto, não cobrir o campo em edição. */
+  .mobbi-shell__content:has(input:focus,textarea:focus,select:focus) .mobbi-comanda__trigger {display:none;}
+}
+@media(max-width:600px) {
+  /* V099: barra mobile mais presente e tocável sem deixar de ser compacta. */
+  .mobbi-comanda__trigger {width:min(480px,calc(100vw - 20px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));min-height:82px;padding:11px 12px;gap:10px;border-radius:13px;box-shadow:0 4px 14px rgba(42,24,73,.13);}
+  .mobbi-comanda__trigger-icon {width:46px;height:46px;flex-basis:46px;border-radius:10px;}
+  .mobbi-comanda__trigger-icon .mobbi-comanda__symbol {width:30px!important;height:30px!important;}
+  .mobbi-comanda__trigger-info {gap:5px;}
+  .mobbi-comanda__trigger-info>strong {font-size:15px;line-height:1.1;}
+  .mobbi-comanda__trigger-info>span {font-size:12px;line-height:1.3;}
+  .mobbi-comanda__trigger-subtotal {display:none;}
+  .mobbi-comanda__trigger-action {min-height:44px;padding:0 12px;font-size:12px;}
+  /* O modal principal reúne a revisão em menos altura; a lista rola se houver muitos itens. */
+  .mobbi-comanda__modal {max-height:calc(100dvh - 28px);}
+  .mobbi-comanda__modal > header {padding:9px 14px;}
+  .mobbi-comanda__modal > div {padding:13px 14px;gap:0;}
+  .mobbi-comanda__conteudo {gap:11px;}
+  .mobbi-comanda__status {padding:0;gap:8px;}
+  .mobbi-comanda__status-texto>strong {font-size:13px;}
+  .mobbi-comanda__status-count {padding:4px 8px;}
+  .mobbi-comanda__lista {max-height:min(35dvh,310px);}
+  .mobbi-comanda__linha {gap:10px;padding:10px;}
+  .mobbi-comanda__linha>img,.mobbi-comanda__sem-foto {width:44px;height:44px;flex-basis:44px;}
+  .mobbi-comanda__info {gap:3px;}
+  .mobbi-comanda__info strong {font-size:12px;line-height:1.35;}
+  .mobbi-comanda__acoes {margin-top:2px;}
+  .mobbi-comanda__preco {font-size:13px;}
+  .mobbi-comanda__total {padding:11px 12px;}
+  .mobbi-comanda__total-valor {font-size:19px;}
+  .mobbi-comanda__rodape-nota {align-items:center;gap:8px;}
+  .mobbi-comanda__aviso {font-size:10px;line-height:1.3;}
+  .mobbi-comanda__limpar {font-size:11px;}
+  /* Duas ações lado a lado; evita ocupar duas linhas inteiras. */
+  .mobbi-comanda__modal > footer {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:10px 14px;}
+  .mobbi-comanda__modal > footer > button {width:100%;min-width:0;min-height:46px;padding:0 8px;font-size:12px;white-space:normal;text-align:center;}
+}
+@media(max-width:360px) {
+  .mobbi-comanda__trigger {gap:8px;padding:9px;}
+  .mobbi-comanda__trigger-icon {width:43px;height:43px;flex-basis:43px;}
+  .mobbi-comanda__trigger-info>strong {font-size:14px;}
+  .mobbi-comanda__trigger-info>span {font-size:11px;}
+  .mobbi-comanda__trigger-action {padding:0 9px;min-height:44px;}
+  .mobbi-comanda__rodape-nota {align-items:flex-start;}
+}
+@media(prefers-reduced-motion:reduce){.mobbi-comanda__trigger{transition:none;}}
+
+/* V101 / 4.3G — checkout administrativo em etapas, inspirado na organização do Mobbi-site.
+   Uma etapa por vez; visual local sem leitura, cobrança ou gravação. */
+.mobbi-finalizacao__modal {width:min(100%,790px);max-height:min(94dvh,900px);}
+.mobbi-finalizacao__body {display:grid;gap:18px;min-width:0;color:var(--mobbi-text-primary);font-size:13px;}
+.mobbi-finalizacao__progresso {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;align-items:start;padding:7px 0 13px;border-bottom:1px solid var(--mobbi-border);}
+.mobbi-finalizacao__passo {position:relative;display:grid;justify-items:center;align-content:start;gap:7px;min-width:0;color:var(--mobbi-text-secondary);text-align:center;}
+.mobbi-finalizacao__passo:not(:last-child)::after {content:'';position:absolute;top:15px;left:calc(50% + 21px);right:calc(-50% + 21px);height:2px;background:var(--mobbi-border);}
+.mobbi-finalizacao__passo.is-done:not(:last-child)::after {background:#ac87f1;}
+.mobbi-finalizacao__passo-numero {display:grid;place-items:center;width:31px;height:31px;border:1px solid var(--mobbi-border);border-radius:50%;background:#fff;color:var(--mobbi-text-secondary);font-size:12px;font-weight:750;z-index:1;}
+.mobbi-finalizacao__passo.is-done .mobbi-finalizacao__passo-numero {background:#efe5ff;border-color:#dbc6ff;color:#6935d1;}
+.mobbi-finalizacao__passo.is-active .mobbi-finalizacao__passo-numero {background:var(--mobbi-brand-primary);border-color:var(--mobbi-brand-primary);color:#fff;}
+.mobbi-finalizacao__passo.is-active .mobbi-finalizacao__passo-texto {color:var(--mobbi-brand-primary);font-weight:750;}
+.mobbi-finalizacao__passo-texto {font-size:11px;line-height:1.3;font-weight:550;white-space:normal;}
+.mobbi-finalizacao__passo.is-pending .mobbi-finalizacao__passo-numero {border-style:dashed;}
+.mobbi-finalizacao__etapa-cabecalho {display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0;}
+.mobbi-finalizacao__etapa-cabecalho>div {display:grid;min-width:0;gap:4px;}
+.mobbi-finalizacao__etapa-cabecalho small {font-size:10px;font-weight:750;letter-spacing:.06em;color:var(--mobbi-brand-primary);}
+.mobbi-finalizacao__etapa-cabecalho h3 {font-size:17px;line-height:1.3;font-weight:760;margin:0;}
+.mobbi-finalizacao__etapa-cabecalho p {margin:0;font-size:12px;color:var(--mobbi-text-secondary);line-height:1.45;}
+.mobbi-finalizacao__valor {color:var(--mobbi-brand-primary);font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.mobbi-finalizacao__etapa {display:grid;gap:15px;min-width:0;}
+.mobbi-finalizacao__grade {display:grid;gap:9px;min-width:0;}
+.mobbi-finalizacao__grade--atendimento {grid-template-columns:repeat(3,minmax(0,1fr));}
+.mobbi-finalizacao__grade--momento {grid-template-columns:repeat(2,minmax(0,1fr));}
+.mobbi-finalizacao__grade--metodos {grid-template-columns:repeat(3,minmax(0,1fr));}
+.mobbi-finalizacao__card {display:flex;align-items:center;gap:10px;position:relative;min-width:0;min-height:80px;padding:12px 11px;text-align:left;border:1px solid var(--mobbi-border);border-radius:10px;background:#fff;color:var(--mobbi-text-primary);cursor:pointer;font:inherit;transition:border-color .12s,background-color .12s;}
+.mobbi-finalizacao__card:hover {border-color:#bc9cf5;background:#fdfbff;}
+.mobbi-finalizacao__card.is-active {border:1.5px solid var(--mobbi-brand-primary);background:#f8f3ff;}
+.mobbi-finalizacao__card:focus-visible,.mobbi-finalizacao__dividir:focus-visible,.mobbi-finalizacao__resumo-titulo button:focus-visible {outline:2px solid var(--mobbi-brand-primary);outline-offset:2px;}
+.mobbi-finalizacao__card-icone {display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:9px;background:#f5f2f9;color:#655a73;}
+.mobbi-finalizacao__card.is-active .mobbi-finalizacao__card-icone {background:#eadcff;color:var(--mobbi-brand-primary);}
+.mobbi-finalizacao__card-info {display:grid;gap:3px;min-width:0;flex:1;}
+.mobbi-finalizacao__card-info strong {font-size:12px;line-height:1.25;font-weight:750;overflow-wrap:anywhere;}
+.mobbi-finalizacao__card-info small {font-size:10px;line-height:1.35;color:var(--mobbi-text-secondary);}
+.mobbi-finalizacao__card-info em {font-size:9px;font-style:normal;color:#76539d;font-weight:650;}
+.mobbi-finalizacao__card-marca {display:grid;place-items:center;width:15px;height:15px;flex:0 0 15px;border:1px solid #c5bcca;border-radius:50%;color:white;font-size:10px;font-weight:750;align-self:flex-start;}
+.mobbi-finalizacao__card.is-active .mobbi-finalizacao__card-marca {background:var(--mobbi-brand-primary);border-color:var(--mobbi-brand-primary);}
+.mobbi-finalizacao__detalhes {display:grid;gap:12px;padding:14px;border:1px solid var(--mobbi-border);border-radius:10px;min-width:0;background:#fff;}
+.mobbi-finalizacao__subtitulo {display:grid;gap:3px;}
+.mobbi-finalizacao__subtitulo strong {font-size:13px;line-height:1.3;font-weight:750;}
+.mobbi-finalizacao__subtitulo small {font-size:11px;line-height:1.4;color:var(--mobbi-text-secondary);}
+.mobbi-finalizacao__campos {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;min-width:0;}
+.mobbi-finalizacao__campos>div {min-width:0;}
+.mobbi-finalizacao__divisao {display:grid;gap:11px;min-width:0;}
+.mobbi-finalizacao__dividir {display:flex;align-items:center;gap:10px;min-height:63px;text-align:left;padding:10px 12px;border:1px solid var(--mobbi-border);border-radius:9px;background:#fff;cursor:pointer;font:inherit;color:var(--mobbi-text-primary);}
+.mobbi-finalizacao__dividir.is-active {border-color:var(--mobbi-brand-primary);background:#faf6ff;}
+.mobbi-finalizacao__dividir>span:nth-child(2) {display:grid;gap:3px;flex:1;}
+.mobbi-finalizacao__dividir>span:nth-child(2) strong {font-size:12px;}
+.mobbi-finalizacao__dividir>span:nth-child(2) small {font-size:11px;color:var(--mobbi-text-secondary);}
+.mobbi-finalizacao__switch {width:32px;height:19px;flex:0 0 32px;border-radius:20px;background:#ccc5d4;position:relative;}
+.mobbi-finalizacao__switch::before {content:'';position:absolute;top:3px;left:3px;width:13px;height:13px;background:#fff;border-radius:50%;transition:transform .15s;}
+.mobbi-finalizacao__dividir.is-active .mobbi-finalizacao__switch {background:var(--mobbi-brand-primary);}
+.mobbi-finalizacao__dividir.is-active .mobbi-finalizacao__switch::before {transform:translateX(13px);}
+.mobbi-finalizacao__parcelas {display:grid;gap:0;border:1px solid var(--mobbi-border);border-radius:8px;overflow:hidden;}
+.mobbi-finalizacao__parcelas>div {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid var(--mobbi-border);font-size:12px;}
+.mobbi-finalizacao__parcelas>div:last-child {border-bottom:0;}
+.mobbi-finalizacao__parcelas strong {font-variant-numeric:tabular-nums;white-space:nowrap;}
+.mobbi-finalizacao__troco {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#f5f0ff;border:1px solid #e7dafa;border-radius:8px;font-size:12px;}
+.mobbi-finalizacao__troco strong {font-size:15px;color:var(--mobbi-brand-primary);font-variant-numeric:tabular-nums;}
+.mobbi-finalizacao__nota {margin:0;font-size:11px;line-height:1.5;color:var(--mobbi-text-secondary);}
+.mobbi-finalizacao__resumo-total {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;background:#f8f4ff;border:1px solid #e8d8ff;border-radius:10px;}
+.mobbi-finalizacao__resumo-total>span {display:grid;gap:3px;}
+.mobbi-finalizacao__resumo-total small {font-size:11px;color:var(--mobbi-text-secondary);}
+.mobbi-finalizacao__resumo-total span strong {font-size:13px;}
+.mobbi-finalizacao__resumo-total b {font-size:21px;color:var(--mobbi-brand-primary);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.mobbi-finalizacao__resumo-secao {display:grid;gap:10px;border:1px solid var(--mobbi-border);border-radius:9px;padding:12px;min-width:0;}
+.mobbi-finalizacao__resumo-titulo {display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--mobbi-border);padding-bottom:9px;}
+.mobbi-finalizacao__resumo-titulo svg {width:18px;height:18px;color:var(--mobbi-brand-primary);}
+.mobbi-finalizacao__resumo-titulo strong {font-size:13px;flex:1;}
+.mobbi-finalizacao__resumo-titulo button {border:0;background:transparent;color:var(--mobbi-brand-primary);font-weight:700;font-size:11px;cursor:pointer;padding:5px;}
+.mobbi-finalizacao__resumo-secao dl {margin:0;display:grid;gap:9px;}
+.mobbi-finalizacao__resumo-secao dl>div {display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;align-items:start;font-size:12px;}
+.mobbi-finalizacao__resumo-secao dt {color:var(--mobbi-text-secondary);}
+.mobbi-finalizacao__resumo-secao dd {margin:0;font-weight:650;overflow-wrap:anywhere;text-align:right;}
+.mobbi-finalizacao__resumo-secao p {margin:0;font-size:12px;line-height:1.45;overflow-wrap:anywhere;}
+.mobbi-finalizacao__aguardando {display:flex;align-items:flex-start;gap:10px;background:#f8f7fa;border:1px solid var(--mobbi-border);border-radius:9px;padding:12px;color:var(--mobbi-text-secondary);}
+.mobbi-finalizacao__aguardando svg {width:20px;height:20px;flex-shrink:0;color:#806b99;}
+.mobbi-finalizacao__aguardando span {display:grid;gap:4px;}
+.mobbi-finalizacao__aguardando strong {font-size:12px;color:var(--mobbi-text-primary);}
+.mobbi-finalizacao__aguardando small {font-size:11px;line-height:1.5;}
+.mobbi-finalizacao__erros {border-left:3px solid #b65c60;background:#fff8f8;border-radius:6px;padding:9px 11px;color:#8b383c;font-size:12px;line-height:1.45;}
+.mobbi-finalizacao__erros ul {margin:5px 0 0;padding-left:18px;}
+@media(max-width:700px){
+  .mobbi-finalizacao__grade--metodos {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .mobbi-finalizacao__card {min-height:75px;}
+}
+@media(max-width:600px){
+  .mobbi-finalizacao__modal {width:calc(100% - 16px);max-height:calc(100dvh - 18px);}
+  .mobbi-finalizacao__body {gap:12px;font-size:12px;}
+  .mobbi-finalizacao__progresso {padding:4px 0 10px;}
+  .mobbi-finalizacao__passo {gap:5px;}
+  .mobbi-finalizacao__passo-numero {width:26px;height:26px;font-size:11px;}
+  .mobbi-finalizacao__passo:not(:last-child)::after {top:12px;left:calc(50% + 17px);right:calc(-50% + 17px);}
+  .mobbi-finalizacao__passo-texto {font-size:9px;line-height:1.2;}
+  .mobbi-finalizacao__etapa-cabecalho h3 {font-size:15px;}
+  .mobbi-finalizacao__etapa-cabecalho p {font-size:11px;}
+  .mobbi-finalizacao__etapa {gap:11px;}
+  .mobbi-finalizacao__grade {gap:7px;}
+  .mobbi-finalizacao__grade--atendimento {grid-template-columns:repeat(3,minmax(0,1fr));}
+  .mobbi-finalizacao__card {flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;padding:9px 8px;min-height:93px;}
+  .mobbi-finalizacao__card-icone {width:29px;height:29px;flex:0 0 29px;border-radius:7px;}
+  .mobbi-finalizacao__card-icone svg {width:18px;height:18px;}
+  .mobbi-finalizacao__card-info {gap:3px;}
+  .mobbi-finalizacao__card-info strong {font-size:11px;}
+  .mobbi-finalizacao__card-info small {font-size:9px;}
+  .mobbi-finalizacao__card-info em {font-size:9px;}
+  .mobbi-finalizacao__card-marca {position:absolute;right:7px;top:7px;width:14px;height:14px;}
+  .mobbi-finalizacao__detalhes {padding:11px;gap:10px;}
+  .mobbi-finalizacao__campos {grid-template-columns:minmax(0,1fr);gap:10px;}
+  .mobbi-finalizacao__grade--momento .mobbi-finalizacao__card,.mobbi-finalizacao__grade--metodos .mobbi-finalizacao__card {min-height:93px;}
+  .mobbi-finalizacao__dividir {min-height:58px;}
+  .mobbi-finalizacao__resumo-secao dl>div {grid-template-columns:88px minmax(0,1fr);}
+  .mobbi-finalizacao__resumo-total {padding:11px;}
+  .mobbi-finalizacao__resumo-total b {font-size:19px;}
+  .mobbi-finalizacao__modal > footer {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .mobbi-finalizacao__modal > footer button {width:100%;min-width:0;min-height:44px;white-space:normal;font-size:12px;}
+}
+@media(max-width:350px){
+  .mobbi-finalizacao__card-info strong {font-size:10px;}
+  .mobbi-finalizacao__grade--atendimento .mobbi-finalizacao__card {padding:8px 6px;}
+  .mobbi-finalizacao__passo-texto {font-size:8px;}
+  .mobbi-finalizacao__etapa-cabecalho {gap:7px;}
+}
+@media(prefers-reduced-motion:reduce){.mobbi-finalizacao__card,.mobbi-finalizacao__switch::before {transition:none;}}
+
+/* V102 — único assistente operacional, desde a revisão dos itens até a finalização. */
+.mobbi-finalizacao__modal .mobbi-comanda__lista {max-height:min(36dvh,340px);}
+.mobbi-finalizacao__grupo-titulo {display:flex;align-items:center;gap:9px;margin-top:4px;padding:9px 0 6px;border-bottom:1px solid var(--mobbi-border);font-size:13px;}
+.mobbi-finalizacao__grupo-titulo svg {width:18px;height:18px;color:var(--mobbi-brand-primary);}
+.mobbi-finalizacao__campos--cep {grid-template-columns:minmax(0,220px) minmax(0,1fr);align-items:end;}
+.mobbi-finalizacao__cep-status {font-size:11px;line-height:1.45;color:var(--mobbi-text-secondary);padding:0 4px 12px;min-width:0;}
+.mobbi-finalizacao__campos--endereco {grid-template-columns:2fr 1fr;}
+.mobbi-finalizacao__campos--endereco>div {min-width:0;}
+@media(max-width:600px){
+  .mobbi-finalizacao__modal .mobbi-comanda__lista {max-height:min(34dvh,270px);}
+  .mobbi-finalizacao__campos--cep,.mobbi-finalizacao__campos--endereco {grid-template-columns:minmax(0,1fr);}
+  .mobbi-finalizacao__cep-status {padding:0 2px 2px;}
+}
+
+/* V103 — Atendimento sem repetição de totais, CEP progressivo e notas sob demanda. */
+.mobbi-finalizacao__etapa-cabecalho {align-items:flex-start;}
+.mobbi-finalizacao__cep-primeiro {display:grid;gap:7px;max-width:440px;min-width:0;}
+.mobbi-finalizacao__cep-primeiro > div:first-child {max-width:240px;min-width:0;}
+.mobbi-finalizacao__cep-auxiliar {display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;min-width:0;}
+.mobbi-finalizacao__cep-auxiliar .mobbi-finalizacao__cep-status {padding:0;}
+.mobbi-finalizacao__cep-manual {border:0;background:none;color:var(--mobbi-brand-primary);padding:3px 0;font:inherit;font-weight:650;font-size:11px;cursor:pointer;text-decoration:underline;text-underline-offset:2px;text-align:left;}
+.mobbi-finalizacao__cep-manual:focus-visible {outline:2px solid var(--mobbi-brand-primary);outline-offset:3px;}
+.mobbi-finalizacao__observacoes {display:grid;gap:9px;min-width:0;}
+.mobbi-finalizacao__observacao {border:1px solid var(--mobbi-border);border-radius:9px;background:#fff;min-width:0;}
+.mobbi-finalizacao__observacao > summary {display:flex;align-items:center;gap:10px;min-height:46px;padding:10px 12px;cursor:pointer;list-style:none;user-select:none;}
+.mobbi-finalizacao__observacao > summary::-webkit-details-marker {display:none;}
+.mobbi-finalizacao__observacao > summary:focus-visible {outline:2px solid var(--mobbi-brand-primary);outline-offset:2px;border-radius:8px;}
+.mobbi-finalizacao__observacao > summary > strong {flex:1;min-width:0;font-size:12px;}
+.mobbi-finalizacao__observacao-chevron {display:inline-block;width:8px;height:8px;flex:0 0 8px;border-right:2px solid var(--mobbi-brand-primary);border-bottom:2px solid var(--mobbi-brand-primary);transform:rotate(-45deg);transition:transform .14s;}
+.mobbi-finalizacao__observacao[open] .mobbi-finalizacao__observacao-chevron {transform:rotate(45deg);}
+.mobbi-finalizacao__observacao-preenchida {font-size:10px;color:var(--mobbi-brand-primary);font-weight:650;}
+.mobbi-finalizacao__observacao-corpo {padding:0 12px 12px;min-width:0;}
+.mobbi-finalizacao__observacao-corpo textarea {min-height:84px;}
+@media(max-width:600px){
+  .mobbi-finalizacao__cep-primeiro {max-width:none;}
+  .mobbi-finalizacao__cep-primeiro > div:first-child {max-width:none;}
+  .mobbi-finalizacao__observacao > summary {min-height:44px;}
+}
+@media(prefers-reduced-motion:reduce){.mobbi-finalizacao__observacao-chevron{transition:none;}}
+
+
+/* V104 — Cards largos somente no mobile; V107 cuida do indicador de progresso. */
+@media(max-width:600px){
+  /* Dar mais área de toque aos cards, sem comprometer tablets e o desktop. */
+  .mobbi-finalizacao__grade--atendimento .mobbi-finalizacao__card-info strong,
+  .mobbi-finalizacao__grade--metodos .mobbi-finalizacao__card-info strong {overflow-wrap:normal;}
+}
+@media(max-width:480px){
+  /* Um card por linha: títulos não ficam esmagados entre 3 colunas. */
+  .mobbi-finalizacao__grade--atendimento,
+  .mobbi-finalizacao__grade--metodos {grid-template-columns:minmax(0,1fr);gap:9px;}
+  .mobbi-finalizacao__grade--atendimento .mobbi-finalizacao__card,
+  .mobbi-finalizacao__grade--metodos .mobbi-finalizacao__card {
+    flex-direction:row;align-items:center;justify-content:flex-start;
+    gap:12px;min-height:67px;padding:10px 12px;
+  }
+  .mobbi-finalizacao__grade--atendimento .mobbi-finalizacao__card-icone,
+  .mobbi-finalizacao__grade--metodos .mobbi-finalizacao__card-icone {
+    width:37px;height:37px;flex:0 0 37px;border-radius:8px;
+  }
+  .mobbi-finalizacao__grade--atendimento .mobbi-finalizacao__card-icone svg,
+  .mobbi-finalizacao__grade--metodos .mobbi-finalizacao__card-icone svg {width:22px;height:22px;}
+  .mobbi-finalizacao__grade--atendimento .mobbi-finalizacao__card-info strong,
+  .mobbi-finalizacao__grade--metodos .mobbi-finalizacao__card-info strong {font-size:13px;line-height:1.3;}
+  .mobbi-finalizacao__grade--atendimento .mobbi-finalizacao__card-info small,
+  .mobbi-finalizacao__grade--metodos .mobbi-finalizacao__card-info small {font-size:11px;line-height:1.35;}
+  .mobbi-finalizacao__grade--atendimento .mobbi-finalizacao__card-info em,
+  .mobbi-finalizacao__grade--metodos .mobbi-finalizacao__card-info em {font-size:10px;line-height:1.35;}
+  .mobbi-finalizacao__grade--atendimento .mobbi-finalizacao__card-marca,
+  .mobbi-finalizacao__grade--metodos .mobbi-finalizacao__card-marca {
+    position:static;align-self:center;width:18px;height:18px;flex:0 0 18px;
+  }
+  /* Momento do pagamento: apenas duas opções, cabem lado a lado com espaço. */
+  .mobbi-finalizacao__grade--momento {gap:9px;}
+  .mobbi-finalizacao__grade--momento .mobbi-finalizacao__card {
+    min-height:114px;gap:8px;padding:12px 11px;
+  }
+  .mobbi-finalizacao__grade--momento .mobbi-finalizacao__card-icone {width:34px;height:34px;flex:0 0 34px;}
+  .mobbi-finalizacao__grade--momento .mobbi-finalizacao__card-info strong {font-size:12px;line-height:1.3;}
+  .mobbi-finalizacao__grade--momento .mobbi-finalizacao__card-info small {font-size:10px;line-height:1.35;}
+}
+
+/* V105 — escolhas progressivas no Atendimento e no Pagamento mobile. */
+.mobbi-finalizacao__selecionar-outra {display:none;border:0;background:none;color:var(--mobbi-brand-primary);font:inherit;font-weight:700;font-size:12px;text-decoration:underline;text-underline-offset:3px;padding:4px 0;cursor:pointer;text-align:left;justify-self:start;}
+.mobbi-finalizacao__selecionar-outra:focus-visible {outline:2px solid var(--mobbi-brand-primary);outline-offset:3px;border-radius:3px;}
+@media(max-width:600px){
+  .mobbi-finalizacao__selecionar-outra {display:block;}
+  /* O modelo possui valores padrão, mas no celular eles não são escolhas confirmadas. */
+  .mobbi-finalizacao__grade.is-mobile-awaiting .mobbi-finalizacao__card.is-active {background:#fff;border:1px solid var(--mobbi-border);}
+  .mobbi-finalizacao__grade.is-mobile-awaiting .mobbi-finalizacao__card.is-active .mobbi-finalizacao__card-icone {background:#f5f2f9;color:#655a73;}
+  .mobbi-finalizacao__grade.is-mobile-awaiting .mobbi-finalizacao__card.is-active .mobbi-finalizacao__card-marca {background:transparent;border-color:#c5bcca;color:transparent;}
+  .mobbi-finalizacao__grade.is-mobile-collapsed .mobbi-finalizacao__card:not(.is-active) {display:none;}
+  .mobbi-finalizacao__detalhes.is-mobile-waiting {display:none;}
+  .mobbi-finalizacao__grade--momento.is-mobile-collapsed {grid-template-columns:minmax(0,1fr);}
+  .mobbi-finalizacao__grade--momento.is-mobile-collapsed .mobbi-finalizacao__card {min-height:67px;flex-direction:row;align-items:center;gap:12px;}
+  .mobbi-finalizacao__grade--momento.is-mobile-collapsed .mobbi-finalizacao__card-icone {width:37px;height:37px;flex:0 0 37px;}
+  .mobbi-finalizacao__grade--momento.is-mobile-collapsed .mobbi-finalizacao__card-marca {position:static;align-self:center;}
+}
+/* V107 — Mobile: barra segmentada e indicação da próxima etapa, sem círculos extras. */
+.mobbi-finalizacao__progresso-mobile {display:none;}
+@media(max-width:600px){
+  .mobbi-finalizacao__progresso {display:none;}
+  .mobbi-finalizacao__etapa-cabecalho small {display:none;}
+  .mobbi-finalizacao__progresso-mobile {
+    display:grid;gap:9px;min-height:72px;padding:4px 0 12px;
+    border-bottom:1px solid var(--mobbi-border);min-width:0;
+  }
+  .mobbi-finalizacao__mobile-cabecalho,
+  .mobbi-finalizacao__mobile-legenda {display:flex;justify-content:space-between;align-items:center;min-width:0;gap:8px;}
+  .mobbi-finalizacao__mobile-cabecalho {font-size:12px;line-height:1.3;}
+  .mobbi-finalizacao__mobile-cabecalho strong {font-weight:750;color:var(--mobbi-text-primary);white-space:nowrap;}
+  .mobbi-finalizacao__mobile-barra {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;height:5px;min-width:0;}
+  .mobbi-finalizacao__mobile-segmento {display:block;min-width:0;height:5px;border-radius:99px;background:var(--mobbi-border);}
+  .mobbi-finalizacao__mobile-segmento.is-preenchido {background:var(--mobbi-brand-primary);}
+  .mobbi-finalizacao__mobile-legenda {font-size:11px;line-height:1.3;}
+  .mobbi-finalizacao__mobile-atual {display:flex;align-items:center;gap:6px;min-width:0;color:var(--mobbi-brand-primary);}
+  .mobbi-finalizacao__mobile-atual strong {font-size:11px;font-weight:750;overflow-wrap:anywhere;}
+  .mobbi-finalizacao__mobile-numero {display:grid;place-items:center;flex:0 0 18px;width:18px;height:18px;border-radius:50%;background:var(--mobbi-brand-primary);color:#fff;font-size:10px;font-weight:750;}
+  .mobbi-finalizacao__mobile-proxima {text-align:right;min-width:0;color:var(--mobbi-text-secondary);font-size:10px;}
+}
+@media(max-width:350px){
+  .mobbi-finalizacao__mobile-cabecalho {font-size:11px;}
+}
+
+/* V112 — Um só fluxo de pagamento; V113 mantém recolhimento apenas no mobile. */
+.mobbi-finalizacao__pagamento-progressivo,
+.mobbi-finalizacao__pagamento-metodos,
+.mobbi-finalizacao__segundo-progressivo {display:grid;gap:10px;min-width:0;}
+.mobbi-finalizacao__grade--canais {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+@media(max-width:600px){
+  [data-finalizacao-etapa="pagamento"] .mobbi-finalizacao__selecionar-outra {display:block;}
+  [data-finalizacao-etapa="pagamento"] .mobbi-finalizacao__grade.is-mobile-collapsed .mobbi-finalizacao__card:not(.is-active) {display:none;}
+  [data-finalizacao-etapa="pagamento"] .mobbi-finalizacao__grade.is-mobile-collapsed {grid-template-columns:minmax(0,1fr);}
+  /* Canais em linhas inteiras, no mesmo padrão dos cards de Atendimento. */
+  .mobbi-finalizacao__grade--canais {grid-template-columns:minmax(0,1fr);gap:9px;}
+  .mobbi-finalizacao__grade--canais .mobbi-finalizacao__card {
+    flex-direction:row;align-items:center;justify-content:flex-start;
+    gap:12px;min-height:67px;padding:10px 12px;
+  }
+  .mobbi-finalizacao__grade--canais .mobbi-finalizacao__card-icone {
+    width:37px;height:37px;flex:0 0 37px;border-radius:8px;
+  }
+  .mobbi-finalizacao__grade--canais .mobbi-finalizacao__card-icone svg {width:22px;height:22px;}
+  .mobbi-finalizacao__grade--canais .mobbi-finalizacao__card-info strong {font-size:13px;line-height:1.3;overflow-wrap:normal;}
+  .mobbi-finalizacao__grade--canais .mobbi-finalizacao__card-info small {font-size:11px;line-height:1.35;}
+  .mobbi-finalizacao__grade--canais .mobbi-finalizacao__card-marca {
+    position:static;align-self:center;width:18px;height:18px;flex:0 0 18px;
+  }
+}
+
+/* V114 — Dois meios online ocupam as mesmas duas colunas dos canais no desktop. */
+@media(min-width:601px){
+  .mobbi-finalizacao__grade--metodos-online {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+}
+
+/* Exceção específica do pedido, no mesmo padrão de seções da finalização. */
+.mobbi-finalizacao__frete-avulso-aviso{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);background:var(--mobbi-brand-soft);font-size:14px;line-height:1.45}
+.mobbi-finalizacao__frete-avulso-aviso span,.mobbi-finalizacao__frete-avulso>small{font-size:13px;color:var(--mobbi-text-secondary)}
+.mobbi-finalizacao__frete-avulso{display:grid;gap:12px}
+.mobbi-finalizacao__frete-avulso .mobbi-finalizacao__grupo-titulo{flex-wrap:wrap}
+.mobbi-finalizacao__frete-avulso .mobbi-finalizacao__grupo-titulo button{margin-left:auto}
+.mobbi-finalizacao__frete-avulso-prazo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.mobbi-finalizacao__frete-avulso .mobbi-finalizacao__grupo-titulo button{margin-left:0}.mobbi-finalizacao__frete-avulso-prazo{grid-template-columns:repeat(2,minmax(0,1fr))}}

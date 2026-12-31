@@ -1,0 +1,18 @@
+{
+  "name": "@mobbi/fundacao",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./centavos": "./src/centavos.mjs",
+    "./comando": "./src/comando.mjs",
+    "./resultado": "./src/resultado.mjs",
+    "./modo": "./src/modo.mjs",
+    "./projecao": "./src/projecao.mjs",
+    "./recibo": "./src/recibo.mjs",
+    "./porta": "./src/porta.mjs",
+    "./gateway-worker": "./src/gateway-worker.mjs",
+    "./gateway-firebase": "./src/gateway-firebase.mjs"
+  }
+}

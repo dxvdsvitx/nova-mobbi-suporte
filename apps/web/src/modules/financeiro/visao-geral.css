@@ -1,0 +1,65 @@
+/* Visão geral: mesmas molduras, escala e hierarquia dos painéis do Financeiro. */
+.web-visao{--visao-entrada:#8245d9;--visao-entrada-secundaria:#c0a2ee;--visao-saida:var(--mobbi-danger);--visao-saida-grafico:#dc666d;--visao-saida-secundaria:#ed9ba0;--visao-saida-terciaria:#f6cdd0;gap:16px;min-width:0}
+.web-visao h3{font-size:14px;font-weight:600;line-height:1.4;margin:0}
+.web-visao small{font-size:12px;color:var(--mobbi-text-secondary);line-height:1.4}
+.web-visao strong{font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
+.web-visao__cabecalho,.web-visao__titulo,.web-visao__demo,.web-visao__rodape{display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0;flex-wrap:wrap}
+.web-visao__cabecalho{align-items:flex-start}.web-visao__demo{margin-top:-8px}.web-visao__demo button{font-size:12px;min-height:32px}
+.web-visao .web-visao__bloco{min-width:0;padding:14px 16px;gap:11px}.web-visao__titulo>div{min-width:0}.web-visao__titulo>.web-financeiro__panel-titulo{flex:1 1 240px}
+ .web-visao__duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
+.web-visao__moldura{padding:11px 14px;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);background:var(--mobbi-surface);min-width:0}
+/* O gráfico e a lista têm a mesma altura; somente a lista rola. */
+.web-visao__desempenho{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;min-width:0;align-items:stretch}
+.web-visao__grafico-card,.web-visao__contas-card{box-sizing:border-box;height:310px;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px}
+.web-visao__grafico-card .web-visao__grafico{height:auto;min-height:0;margin:0}
+.web-visao__contas-lista{min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-gutter:stable;padding-right:5px;display:flex;flex-direction:column}
+.web-visao__contas-lista:focus-visible{outline:2px solid var(--mobbi-brand-primary);outline-offset:2px;border-radius:4px}
+.web-visao__conta{display:grid;gap:7px;padding:9px 0;min-width:0;flex:none}
+.web-visao__conta+.web-visao__conta{border-top:1px solid var(--mobbi-border)}
+.web-visao__conta-linha{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0;font-size:13px}
+.web-visao__conta-linha .web-visao__icone{width:28px;height:28px}.web-visao__conta-linha svg{width:16px;height:16px}
+.web-visao__conta-nome{min-width:0;overflow-wrap:anywhere;color:var(--mobbi-text-primary)}
+.web-visao__conta-linha strong{font-size:13px;font-weight:600;text-align:right;color:var(--mobbi-text-primary)}
+.web-visao__contas-rodape{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--mobbi-border);padding-top:6px}
+.web-visao__contas-rodape button{font-size:12px}
+.web-visao__saldo-trilho{height:4px;background:var(--mobbi-border);border-radius:999px;overflow:hidden}
+.web-visao__saldo-trilho>span{display:block;height:100%;border-radius:inherit;background:#8c5cdd}
+.web-visao__categorias>div{display:flex;justify-content:space-between;gap:10px;min-width:0;align-items:center;font-size:13px}
+.web-visao__categorias>div+div{border-top:1px solid var(--mobbi-border);padding-top:7px}
+.web-visao__categorias strong{font-weight:600;text-align:right}
+.web-visao__metricas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;min-width:0}.web-visao__metricas>div{display:grid;gap:5px;min-width:0;align-content:start}
+.web-visao__metrica-topo{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--mobbi-text-secondary);min-width:0}
+.web-visao__metricas strong{font-size:20px;font-weight:650;line-height:1.25;letter-spacing:-.4px;color:var(--mobbi-text-primary)}
+.web-visao [data-tom=entrada]{--visao-tom:var(--mobbi-success);--visao-fundo:var(--mobbi-success-soft)}.web-visao [data-tom=saida]{--visao-tom:var(--mobbi-danger);--visao-fundo:var(--mobbi-danger-soft)}.web-visao [data-tom=marca]{--visao-tom:var(--mobbi-brand-primary-hover);--visao-fundo:var(--mobbi-brand-soft)}.web-visao [data-tom=aviso]{--visao-tom:var(--mobbi-warning);--visao-fundo:var(--mobbi-warning-soft)}
+.web-visao__icone{display:grid;place-items:center;width:36px;height:36px;border-radius:var(--mobbi-radius-md);flex:none;background:var(--visao-fundo);color:var(--visao-tom)}
+.web-visao__legenda{display:flex;gap:12px;flex-wrap:wrap}.web-visao__legenda span,.web-visao__categorias span{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mobbi-text-secondary);min-width:0}
+.web-visao i{width:8px;height:8px;border-radius:50%;flex:none}.web-visao .web-visao__entrada{background:var(--visao-entrada)}.web-visao .web-visao__saida{background:var(--visao-saida-grafico)}
+.web-visao__grafico{display:flex;gap:12px;align-items:end;position:relative;min-width:0;margin-top:10px;height:180px}.web-visao__grafico:before{content:"";position:absolute;inset:0 0 26px;background:repeating-linear-gradient(to top,var(--mobbi-border) 0 1px,transparent 1px 25%);pointer-events:none}
+.web-visao__grupo{position:relative;display:grid;grid-template-rows:minmax(0,1fr) 20px;gap:6px;justify-items:center;flex:1;height:100%;min-width:0}.web-visao__barras{display:flex;align-items:end;justify-content:center;gap:8px;width:100%;height:100%}.web-visao__barras span{width:clamp(12px,22%,42px);border-radius:4px 4px 0 0;transition:height .2s ease}
+.web-visao__comparacao{border-top:1px solid var(--mobbi-border);margin-top:6px;padding-top:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}.web-visao__comparacao strong{font-size:13px;color:var(--mobbi-success)}.web-visao__comparacao strong[data-negativo=true]{color:var(--visao-saida)}
+.web-visao__composicao{display:flex;align-items:center;gap:16px;margin-top:10px;min-width:0}.web-visao__rosquinha{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;flex:none}.web-visao__rosquinha>div{width:72px;height:72px;display:grid;place-content:center;justify-items:center;border-radius:50%;background:var(--mobbi-surface)}.web-visao__rosquinha strong{font-size:19px}.web-visao__rosquinha small{font-size:11px}.web-visao__categorias{display:grid;gap:7px;flex:1;min-width:0}.web-visao__atalho{display:flex;justify-content:flex-end;margin-top:4px}
+.web-visao__alertas{padding:0;overflow:hidden}.web-visao__alerta-cabecalho,.web-visao__alertas article{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(110px,.35fr) 110px;align-items:center;gap:12px;padding:9px 12px;min-width:0}.web-visao__alerta-cabecalho{grid-template-columns:minmax(0,1fr) minmax(110px,.35fr) 110px;background:var(--mobbi-surface-soft);color:var(--mobbi-text-secondary);font-size:12px;font-weight:600}.web-visao__alerta-cabecalho span:last-child{text-align:center}.web-visao__alertas article{border-top:1px solid var(--mobbi-border);min-height:62px}.web-visao__alerta-texto{min-width:0;display:grid;gap:4px}.web-visao__alerta-texto strong,.web-visao__alerta-valor strong{font-size:13px;font-weight:650}.web-visao__alerta-valor{min-width:0}.web-visao__alerta-acao{display:flex;justify-content:center}.web-visao__alerta-acao button,.web-visao__atalho button{font-size:12px}.web-visao__rodape small{font-size:11px}
+@container(width < 900px){.web-visao__metricas{grid-template-columns:repeat(2,minmax(0,1fr))}.web-visao__desempenho,.web-visao__duas{grid-template-columns:minmax(0,1fr)}.web-visao__grafico-card,.web-visao__contas-card{height:280px}}
+@container(width < 620px){.web-visao__metricas{grid-template-columns:minmax(0,1fr)}.web-visao__moldura{padding:12px}.web-visao__metricas>div{gap:6px;align-content:start}.web-visao__metricas strong{font-size:22px}.web-visao .web-visao__bloco{padding:12px;gap:10px}.web-visao__grafico{height:150px}.web-visao__composicao{gap:12px}.web-visao__rosquinha{width:86px;height:86px}.web-visao__rosquinha>div{width:64px;height:64px}.web-visao__categorias span,.web-visao__categorias>div{font-size:12px}.web-visao__alertas{border:0;padding:0;overflow:visible;display:grid;gap:10px}.web-visao__alerta-cabecalho{display:none}.web-visao__alertas article{grid-template-columns:36px minmax(0,1fr) auto;gap:8px;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);padding:12px;min-height:0}.web-visao__alerta-texto{grid-column:2/-1}.web-visao__alertas article:before{content:"";grid-column:1/-1;grid-row:2;height:1px;background:var(--mobbi-border)}.web-visao__alerta-valor{grid-column:1/3;grid-row:3;align-self:stretch;display:flex;align-items:center}.web-visao__alerta-acao{grid-column:3;grid-row:3;justify-content:flex-end}.web-visao__alerta-acao button{padding-inline:4px}.web-visao__alerta-valor strong{font-size:14px}.web-visao__alerta-texto small{font-size:11px}}
+/* Mobile: saldo ao lado do nome, três contas usuais sem rolagem e lista limitada quando crescer. */
+@container(width < 620px){
+ .web-visao__contas-card{height:auto;grid-template-rows:auto auto auto;gap:6px}
+ .web-visao__contas-lista{max-height:180px;scrollbar-gutter:auto;overscroll-behavior-y:auto;padding-right:0}
+ .web-visao__conta{gap:5px;padding:7px 0}
+ .web-visao__conta-linha{grid-template-columns:26px minmax(0,1fr) minmax(0,45%);gap:6px;font-size:12px}
+ .web-visao__conta-linha .web-visao__icone{width:26px;height:26px}
+ .web-visao__conta-linha strong{font-size:12px;text-align:right;line-height:1.35}
+ .web-visao__contas-rodape{padding-top:2px}
+ /* Atenção: mantém a moldura de cada ocorrência, sem divisor interno nem linha vazia. */
+ .web-visao__alertas article{row-gap:0;padding:10px 12px}
+ .web-visao__alertas article:before{content:none;display:none}
+ .web-visao__alerta-valor,.web-visao__alerta-acao{grid-row:2}
+}
+@container(width < 300px){.web-visao__composicao{flex-direction:column;align-items:stretch}.web-visao__rosquinha{align-self:center}}
+@media(prefers-reduced-motion:reduce){.web-visao__barras span{transition:none}}
+
+/* Mesmo padrão de menu recolhível de Contas a pagar, restrito à Visão geral. */
+.web-visao__menu-lancamento{position:relative;min-width:0;margin-inline-start:auto}
+.web-visao__menu-lancamento>button{white-space:nowrap}
+.web-visao__menu-opcoes{position:absolute;z-index:5;right:0;top:calc(100% + 5px);display:grid;min-width:100%;padding:4px;background:var(--mobbi-surface);border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);box-shadow:0 6px 18px #00000012}
+.web-visao__menu-opcoes>button{justify-content:flex-start;white-space:nowrap}

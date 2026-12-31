@@ -1,0 +1,1 @@
+export function criarTempoAqua(exibir: (visivel: boolean) => void, relogio?: { agora?: () => number; agendar?: (fn: () => void, ms: number) => number; cancelar?: (id: number) => void }): { atualizar(ativo: boolean, minimo?: number, interromper?: boolean): void; encerrar(): void };

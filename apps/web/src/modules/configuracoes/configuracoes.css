@@ -1,0 +1,22 @@
+.web-configuracoes{width:100%;max-width:var(--mobbi-page-max-width);display:grid;gap:16px;align-content:start;min-width:0;color:var(--mobbi-text-primary);container-type:inline-size}
+.web-configuracoes header p,.web-configuracoes__perfil p{margin:5px 0 0;font-size:13px;color:var(--mobbi-text-secondary);line-height:1.5}
+.web-configuracoes__panel{background:var(--mobbi-surface);border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-lg);min-width:0}
+.web-configuracoes__perfil{display:flex;align-items:center;gap:14px;padding:22px 24px;border-bottom:1px solid var(--mobbi-border)}
+.web-configuracoes__perfil h2{font-size:20px;margin:0;overflow-wrap:anywhere}.web-configuracoes__perfil>div{flex:1;min-width:0}
+.web-configuracoes__symbol{display:grid;place-items:center;background:var(--mobbi-brand-soft);color:var(--mobbi-brand-primary);border-radius:9px;flex:none;width:48px;height:48px}
+.web-configuracoes__facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px;padding:24px;margin:0}
+.web-configuracoes__facts dt{color:var(--mobbi-text-secondary);font-size:13px;margin-bottom:7px}
+.web-configuracoes__facts dd{font-size:14px;font-weight:600;margin:0;line-height:1.55;overflow-wrap:anywhere}
+.web-configuracoes__facts dd span:not([class]){display:block}.web-configuracoes__facts .web-configuracoes__muted{color:var(--mobbi-text-secondary);font-weight:400}
+.web-configuracoes__body{padding:24px;display:grid;gap:18px;min-width:0}
+.web-configuracoes__sub{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--mobbi-border)}
+.web-configuracoes__sub h3{margin:0;font-size:15px}
+.web-configuracoes__grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:15px}
+.web-configuracoes__cep,.web-configuracoes__numero{grid-column:span 3}.web-configuracoes__rua,.web-configuracoes__complemento,.web-configuracoes__bairro{grid-column:span 6}.web-configuracoes__cidade{grid-column:span 8}.web-configuracoes__uf{grid-column:span 4}
+.web-configuracoes__place{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--mobbi-border);border-radius:8px;flex-wrap:wrap}
+.web-configuracoes__place>div{flex:1;min-width:180px;overflow-wrap:anywhere}.web-configuracoes__place strong{font-size:13px;font-weight:600}.web-configuracoes small{display:block;color:var(--mobbi-text-secondary);font-size:12px;line-height:1.4;padding-top:4px}
+.web-configuracoes__actions{display:flex;justify-content:flex-end;gap:8px;padding:16px 24px;border-top:1px solid var(--mobbi-border)}
+@container (max-width:580px){.web-configuracoes__perfil,.web-configuracoes__body,.web-configuracoes__facts{padding:16px}.web-configuracoes__facts{gap:18px 12px}.web-configuracoes__facts>div:nth-child(5){grid-column:1/-1}.web-configuracoes__grid>div{grid-column:1/-1}.web-configuracoes__grid>.web-configuracoes__cep,.web-configuracoes__grid>.web-configuracoes__numero{grid-column:span 6}.web-configuracoes__grid>.web-configuracoes__cidade{grid-column:span 8}.web-configuracoes__grid>.web-configuracoes__uf{grid-column:span 4}.web-configuracoes__actions{padding:12px 16px}.web-configuracoes__perfil h2{font-size:17px}}
+
+.web-configuracoes__perfil>.web-configuracoes__plan{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@container (max-width:420px){.web-configuracoes__perfil>.web-configuracoes__plan{flex-direction:column;align-items:flex-end}}

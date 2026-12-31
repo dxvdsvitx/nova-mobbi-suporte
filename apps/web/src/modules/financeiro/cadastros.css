@@ -1,0 +1,178 @@
+/* Painel administrativo contido na área de conteúdo; não modifica o shell. */
+.web-cadfin{display:grid;gap:12px;min-width:0;container-type:inline-size;color:var(--mobbi-text-primary)}
+.web-cadfin__previa{margin:0;font-size:11px;color:var(--mobbi-text-secondary);line-height:1.5}
+.web-cadfin__painel{display:grid;grid-template-columns:minmax(170px,210px) minmax(0,1fr);align-items:start;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-lg);background:var(--mobbi-surface);min-width:0}
+.web-cadfin__nav{display:grid;gap:20px;align-content:start;padding:20px 12px;min-width:0}
+.web-cadfin__nav-grupo{display:grid;gap:4px}.web-cadfin__nav-grupo>span{padding:0 10px 4px;color:var(--mobbi-text-muted);font-size:10px;letter-spacing:.055em;font-weight:650;text-transform:uppercase}
+.web-cadfin__nav-grupo a{display:flex;align-items:center;gap:9px;min-height:42px;position:relative;text-decoration:none;border-radius:var(--mobbi-radius-md);padding:8px 10px;color:var(--mobbi-text-secondary);font-size:13px;font-weight:550;line-height:1.35;overflow-wrap:anywhere}.web-cadfin__nav-grupo a svg{flex:none}.web-cadfin__nav-grupo a:hover{background:var(--mobbi-surface-hover)}.web-cadfin__nav-grupo a[aria-current=page]{background:var(--mobbi-brand-soft);color:var(--mobbi-brand-primary-hover);font-weight:650}.web-cadfin__nav-grupo a[aria-current=page]::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--mobbi-brand-primary)}.web-cadfin__nav-grupo a:focus-visible{outline:2px solid var(--mobbi-brand-primary);outline-offset:2px}
+.web-cadfin__seletor{display:none}.web-cadfin__conteudo{display:grid;align-content:start;gap:16px;padding:20px;min-width:0;min-height:460px;border-left:1px solid var(--mobbi-border)}
+.web-cadfin__cabecalho{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.web-cadfin__cabecalho>div{flex:1 1 220px;min-width:0}.web-cadfin__cabecalho h2{font-size:18px;font-weight:650;margin:0 0 5px}.web-cadfin__cabecalho p{font-size:13px;color:var(--mobbi-text-secondary);margin:0;line-height:1.45}
+.web-cadfin__filtros{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,.33fr);gap:10px;align-items:end;min-width:0}.web-cadfin__filtros[data-tipo=true]{grid-template-columns:minmax(0,1fr) minmax(100px,.5fr) minmax(100px,.33fr)}
+.web-cadfin__lista{border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);min-width:0;overflow:hidden}.web-cadfin__linha{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:12px;min-width:0;font-size:13px}.web-cadfin__linha+.web-cadfin__linha,.web-cadfin__categoria+.web-cadfin__categoria{border-top:1px solid var(--mobbi-border)}
+.web-cadfin__lista[data-secao=contas] .web-cadfin__linha{grid-template-columns:minmax(0,1fr) minmax(0,.55fr) auto auto}.web-cadfin__lista[data-secao=formas-de-pagamento] .web-cadfin__linha{grid-template-columns:minmax(0,1.1fr) minmax(0,.65fr) minmax(0,.6fr) auto auto}
+.web-cadfin__identidade{display:flex;align-items:center;gap:10px;min-width:0}.web-cadfin__identidade>div,.web-cadfin__metrica{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}.web-cadfin__identidade strong,.web-cadfin__metrica strong{font-size:13px;font-weight:650}.web-cadfin__identidade small,.web-cadfin__metrica small,.web-cadfin__rodape small{color:var(--mobbi-text-secondary);font-size:11px;line-height:1.4}.web-cadfin__icone{width:36px;height:36px;border-radius:var(--mobbi-radius-md);background:var(--mobbi-brand-soft);color:var(--mobbi-brand-primary-hover);display:grid;place-items:center;flex:none}.web-cadfin__acoes{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.web-cadfin__acoes>button{font-size:12px;white-space:nowrap}
+.web-cadfin__categoria-raiz{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:10px;background:var(--mobbi-surface-soft)}.web-cadfin__subcategorias{padding:0 10px 6px 42px;border-top:1px solid var(--mobbi-border)}.web-cadfin__subcategorias .web-cadfin__linha{padding:10px 0}.web-cadfin__subcategorias .web-cadfin__icone{width:28px;height:28px;background:transparent;color:var(--mobbi-text-secondary)}.web-cadfin__subcategorias>button{margin-top:4px}
+.web-cadfin__vazio{display:grid;justify-items:center;gap:8px;text-align:center;border:1px dashed var(--mobbi-border-strong);border-radius:var(--mobbi-radius-md);padding:36px 12px}.web-cadfin__vazio small{color:var(--mobbi-text-secondary);font-size:12px}.web-cadfin__vazio .web-cadfin__icone{width:44px;height:44px}.web-cadfin__rodape{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.web-cadfin__rodape nav{display:flex;gap:8px;align-items:center}
+.web-cadfin__form{display:grid;gap:12px;min-width:0}.web-cadfin__form small{font-size:12px;color:var(--mobbi-text-secondary);line-height:1.5}.web-cadfin__form-dupla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.web-cadfin__fieldset{border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);padding:10px;display:grid;gap:8px;min-width:0}.web-cadfin__fieldset legend{font-size:12px;font-weight:600;padding:0 4px}.web-cadfin__detalhes{display:grid;gap:10px;margin:0;min-width:0}.web-cadfin__detalhes>div{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:12px;border-bottom:1px solid var(--mobbi-border);padding:0 0 8px;overflow-wrap:anywhere;font-size:13px}.web-cadfin__detalhes dt{color:var(--mobbi-text-secondary)}.web-cadfin__detalhes dd{margin:0;font-weight:550}
+@container(max-width:1000px){.web-cadfin__painel{grid-template-columns:minmax(150px,185px) minmax(0,1fr)}.web-cadfin__conteudo{padding:16px}.web-cadfin__lista[data-secao=formas-de-pagamento] .web-cadfin__linha{grid-template-columns:repeat(2,minmax(0,1fr))}.web-cadfin__lista[data-secao=formas-de-pagamento] .web-cadfin__identidade{grid-column:1/-1}.web-cadfin__lista[data-secao=contas] .web-cadfin__linha{grid-template-columns:repeat(2,minmax(0,1fr))}.web-cadfin__lista[data-secao=contas] .web-cadfin__identidade{grid-column:1/-1}.web-cadfin__lista[data-secao=contas] .web-cadfin__acoes{grid-column:2}.web-cadfin__filtros[data-tipo=true]{grid-template-columns:repeat(2,minmax(0,1fr))}.web-cadfin__filtros[data-tipo=true]>*:first-child{grid-column:1/-1}}
+@container(max-width:680px){.web-cadfin__painel{grid-template-columns:minmax(0,1fr)}.web-cadfin__nav{display:none}.web-cadfin__seletor{display:block;padding:12px;border-bottom:1px solid var(--mobbi-border)}.web-cadfin__conteudo{border-left:0;min-height:0;padding:12px;gap:12px}.web-cadfin__cabecalho>div{flex-basis:100%}.web-cadfin__cabecalho>button{width:100%}.web-cadfin__linha{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px}.web-cadfin__linha>.web-cadfin__identidade{grid-column:1/-1}.web-cadfin__acoes{grid-column:2;justify-self:end}.web-cadfin__categoria-raiz{grid-template-columns:auto minmax(0,1fr) auto}.web-cadfin__categoria-raiz>.web-cadfin__acoes{grid-column:2/-1}.web-cadfin__subcategorias{padding-left:16px}.web-cadfin__filtros{grid-template-columns:minmax(0,1fr)}.web-cadfin__rodape nav{justify-content:space-between;width:100%}}
+@media(max-width:400px){.web-cadfin__form-dupla{grid-template-columns:minmax(0,1fr)}}
+
+/* Controle de expansão único em Cadastros, inclusive desktop. */
+.web-cadfin__categoria-raiz>.web-cadfin__recolher{min-width:var(--mobbi-hit-area-min);min-height:var(--mobbi-hit-area-min);width:var(--mobbi-hit-area-min);height:var(--mobbi-hit-area-min);border:0;background:transparent;color:var(--mobbi-brand-primary-hover)}
+.web-cadfin__categoria-raiz>.web-cadfin__recolher svg{display:block;flex:none;width:22px;height:22px;stroke-width:2.2}
+.web-cadfin__categoria-raiz>.web-cadfin__recolher:hover:not(:disabled){background:var(--mobbi-brand-soft);color:var(--mobbi-brand-primary-hover)}
+/* Preserva a apresentação original do saldo e da data no desktop. */
+.web-cadfin__referencia>small{display:none}
+.web-cadfin__referencia>strong{font-size:11px;font-weight:400;line-height:1.4;color:var(--mobbi-text-secondary)}
+@container(max-width:680px){.web-cadfin__cabecalho>.web-cadfin__acoes{flex:1 1 100%}.web-cadfin__cabecalho>.web-cadfin__acoes>button{flex:1}}
+
+/* Pessoas: navegação local, sem alterar o painel lateral. */
+.web-cadfin__pessoas-abas{display:flex;flex-wrap:wrap;gap:4px 20px;border-bottom:1px solid var(--mobbi-border);min-width:0}
+.web-cadfin__pessoas-abas>button{appearance:none;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--mobbi-text-secondary);font:inherit;font-size:13px;font-weight:550;min-height:42px;padding:8px 4px;cursor:pointer}
+.web-cadfin__pessoas-abas>button[aria-pressed=true]{color:var(--mobbi-brand-primary-hover);border-bottom-color:var(--mobbi-brand-primary);font-weight:650}
+.web-cadfin__pessoas-abas>button:hover{color:var(--mobbi-brand-primary-hover)}
+.web-cadfin__pessoas-abas>button:focus-visible{outline:2px solid var(--mobbi-brand-primary);outline-offset:-2px;border-radius:4px}
+@container(max-width:680px){.web-cadfin__pessoas-abas{gap:4px 12px}.web-cadfin__pessoas-abas>button{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}}
+/* Acabamento touch de Cadastros: somente posicionamento dos controles do DS. */
+@media (max-width:1024px){
+  .web-cadfin__cabecalho>.web-cadfin__acoes{gap:10px}
+  .web-cadfin__cabecalho>.web-cadfin__acoes>button{min-height:var(--mobbi-hit-area-min)}
+  .web-cadfin__categoria-raiz>button{min-width:var(--mobbi-hit-area-min);min-height:var(--mobbi-hit-area-min)}
+  /* O StatusBadge é o único span filho direto das linhas e categorias raiz. */
+  .web-cadfin__linha>span,.web-cadfin__categoria-raiz>span{justify-self:start;width:max-content;max-width:100%;white-space:nowrap}
+  .web-cadfin__categoria-raiz>.web-cadfin__acoes,.web-cadfin__subcategorias .web-cadfin__acoes{flex-wrap:nowrap;gap:4px}
+  .web-cadfin__categoria-raiz>.web-cadfin__acoes>button,.web-cadfin__subcategorias .web-cadfin__acoes>button{min-height:var(--mobbi-hit-area-min);padding-inline:10px}
+  @container (max-width:680px){
+    .web-cadfin__cabecalho>.web-cadfin__acoes{display:flex;flex-wrap:nowrap;justify-content:flex-end;gap:10px;min-width:0}
+    .web-cadfin__cabecalho>.web-cadfin__acoes>button{flex:1 1 auto;min-width:0;padding-inline:12px;white-space:normal;min-height:var(--mobbi-hit-area-min)}
+    .web-cadfin__categoria-raiz{grid-template-columns:auto minmax(0,1fr) auto;gap:4px 6px;padding:8px}
+    .web-cadfin__categoria-raiz>button{grid-column:1;grid-row:1/3;align-self:start}
+    .web-cadfin__categoria-raiz>.web-cadfin__identidade{grid-column:2/-1;grid-row:1;gap:8px}
+    .web-cadfin__categoria-raiz>span{grid-column:2;grid-row:2}
+    .web-cadfin__categoria-raiz>.web-cadfin__acoes{grid-column:3;grid-row:2;justify-self:end}
+    .web-cadfin__subcategorias{padding:0 8px 4px 12px}
+    .web-cadfin__subcategorias .web-cadfin__linha{gap:2px 6px;padding:8px 0}
+    .web-cadfin__subcategorias>button{margin-top:0;min-height:var(--mobbi-hit-area-min)}
+  }
+  @container (min-width:480px) and (max-width:680px){
+    .web-cadfin__cabecalho>.web-cadfin__acoes>button{flex:0 1 auto;padding-inline:16px}
+    .web-cadfin__categoria-raiz{grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;padding:8px 10px}
+    .web-cadfin__categoria-raiz>button{grid-column:1;grid-row:1;align-self:center}
+    .web-cadfin__categoria-raiz>.web-cadfin__identidade{grid-column:2;grid-row:1}
+    .web-cadfin__categoria-raiz>span{grid-column:3;grid-row:1}
+    .web-cadfin__categoria-raiz>.web-cadfin__acoes{grid-column:4;grid-row:1}
+    .web-cadfin__subcategorias .web-cadfin__linha{grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+    .web-cadfin__subcategorias .web-cadfin__identidade{grid-column:1}
+    .web-cadfin__subcategorias .web-cadfin__acoes{grid-column:3}
+  }
+  @container (max-width:320px){
+    /* Em telas estreitas, libera a largura do chevron na segunda linha. */
+    .web-cadfin__categoria-raiz>button{grid-row:1}
+    .web-cadfin__categoria-raiz>span{grid-column:1/3;grid-row:2}
+  }
+}
+
+/* Ações compactas touch. Desktop conserva as ações explícitas. */
+.web-cadfin__menu-touch{display:none}
+.web-cadfin__menu-popover{position:fixed;z-index:90;display:grid;gap:2px;width:176px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;padding:6px;background:var(--mobbi-surface);border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);box-shadow:0 6px 24px rgb(23 16 32 / 14%)}
+.web-cadfin__menu-popover>button{justify-content:flex-start;text-align:left;min-height:var(--mobbi-hit-area-min);width:100%;padding-inline:12px}
+@media(max-width:1024px){
+  .web-cadfin__linha>.web-cadfin__acoes,.web-cadfin__categoria-raiz>.web-cadfin__acoes{display:none}
+  .web-cadfin__menu-touch{display:flex;align-items:center;justify-content:flex-end;grid-column:3;grid-row:1}
+  .web-cadfin__menu-touch>button{width:var(--mobbi-hit-area-min);height:var(--mobbi-hit-area-min);min-width:var(--mobbi-hit-area-min);min-height:var(--mobbi-hit-area-min);border:0;background:transparent}
+  .web-cadfin__lista .web-cadfin__linha,.web-cadfin__lista[data-secao=contas] .web-cadfin__linha,.web-cadfin__lista[data-secao=formas-de-pagamento] .web-cadfin__linha{grid-template-columns:minmax(0,1fr) auto auto;gap:4px 6px;padding:8px}
+  .web-cadfin__lista .web-cadfin__linha>.web-cadfin__identidade{grid-column:1;grid-row:1;gap:8px}
+  .web-cadfin__lista .web-cadfin__linha>span{grid-column:2;grid-row:1;align-self:start;margin-top:6px}
+  .web-cadfin__lista .web-cadfin__linha>.web-cadfin__metrica{grid-column:1/-1;grid-row:auto;padding-left:44px}
+  .web-cadfin__categoria-raiz{grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 6px;padding:8px}
+  .web-cadfin__categoria-raiz>.web-cadfin__recolher{grid-column:1;grid-row:1;align-self:center}
+  .web-cadfin__categoria-raiz>.web-cadfin__identidade{grid-column:2;grid-row:1;gap:6px}
+  .web-cadfin__categoria-raiz>span{grid-column:3;grid-row:1;align-self:start;margin-top:6px}
+  .web-cadfin__categoria-raiz>.web-cadfin__menu-touch{grid-column:4;grid-row:1}
+  .web-cadfin__subcategorias{padding:0 8px 4px 12px}
+  .web-cadfin__lista .web-cadfin__subcategorias .web-cadfin__linha{padding:6px 0;gap:4px 6px}
+  @container(max-width:680px){
+    /* No touch, o próprio chevron identifica a categoria expansível. */
+    .web-cadfin__categoria-raiz>.web-cadfin__identidade>.web-cadfin__icone{display:none}
+    .web-cadfin__lista .web-cadfin__linha>.web-cadfin__identidade>.web-cadfin__icone{width:28px;height:28px}
+    .web-cadfin__lista .web-cadfin__linha>.web-cadfin__metrica{padding-left:36px}
+  }
+}
+
+/* Acabamento final touch: composição dos cadastros. */
+@media(max-width:1024px){
+  .web-cadfin__modal .web-cadfin__form{gap:10px}
+  .web-cadfin__modal .web-cadfin__fieldset{gap:2px 10px}
+  /* Taxa/prazo e destino lado a lado; metadados completos continuam em Detalhes. */
+  .web-cadfin__lista[data-secao=formas-de-pagamento] .web-cadfin__linha{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;gap:3px 6px;padding:8px}
+  .web-cadfin__lista[data-secao=formas-de-pagamento] .web-cadfin__linha>.web-cadfin__identidade{grid-column:1/3;grid-row:1}
+  .web-cadfin__lista[data-secao=formas-de-pagamento] .web-cadfin__linha>span{grid-column:3;grid-row:1}
+  .web-cadfin__lista[data-secao=formas-de-pagamento] .web-cadfin__menu-touch{grid-column:4;grid-row:1}
+  .web-cadfin__lista[data-secao=formas-de-pagamento] .web-cadfin__linha>.web-cadfin__metrica{grid-row:2;padding:0;gap:2px;align-self:start}
+  .web-cadfin__lista[data-secao=formas-de-pagamento] .web-cadfin__linha>.web-cadfin__metrica:nth-child(2){grid-column:1;padding-left:0}
+  .web-cadfin__lista[data-secao=formas-de-pagamento] .web-cadfin__linha>.web-cadfin__metrica:nth-child(3){grid-column:2/-1;padding-left:8px}
+  .web-cadfin__lista[data-secao=formas-de-pagamento] .web-cadfin__metrica>small:not(:first-child){display:none}
+  .web-cadfin__lista[data-secao=formas-de-pagamento] .web-cadfin__metrica strong{font-size:12px;line-height:1.4}
+  /* Contas: mesma grade compacta das formas de pagamento, sem alterar desktop. */
+  .web-cadfin__lista[data-secao=contas] .web-cadfin__linha{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;gap:3px 6px;padding:8px}
+  .web-cadfin__lista[data-secao=contas] .web-cadfin__linha>.web-cadfin__identidade{grid-column:1/3;grid-row:1}
+  .web-cadfin__lista[data-secao=contas] .web-cadfin__linha>span{grid-column:3;grid-row:1}
+  .web-cadfin__lista[data-secao=contas] .web-cadfin__menu-touch{grid-column:4;grid-row:1}
+  .web-cadfin__lista[data-secao=contas] .web-cadfin__linha>.web-cadfin__metrica--conta{display:contents}
+  .web-cadfin__metrica--conta>.web-cadfin__metrica{grid-row:2;gap:2px;align-self:start;padding:0}
+  .web-cadfin__saldo{grid-column:1}
+  .web-cadfin__metrica--conta>.web-cadfin__referencia{grid-column:2/-1;padding-left:8px}
+  .web-cadfin__referencia>small{display:block}
+  .web-cadfin__metrica--conta strong{font-size:12px;line-height:1.4;font-weight:650;color:var(--mobbi-text-primary)}
+}
+
+@media(min-width:380px) and (max-width:1024px){
+  .web-cadfin__modal .web-cadfin__fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .web-cadfin__modal .web-cadfin__form-dupla--numerica{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+
+
+/* Formas de pagamento: leitura rápida no touch; desktop conserva as colunas. */
+.web-cadfin__pagamento-touch,.web-cadfin__pagamento-resumo{display:none}
+@media(max-width:1024px){
+ .web-cadfin__lista[data-secao=formas-de-pagamento] .web-cadfin__linha{grid-template-columns:minmax(0,1fr) auto auto;gap:2px 6px;padding:10px 8px}
+ .web-cadfin__lista[data-secao=formas-de-pagamento] .web-cadfin__linha>.web-cadfin__identidade{grid-column:1;grid-row:1;gap:8px;align-self:center}
+ .web-cadfin__lista[data-secao=formas-de-pagamento] .web-cadfin__identidade>div{gap:2px}
+ .web-cadfin__lista[data-secao=formas-de-pagamento] .web-cadfin__identidade strong{line-height:1.35}
+ .web-cadfin__lista[data-secao=formas-de-pagamento] .web-cadfin__linha>span{grid-column:2;grid-row:1;align-self:center;margin-top:0}
+ .web-cadfin__lista[data-secao=formas-de-pagamento] .web-cadfin__menu-touch{grid-column:3;grid-row:1}
+ .web-cadfin__lista[data-secao=formas-de-pagamento] .web-cadfin__pagamento-desktop,.web-cadfin__lista[data-secao=formas-de-pagamento] .web-cadfin__linha>.web-cadfin__pagamento-metrica{display:none}
+ .web-cadfin__pagamento-touch{display:block}
+ .web-cadfin__pagamento-resumo{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:baseline;gap:3px 12px;min-width:0;padding:3px 0 2px 36px;font-size:12px;line-height:1.4}
+ .web-cadfin__pagamento-resumo>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 4px;min-width:0;overflow-wrap:anywhere}
+ .web-cadfin__pagamento-resumo small,.web-cadfin__pagamento-condicao>span{font-size:11px;color:var(--mobbi-text-secondary)}
+ .web-cadfin__pagamento-resumo strong{font-size:12px;font-weight:600;color:var(--mobbi-text-primary);min-width:0}
+ .web-cadfin__pagamento-condicao strong{white-space:nowrap}
+ @container(max-width:680px){.web-cadfin__pagamento-resumo{padding-left:36px}}
+ @container(min-width:681px){.web-cadfin__pagamento-resumo{padding-left:44px}}
+ @container(max-width:320px){.web-cadfin__pagamento-resumo{padding-left:0;gap:3px 8px}}
+}
+
+/* Fornecedores: no touch, nome e situação no topo; dados cadastrais completos em Detalhes. */
+.web-cadfin__fornecedor-touch{display:none}
+@media(max-width:1024px){
+ .web-cadfin__lista[data-secao=fornecedores] .web-cadfin__fornecedor-desktop{display:none}
+ .web-cadfin__lista[data-secao=fornecedores] .web-cadfin__linha{gap:0 6px;padding:8px}
+ .web-cadfin__lista[data-secao=fornecedores] .web-cadfin__linha>.web-cadfin__identidade{align-self:center}
+ .web-cadfin__lista[data-secao=fornecedores] .web-cadfin__identidade strong{line-height:1.35}
+ .web-cadfin__lista[data-secao=fornecedores] .web-cadfin__linha>span{align-self:center;margin-top:0}
+ .web-cadfin__lista[data-secao=fornecedores] .web-cadfin__menu-touch{align-self:center}
+ .web-cadfin__fornecedor-touch{display:flex;grid-column:1/-1;grid-row:2;flex-wrap:wrap;align-items:baseline;gap:2px 5px;min-width:0;padding:0 0 3px 44px;color:var(--mobbi-text-secondary);font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+ .web-cadfin__fornecedor-documento{font-variant-numeric:tabular-nums}
+ @container(max-width:680px){.web-cadfin__fornecedor-touch{padding-left:36px}}
+ @container(max-width:320px){.web-cadfin__fornecedor-touch{padding-left:0}}
+}
+
+/* Paginação local: janela compacta, sem seletor de quantidade. */
+.web-cadfin__rodape .web-cadfin__paginacao{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;width:auto;max-width:100%}
+.web-cadfin__paginacao>button{min-width:36px;min-height:36px;padding:6px;flex:none;font-variant-numeric:tabular-nums}
+.web-cadfin__paginacao svg{display:block}
+@media(max-width:1024px){.web-cadfin__paginacao>button{min-width:44px;min-height:44px}}
+@container(max-width:680px){.web-cadfin__rodape .web-cadfin__paginacao{width:100%;justify-content:center}}

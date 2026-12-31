@@ -1,0 +1,10 @@
+export function baseCapDireto(t:string,apoio:Record<string,any>):any;
+export function obrigacaoCapEfetiva(t:string,id:string,canon:any,shadow:any):any;
+export function prepararCapDireto(args:Record<string,any>):{id:string;intent:any;head:any;shadow?:any;serieNova?:any;semAlteracao?:boolean;resultado:any};
+export function repetirCapDireto(d:any,entrada:any,uid:string,email:string,t:string,prova?:any):any;
+export function origemCapEfetiva(canon:any,primeira:any,serie?:any):any;
+export function obrigacaoCapCompleta(t:string,id:string,canon:any,shadow:any,origem:any,primeira:any,serie?:any):any;
+export const ACOES_SERIE:string[];
+export const LIMITE_SERIE_DIRETA:number;
+export function previaCapDireta(t:string,o:any,n:number,revisao?:number):any;
+export function montarSerieDireta(args:Record<string,any>):any;

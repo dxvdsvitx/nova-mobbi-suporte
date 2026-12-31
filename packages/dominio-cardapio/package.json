@@ -1,0 +1,12 @@
+{
+  "name": "@mobbi/dominio-cardapio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./modelo": "./src/cardapio.model.mjs",
+    "./precificacao": "./src/precificacao.model.mjs",
+    "./comandos": "./src/comandos.mjs"
+  }
+}

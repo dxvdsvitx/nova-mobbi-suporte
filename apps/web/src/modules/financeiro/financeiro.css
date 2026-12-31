@@ -1,0 +1,218 @@
+/* Recebimentos: navegação própria, faixa de totais e listagem por colunas. */
+.web-financeiro{display:grid;gap:16px;width:100%;min-width:0;color:var(--mobbi-text-primary);container-type:inline-size}
+.web-financeiro__cabecalho h1{font-size:21px;margin:0 0 6px}.web-financeiro__cabecalho p{font-size:13px;color:var(--mobbi-text-secondary);line-height:1.5;margin:0}
+.web-financeiro__abas{display:flex;align-items:stretch;gap:20px;border-bottom:1px solid var(--mobbi-border);min-width:0;overflow-x:auto;scrollbar-width:thin}
+.web-financeiro__abas>button{flex:none;white-space:nowrap;min-height:44px;padding:8px 5px 12px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--mobbi-text-secondary);font-size:14px;font-weight:600;box-shadow:none}
+.web-financeiro__abas>button[aria-pressed="true"]{border-bottom-color:var(--mobbi-brand-primary);color:var(--mobbi-brand-primary-hover);font-weight:600;background:transparent}
+.web-financeiro__panel-titulo{display:grid;gap:4px;min-width:0}
+.web-financeiro__panel-titulo h2{font-size:17px;line-height:1.3;font-weight:650;margin:0}.web-financeiro__panel-titulo p{font-size:13px;line-height:1.5;color:var(--mobbi-text-secondary);margin:0}
+.web-financeiro__resumos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;min-width:0;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);overflow:hidden}
+/* Faixa única: valor neutro, ícone semântico e escopo explícito. */
+.web-financeiro__resumo{appearance:none;font:inherit;color:inherit;text-align:left;margin:0;border:0;border-radius:0;cursor:pointer;display:flex;align-items:flex-start;gap:10px;min-width:0;min-height:82px;border-right:1px solid var(--mobbi-border);background:var(--mobbi-surface);padding:13px 14px;box-shadow:inset 0 -2px transparent}
+.web-financeiro__resumo:last-of-type{border-right:0}
+.web-financeiro__resumo[data-ativa="true"]{background:var(--mobbi-brand-soft);box-shadow:inset 0 -2px var(--mobbi-brand-primary)}
+.web-financeiro__resumo-icone{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:var(--mobbi-radius-md);background:var(--financeiro-fundo);color:var(--financeiro-cor)}
+.web-financeiro [data-tipo="pendentes"]{--financeiro-cor:var(--mobbi-warning);--financeiro-fundo:var(--mobbi-warning-soft)}
+.web-financeiro [data-tipo="recebidos"]{--financeiro-cor:var(--mobbi-success);--financeiro-fundo:var(--mobbi-success-soft)}
+.web-financeiro [data-tipo="estornos"]{--financeiro-cor:var(--mobbi-danger);--financeiro-fundo:var(--mobbi-danger-soft)}
+.web-financeiro [data-tipo="estornados"]{--financeiro-cor:var(--mobbi-text-secondary);--financeiro-fundo:var(--mobbi-surface-hover)}
+.web-financeiro__resumo-conteudo{display:grid;gap:3px;min-width:0;flex:1}
+.web-financeiro__resumo-titulo{font-size:12px;line-height:1.3;font-weight:600;color:var(--mobbi-text-secondary);overflow-wrap:anywhere}
+.web-financeiro__resumo-valor{font-size:20px;line-height:1.25;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:var(--mobbi-text-primary)}
+.web-financeiro__resumo-legenda{font-size:11px;line-height:1.35;color:var(--mobbi-text-secondary);overflow-wrap:anywhere}
+.web-financeiro__resumos>.web-financeiro__feedback{grid-column:1/-1}
+.web-financeiro__operacao{display:grid;gap:10px;min-width:0;container-type:inline-size}
+.web-financeiro__panel{display:grid;gap:14px;min-width:0;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-lg);padding:18px;background:var(--mobbi-surface)}
+.web-financeiro__contexto{display:flex;justify-content:space-between;gap:4px 8px;flex-wrap:wrap}.web-financeiro__contexto small,.web-financeiro__feedback{font-size:11px;color:var(--mobbi-text-secondary);margin:0}
+/* Recebimentos: cabeçalho único e cinco colunas alinhadas. */
+.web-financeiro__lista{display:grid;min-width:0;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);overflow:hidden}
+.web-financeiro__lista:empty{display:none}
+.web-financeiro__lista{--car-colunas:minmax(0,1.2fr) minmax(0,1.35fr) minmax(0,.78fr) minmax(0,.58fr) 184px;--car-espaco:28px}
+.web-financeiro__lista-cabecalho,.web-financeiro__linha{display:grid;grid-template-columns:var(--car-colunas);gap:var(--car-espaco);align-items:center;padding:12px;min-width:0;box-sizing:border-box;font-size:13px}
+.web-financeiro__lista-cabecalho{min-height:0;padding-block:10px;font-size:12px;background:var(--mobbi-surface-soft);border-bottom:1px solid var(--mobbi-border);color:var(--mobbi-text-secondary);font-weight:600}
+.web-financeiro__lista-cabecalho>span:last-child{text-align:center}
+.web-financeiro__linha{min-height:78px;background:var(--mobbi-surface)}
+.web-financeiro__linha .web-financeiro__metodo>small,.web-financeiro__linha .web-financeiro__valor>small{display:none}
+.web-financeiro__linha .web-financeiro__acoes{flex-wrap:nowrap}
+.web-financeiro__linha+.web-financeiro__linha{border-top:1px solid var(--mobbi-border)}
+.web-financeiro__identidade{display:flex;align-items:center;gap:9px;min-width:0}.web-financeiro__ticket{display:grid;place-items:center;flex:none;min-width:44px;max-width:86px;min-height:28px;padding:4px 7px;border-radius:10px;background:var(--mobbi-brand-soft);color:var(--mobbi-brand-primary-hover);font-size:12px;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.web-financeiro__identidade-texto,.web-financeiro__conteudo-pedido,.web-financeiro__metodo,.web-financeiro__valor{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.web-financeiro__identidade-texto>strong{font-size:13px;line-height:1.3;font-weight:650}.web-financeiro__linha small{font-size:11px;line-height:1.35;color:var(--mobbi-text-secondary)}
+.web-financeiro__vencimento-lancamento{display:block;white-space:nowrap;overflow-wrap:normal}
+.web-financeiro__itens{margin:0;font-size:13px;font-weight:400;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.web-financeiro__situacao{display:flex;align-items:center;min-width:0;flex-wrap:wrap}
+.web-financeiro__metodo>strong{font-size:13px;font-weight:400}.web-financeiro__valor{text-align:left}.web-financeiro__valor>strong{color:var(--mobbi-text-primary);font-size:13px;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.web-financeiro__acoes{display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap}.web-financeiro__acao--detalhes:not(.web-financeiro__acao){border:1px solid var(--mobbi-brand-ring);background:var(--mobbi-surface);color:var(--mobbi-brand-primary-hover)}
+.web-financeiro__empty{display:grid;justify-items:center;gap:7px;text-align:center;padding:36px 12px;font-size:13px;border:1px dashed var(--mobbi-border);border-radius:var(--mobbi-radius-md)}
+.web-financeiro__empty-icone{display:grid;place-items:center;width:38px;height:38px;border-radius:var(--mobbi-radius-md);background:var(--mobbi-brand-soft);color:var(--mobbi-brand-primary-hover);margin-bottom:2px}.web-financeiro__empty small{color:var(--mobbi-text-secondary)}
+/* Listagem CAR: controles do Design System, métricas de Compras/Compromissos.
+   A primeira ação tem 96px para acomodar Confirmar/Registrar estorno. */
+.web-financeiro__linha .web-financeiro__acoes{display:grid;grid-template-columns:96px 84px;justify-content:end;gap:4px;min-width:0}
+.web-financeiro__linha .web-financeiro__acoes>button{font-size:12px;white-space:nowrap;min-width:0;padding-inline:6px}
+.web-financeiro__linha .web-financeiro__acao--detalhes{grid-column:2}
+.web-financeiro__linha .web-financeiro__acao--principal{white-space:normal;line-height:1.2}
+/* A largura útil (inclusive com sidebar aberta) governa os registros. */
+@container(max-width:1160px){.web-financeiro__lista{--car-espaco:18px}}
+@container(max-width:960px){
+ .web-financeiro__lista-cabecalho{display:none}
+ .web-financeiro__linha{grid-template-columns:minmax(0,1fr) minmax(0,.75fr) auto;grid-template-areas:"identidade conteudo conteudo" "metodo valor acoes";gap:8px 14px;padding:10px;min-height:0}
+ .web-financeiro__identidade{grid-area:identidade}.web-financeiro__conteudo-pedido{grid-area:conteudo}.web-financeiro__metodo{grid-area:metodo}.web-financeiro__valor{grid-area:valor}.web-financeiro__acoes{grid-area:acoes}
+ .web-financeiro__linha .web-financeiro__metodo>small,.web-financeiro__linha .web-financeiro__valor>small{display:block}
+}
+@container(max-width:650px){
+ .web-financeiro__abas{display:flex;flex-wrap:nowrap;gap:16px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;padding:0;-webkit-overflow-scrolling:touch}
+ .web-financeiro__abas::-webkit-scrollbar{display:none}
+ .web-financeiro__abas>button{flex:0 0 auto;min-width:max-content;white-space:nowrap;min-height:44px;padding:8px 4px 11px;font-size:13px}
+ /* Recebimentos mobile: registros individuais no padrão CAP, sem alterar a grade desktop. */
+ .web-financeiro__lista{gap:8px;border:0;border-radius:0;overflow:visible}
+ .web-financeiro__lista>.web-financeiro__linha{border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);background:var(--mobbi-surface)}
+ .web-financeiro__linha{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"identidade identidade" "conteudo conteudo" "metodo metodo" "separador separador" "valor acoes";gap:8px 10px;padding:12px;min-height:0}
+ .web-financeiro__identidade{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:4px 8px}
+ .web-financeiro__identidade-texto{display:contents}
+ .web-financeiro__ticket{grid-column:1;grid-row:1/3;align-self:center;min-width:38px;min-height:25px;padding:3px 5px}
+ .web-financeiro__identidade-texto>strong{grid-column:2;grid-row:1;min-width:0;overflow-wrap:anywhere;font-size:13px;line-height:1.35}
+ .web-financeiro__identidade-texto>small{grid-column:2/4;grid-row:2;min-width:0;overflow-wrap:anywhere}
+ .web-financeiro__situacao{grid-column:3;grid-row:1;justify-self:end;max-width:100%;text-align:right}
+ .web-financeiro__situacao>span{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ .web-financeiro__itens{font-size:13px;line-height:1.45}
+ .web-financeiro__metodo{display:grid;gap:3px;align-content:start}
+ .web-financeiro__metodo>strong{font-size:13px;line-height:1.4}
+ .web-financeiro__linha::after{content:"";grid-area:separador}
+ .web-financeiro__valor{display:grid;justify-content:start;text-align:left;align-self:center}
+ .web-financeiro__linha .web-financeiro__valor>small{display:none}
+ .web-financeiro__valor>strong{font-size:13px;font-weight:700}
+ .web-financeiro__linha .web-financeiro__acoes{display:flex;justify-content:flex-end;align-items:center;align-self:center;gap:4px}
+ .web-financeiro__linha .web-financeiro__acoes>button{flex:0 0 auto;padding-inline:8px;min-height:44px;white-space:normal;max-width:100%}
+ .web-financeiro__linha .web-financeiro__acao--principal{max-width:112px}
+}
+@container(max-width:540px){.web-financeiro__panel{padding:12px;gap:10px}}
+/* Em largura extrema, valor em linha própria e ações lado a lado; sem cortar texto. */
+@container(max-width:300px){
+ .web-financeiro__linha{grid-template-columns:minmax(0,1fr);grid-template-areas:"identidade" "conteudo" "metodo" "separador" "valor" "acoes"}
+ .web-financeiro__linha .web-financeiro__acoes{flex-wrap:wrap}
+}
+@media(pointer:coarse){.web-financeiro__linha .web-financeiro__acoes>button{min-height:var(--mobbi-hit-area-min)}}
+.web-financeiro__modal{display:grid;gap:14px}.web-financeiro__total{display:flex;justify-content:space-between;gap:12px;align-items:center}.web-financeiro__check{display:flex;gap:8px;align-items:flex-start;font-size:14px}.web-financeiro__check input{accent-color:var(--mobbi-brand-primary);flex:none;margin-top:3px}
+
+.web-financeiro__pix{display:grid;justify-items:center;gap:10px;text-align:center;padding:12px;border:1px solid var(--mobbi-border);border-radius:8px}
+.web-financeiro__pix>strong{font-size:20px}.web-financeiro__pix>small{font-size:12px;color:var(--mobbi-text-secondary)}.web-financeiro__pix-qr{width:min(180px,100%);height:auto;background:#fff}
+
+
+/* Navegação de situações: sem contadores redundantes. */
+.web-financeiro__abas>button{display:flex;align-items:center;justify-content:center}
+@media(pointer:coarse){.web-financeiro__abas>button{min-height:var(--mobbi-hit-area-min)}}
+.web-financeiro__paginacao{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--mobbi-border)}
+.web-financeiro__paginacao small{font-size:12px;color:var(--mobbi-text-secondary)}.web-financeiro__paginacao>div{display:flex;gap:6px}
+
+/* Campos do Design System. Grid explícito evita que o painel de filtros
+   dispute a mesma linha com a busca no mobile. */
+.web-financeiro__filtros{display:grid;grid-template-columns:minmax(200px,1fr) minmax(175px,.46fr) minmax(170px,.36fr) auto;align-items:end;gap:10px;min-width:0}
+.web-financeiro__busca{min-width:0}
+.web-financeiro__filtros-avancados{display:contents}
+.web-financeiro__filtros>.web-financeiro__filtrar-mobile{display:none}
+.web-financeiro__filtro-modal{width:min(100%,420px)}
+.web-financeiro__periodo-modal-campos{display:grid;gap:14px;min-width:0}
+.web-financeiro__datas-modal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.web-financeiro__filtros-acoes{display:flex;justify-content:flex-end;align-items:center;gap:7px;flex-wrap:wrap}
+.web-financeiro__limpar-mobile{display:none}
+@container(max-width:880px){
+ .web-financeiro__filtros{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+ .web-financeiro__busca{grid-column:1/-1}
+}
+@media(max-width:600px){
+ .web-financeiro__filtros{grid-template-columns:minmax(0,1fr) auto;gap:7px}
+ .web-financeiro__busca{grid-column:auto}
+ .web-financeiro__filtros>.web-financeiro__filtrar-mobile{display:inline-flex}
+ .web-financeiro__filtros-avancados{display:none;grid-column:1/-1;min-width:0}
+ .web-financeiro__filtros-avancados[data-aberto="true"]{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 0 0;border-top:1px solid var(--mobbi-border)}
+ .web-financeiro__filtros-avancados>*{min-width:0}
+ .web-financeiro__limpar-mobile{display:inline-flex}
+ /* Carrossel dos resumos: geometria e indicadores compartilhados. */
+ .web-financeiro__resumo-icone{width:32px;height:32px}
+ .web-financeiro__resumo-conteudo{grid-template-columns:minmax(0,1fr);gap:3px}
+ .web-financeiro__resumo-valor{font-size:17px}
+ .web-financeiro__datas-modal{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Cabeçalho exclusivo da subseção, sem aviso dominante. */
+.web-financeiro__cabecalho-recebimentos{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.web-financeiro__previa{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--mobbi-text-secondary);line-height:1.4}
+.web-financeiro__previa::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mobbi-brand-primary)}
+
+.web-financeiro__abas>button:focus-visible{outline:2px solid var(--mobbi-brand-primary);outline-offset:-3px}
+
+/* Resumos navegáveis: mesma seleção das abas, sem alterar o layout. */
+@media(hover:hover){.web-financeiro__resumo[data-ativa="false"]:hover{background:var(--mobbi-surface-hover)}}
+.web-financeiro__resumo:focus-visible{outline:2px solid var(--mobbi-brand-primary);outline-offset:-3px}
+
+/* Padrão compartilhado das abas financeiras em largura mobile.
+   CEM distribui três abas na largura disponível; CAP/CAR preservam a rolagem horizontal. */
+@container(width < 650px){
+ .web-financeiro :is(.web-compras__abas,.web-financeiro__abas){gap:4px;align-items:stretch}
+ .web-financeiro :is(.web-compras__abas,.web-financeiro__abas)>button{min-height:48px;font-size:12px;line-height:1.25;padding:10px 12px 12px;background:transparent;color:var(--mobbi-text-secondary);border-bottom:2px solid transparent;outline-offset:-3px}
+ .web-financeiro :is(.web-compras__abas,.web-financeiro__abas)>button[aria-pressed=true]{background:var(--mobbi-brand-soft);color:var(--mobbi-brand-primary-hover);border-bottom-color:var(--mobbi-brand-primary)}
+ .web-financeiro :is(.web-compras__abas,.web-financeiro__abas)>button:not([aria-pressed=true]):hover{background:transparent}
+ .web-financeiro:not(.web-mov) :is(.web-compras__abas,.web-financeiro__abas){display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;scrollbar-gutter:auto;-webkit-overflow-scrolling:touch}
+ .web-financeiro:not(.web-mov) :is(.web-compras__abas,.web-financeiro__abas)::-webkit-scrollbar{display:none}
+ .web-financeiro:not(.web-mov) :is(.web-compras__abas,.web-financeiro__abas)>button{flex:1 0 auto;min-width:max-content;white-space:nowrap}
+}
+
+/* CAR: cards independentes como CEM, seleção contextual como CAP. */
+.web-financeiro--recebimentos .web-financeiro__resumos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border:0;border-radius:0;overflow:visible}
+.web-financeiro--recebimentos .web-financeiro__resumos>.web-financeiro__resumo{display:block;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);min-height:112px;padding:12px 14px;box-shadow:inset 0 -2px transparent;transition:background-color .18s ease,box-shadow .18s ease}
+.web-financeiro--recebimentos .web-financeiro__resumo[data-ativa="true"]{background:color-mix(in srgb,var(--financeiro-cor) 8%,var(--mobbi-surface));box-shadow:inset 0 -2px var(--financeiro-cor)}
+.web-financeiro--recebimentos .web-financeiro__resumo[data-ativa="true"] .web-financeiro__resumo-titulo{color:var(--financeiro-cor)}
+.web-financeiro--recebimentos .web-financeiro__resumo-conteudo{gap:7px}
+.web-financeiro__resumo-topo{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.web-financeiro--recebimentos .web-financeiro__resumo-valor{font-size:22px}
+.web-car__filtros-recebimentos{grid-template-columns:minmax(180px,1fr) minmax(140px,.5fr) minmax(135px,.45fr) minmax(125px,.4fr) auto}
+.web-car__cabecalho{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.web-car__filtros{display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,.4fr);gap:10px;align-items:end}
+.web-car__linha{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.75fr) minmax(0,.75fr) minmax(0,.6fr) auto;align-items:center;gap:12px;padding:12px;min-height:68px;font-size:13px;overflow-wrap:anywhere}
+.web-car__linha+.web-car__linha{border-top:1px solid var(--mobbi-border)}
+.web-car__linha>div:not(.web-financeiro__acoes){display:grid;gap:4px;min-width:0;justify-items:start}
+.web-car__linha small,.web-car__detalhe small,.web-car__clientes>small,.web-car__campos>small{color:var(--mobbi-text-secondary);font-size:12px}
+.web-car__linha>strong{font-variant-numeric:tabular-nums}
+.web-car__linha .web-financeiro__acoes>button{font-size:12px;min-height:var(--mobbi-control-height-compact)}
+.web-car__clientes{display:grid;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);overflow:hidden}
+.web-car__cliente{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;font-size:13px}
+.web-car__cliente+.web-car__cliente{border-top:1px solid var(--mobbi-border)}
+.web-car__cliente>button[aria-pressed=true]{background:var(--mobbi-brand-soft)}
+.web-car__clientes>small{padding:12px}
+.web-car__complementos h3{font-size:15px;margin:0}
+.web-car__modal{width:min(100%,520px)}.web-car__campos{display:grid;gap:12px;min-width:0}.web-car__datas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.web-car__detalhe{display:grid;gap:6px;padding:12px;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md)}
+@container(width < 1040px){.web-car__filtros-recebimentos{grid-template-columns:repeat(3,minmax(0,1fr)) auto}.web-car__filtros-recebimentos .web-financeiro__busca{grid-column:1/-1}}
+@container(width < 780px){.web-financeiro--recebimentos .web-financeiro__resumos[data-mobbi-carrossel="amplo"]{display:flex;grid-template-columns:none;gap:9px;overflow-x:auto;overflow-y:hidden}.web-car__linha{grid-template-columns:minmax(0,1fr) auto;gap:8px}.web-car__linha>.web-financeiro__acoes{grid-column:1/-1}.web-car__linha>div:first-child{grid-column:1/-1}}
+@media(max-width:600px){.web-car__filtros-recebimentos{grid-template-columns:minmax(0,1fr) auto}.web-car__filtros-recebimentos .web-financeiro__busca{grid-column:auto}.web-car__filtros,.web-car__datas{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.web-financeiro--recebimentos .web-financeiro__resumo{transition:none}}
+
+/* Financeiro: mesma divisória interna dos registros mobile (referência CAR).
+   O pseudo-elemento só é gerado pelos respectivos layouts responsivos. */
+.web-financeiro__linha::after,.web-compras__lista[data-padrao=car]>.web-compras__registro::after{box-sizing:border-box;height:1px;min-height:1px;max-height:1px;width:auto;justify-self:stretch;align-self:center;background:var(--mobbi-border);border:0;margin:0;padding:0;box-shadow:none;opacity:1}
+
+/* CAR — diretório de clientes. Histórico individual reutiliza Recebimentos. */
+.web-car__cliente-titulo{display:flex;align-items:center;gap:12px;min-width:0;overflow-wrap:anywhere}
+.web-car__cliente-titulo>.web-financeiro__ticket{width:40px;min-height:40px;flex:none}
+.web-car__cliente-titulo>.web-financeiro__ticket>svg{width:22px;height:22px}
+.web-car__diretorio{display:grid;min-width:0;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);overflow:hidden}
+.web-car__diretorio:empty{display:none}
+.web-car__diretorio-cabecalho,.web-car__diretorio-linha{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) 104px;gap:28px;align-items:center;padding:12px;min-width:0;font-size:13px}
+.web-car__diretorio-cabecalho{padding-block:10px;font-size:12px;font-weight:600;color:var(--mobbi-text-secondary);background:var(--mobbi-surface-soft);border-bottom:1px solid var(--mobbi-border)}
+.web-car__diretorio-cabecalho>span:last-child{text-align:center}
+.web-car__diretorio-linha{min-height:78px;background:var(--mobbi-surface)}
+.web-car__diretorio-linha+.web-car__diretorio-linha{border-top:1px solid var(--mobbi-border)}
+.web-car__diretorio-nome,.web-car__diretorio-total{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.web-car__diretorio-nome>strong,.web-car__diretorio-total>strong{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+.web-car__diretorio-linha small{font-size:11px;line-height:1.35;color:var(--mobbi-text-secondary)}
+.web-car__diretorio-total>small{display:none}
+.web-car__diretorio-acao{display:flex;justify-content:center;min-width:0}
+.web-car__diretorio-acao>button{font-size:12px;min-height:var(--mobbi-control-height-compact)}
+@container(max-width:960px){.web-car__diretorio-cabecalho,.web-car__diretorio-linha{gap:14px}}
+@container(max-width:650px){
+ .web-car__diretorio{border:0;border-radius:0;overflow:visible;gap:8px}
+ .web-car__diretorio-cabecalho{display:none}
+ .web-car__diretorio-linha,.web-car__diretorio-linha+.web-car__diretorio-linha{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;min-height:0;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md)}
+ .web-car__diretorio-linha>.web-financeiro__identidade{grid-column:1/-1;display:flex;align-items:center}
+ .web-car__diretorio-total>small{display:block}
+ .web-car__diretorio-acao{grid-column:1/-1;justify-content:flex-end;border-top:1px solid var(--mobbi-border);padding-top:4px}
+ .web-car__diretorio-acao>button{min-height:44px}
+}

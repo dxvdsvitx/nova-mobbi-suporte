@@ -1,0 +1,128 @@
+/* Extrato individual: três molduras independentes, consulta cronológica compacta. */
+.web-extrato{display:grid;min-width:0;gap:12px;container-type:inline-size}
+.web-extrato small{font-size:11px;color:var(--mobbi-text-secondary);line-height:1.4;overflow-wrap:anywhere}
+.web-extrato__conta{display:flex;align-items:center;gap:12px;min-width:0;padding:12px 16px;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);background:var(--mobbi-surface)}
+.web-extrato__icone-conta{display:grid;place-items:center;flex:0 0 42px;height:42px;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);background:var(--mobbi-brand-soft);color:var(--mobbi-brand-primary-hover)}
+.web-extrato__identidade{flex:1;min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}.web-extrato__identidade h2{margin:0;font-size:17px;color:var(--mobbi-text-primary)}
+.web-extrato__conta>button{flex-shrink:0;font-size:12px}
+.web-extrato .web-compras__painel{gap:12px;padding:14px 16px}
+.web-extrato__resumo-topo{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0}.web-extrato__resumo-topo h3{margin:0;font-size:14px;font-weight:650;color:var(--mobbi-text-primary)}
+.web-extrato__resumo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);overflow:hidden}.web-extrato__resumo>div{padding:13px 12px;display:grid;grid-template-rows:auto auto 1fr;align-content:start;gap:7px;min-height:99px;min-width:0;background:var(--mobbi-surface)}.web-extrato__resumo>div+div{border-inline-start:1px solid var(--mobbi-border)}.web-extrato__resumo strong{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:var(--mobbi-text-primary)}
+.web-extrato__resumo .web-extrato__resumo-legenda{align-self:end;line-height:1.4;overflow-wrap:anywhere}
+.web-extrato__resumo small{display:flex;align-items:center;gap:5px}.web-extrato__resumo i{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#218b52}.web-extrato__resumo i[data-tom=saida]{background:#dc2626}.web-extrato__resumo>div.web-extrato__saldo-final{background:#f8f5fd;box-shadow:inset 0 -2px var(--mobbi-brand-primary)}
+.web-extrato__saldo-atual{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 7px;font-size:11px;color:var(--mobbi-text-secondary);min-width:0}.web-extrato__saldo-atual strong{font-size:13px;color:var(--mobbi-text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.web-extrato__filtros,.web-extrato__extras,.web-extrato__datas{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr));gap:10px;min-width:0}.web-extrato__datas{grid-template-columns:repeat(2,minmax(0,1fr))}.web-extrato__extras{grid-template-columns:repeat(3,minmax(0,1fr));padding:10px;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);background:var(--mobbi-surface-soft)}.web-extrato__extras[hidden]{display:none}.web-extrato :is(input,select){min-width:0;width:100%;max-width:100%}.web-extrato :is(.web-extrato__filtros,.web-extrato__extras,.web-extrato__datas)>*{min-width:0;max-width:100%}
+.web-extrato__toolbar,.web-extrato__acoes-filtro{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;min-width:0}.web-extrato__acoes-filtro{margin-inline-start:auto}.web-extrato__acoes-filtro>button{font-size:12px;padding-inline:8px}
+.web-extrato__direcoes{display:flex;align-items:center;gap:3px;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);padding:3px;background:var(--mobbi-surface-soft);min-width:0}.web-extrato__direcoes>button{border:1px solid transparent;background:transparent;font-size:12px;font-weight:500;color:var(--mobbi-text-secondary);min-height:32px;padding:6px 12px;min-width:0}.web-extrato__direcoes>button[aria-pressed=true]{background:var(--mobbi-surface);border-color:var(--mobbi-border);color:var(--mobbi-brand-primary-hover);font-weight:650}
+.web-extrato__lista{border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);overflow:hidden;min-width:0}.web-extrato__dia{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--mobbi-surface-soft);padding:9px 12px;font-size:12px;color:var(--mobbi-text-secondary)}.web-extrato__lista>section+section{border-top:1px solid var(--mobbi-border)}
+.web-extrato__linha{display:grid;grid-template-columns:32px minmax(0,1.7fr) minmax(0,.95fr) minmax(0,.95fr) auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--mobbi-border);min-width:0;min-height:66px}.web-extrato__icone-mov{display:grid;place-items:center;width:32px;height:32px;border-radius:6px;background:#eaf4ee;color:#177245}.web-extrato__icone-mov[data-sinal=saida]{background:#faeded;color:#b42318}.web-extrato__icone-mov svg{width:19px;height:19px}
+.web-extrato__descricao,.web-extrato__valor,.web-extrato__saldo-apos{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere;font-size:13px}.web-extrato__descricao strong{font-weight:650;line-height:1.4}.web-extrato__descricao>span{justify-self:start;width:max-content;max-width:100%}.web-extrato__valor,.web-extrato__saldo-apos{text-align:right;font-variant-numeric:tabular-nums}.web-extrato__valor strong{font-size:13px}.web-extrato__consultar{margin-inline-start:4px;font-size:12px;min-width:0;padding-inline:12px;min-height:36px}
+.web-extrato__rodape{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}.web-extrato__rodape>div:first-child{display:grid;gap:4px;min-width:0}.web-extrato__paginacao{display:flex;flex-wrap:wrap;gap:6px;margin-inline-start:auto}.web-extrato__paginacao>button{font-size:12px;padding-inline:10px}
+@container(width < 620px){
+ .web-extrato .web-compras__painel{padding:12px;gap:10px}.web-extrato__conta{padding:12px;gap:9px}.web-extrato__conta>button{padding-inline:6px;min-width:0}
+ .web-extrato__resumo{grid-template-columns:repeat(2,minmax(0,1fr))}.web-extrato__resumo>div:nth-child(3){border-inline-start:0}.web-extrato__resumo>div:nth-child(n+3){border-top:1px solid var(--mobbi-border)}.web-extrato__resumo strong{font-size:16px}.web-extrato__resumo>div{padding:11px 10px;min-height:99px}
+ .web-extrato__filtros,.web-extrato__extras{grid-template-columns:repeat(2,minmax(0,1fr))}.web-extrato__filtros>*:first-child,.web-extrato__extras>*:last-child{grid-column:1/-1}
+ .web-extrato__linha{grid-template-columns:28px minmax(0,1fr) minmax(74px,auto);gap:7px;padding:10px}.web-extrato__icone-mov{width:28px;height:28px;grid-column:1;grid-row:1}.web-extrato__icone-mov svg{width:17px;height:17px}.web-extrato__descricao{grid-column:2;grid-row:1;font-size:12px}.web-extrato__valor{grid-column:3;grid-row:1}.web-extrato__saldo-apos{grid-column:2;grid-row:2;text-align:left;font-size:11px;align-self:center;display:flex;flex-wrap:wrap;gap:2px 5px}.web-extrato__consultar{grid-column:3;grid-row:2;justify-self:end;margin:0;padding-inline:8px;font-size:11px}.web-extrato__valor strong{font-size:12px}.web-extrato__dia{padding:8px 10px}
+}
+@container(width < 350px){.web-extrato__datas{grid-template-columns:minmax(0,1fr)}.web-extrato__linha{grid-template-columns:26px minmax(0,1fr) minmax(70px,.8fr);gap:6px;padding:8px}.web-extrato__icone-mov{width:26px;height:26px}.web-extrato__descricao{font-size:11.5px}.web-extrato__direcoes>button{padding-inline:9px}.web-extrato__conta{gap:7px}.web-extrato__conta>button{font-size:11px}.web-extrato__resumo strong{font-size:15px}}
+
+/* Extrato: saldo acumulado secundário, separado visualmente da ação Consultar. */
+.web-extrato__saldo-apos>small{font-size:10px;font-weight:400}
+.web-extrato__saldo-apos>span{font-size:12px;font-weight:400;color:var(--mobbi-text-secondary);line-height:1.4}
+@container(width >= 620px){
+ .web-extrato__saldo-apos{padding-inline-end:24px;gap:3px}
+}
+@container(width < 620px){
+ .web-extrato__saldo-apos>span{font-size:11px}
+}
+
+/* Alternar conta: ação de consulta, sem mudar a estrutura do extrato. */
+.web-extrato__acoes-conta{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-shrink:0;min-width:0}
+.web-extrato__acoes-conta>button{min-width:0}
+.web-extrato__acoes-conta>button:not(.web-extrato__alternar){font-size:12px}
+.web-extrato__alternar-rotulo{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.web-extrato__alternar svg{flex-shrink:0}
+/* O seletor usa o portal do modal compartilhado; estilos não dependem do ancestral da página. */
+.web-extrato__seletor-contas{display:grid;gap:8px;min-width:0}
+.web-extrato__seletor-contas>p{margin:0 0 4px;color:var(--mobbi-text-secondary);font-size:13px;line-height:1.5}
+/* Conteúdo da opção; o Button compartilhado oferece labelFull para ocupar a largura. */
+.web-extrato__seletor-contas .web-extrato__opcao-conta{display:flex;align-items:center;justify-content:flex-start;width:100%;min-width:0;min-height:58px;padding:9px 12px;text-align:start;background:var(--mobbi-surface);white-space:normal}
+.web-extrato__seletor-contas .web-extrato__opcao-layout{display:grid;grid-template-columns:36px minmax(0,1fr) 16px;align-items:center;justify-content:stretch;gap:12px;width:100%;min-width:0;flex:1;text-align:start}
+.web-extrato__seletor-contas .web-extrato__icone-conta{width:36px;height:36px;flex:none}
+.web-extrato__seletor-contas .web-extrato__opcao-seta{justify-self:end}
+.web-extrato__seletor-contas .web-extrato__opcao-conta:hover:not(:disabled){background:var(--mobbi-brand-soft)}
+.web-extrato__opcao-identidade{flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+.web-extrato__opcao-identidade strong{font-size:13px;font-weight:650;color:var(--mobbi-text-primary)}
+.web-extrato__opcao-identidade small{font-size:11px;font-weight:400;color:var(--mobbi-text-secondary)}
+.web-extrato__opcao-seta{flex-shrink:0;color:var(--mobbi-brand-primary-hover)}
+@container(width < 620px){
+ .web-extrato__conta{flex-wrap:wrap}
+ .web-extrato__acoes-conta{flex:1 0 100%;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+ .web-extrato__acoes-conta>button:not(.web-extrato__alternar){padding-inline:10px}
+}
+
+/* Extrato mobile: identidade, ações e resumos independentes; o desktop conserva o layout homologado. */
+.web-extrato__identidade-moldura,.web-extrato__origem-desktop{display:contents}
+.web-extrato__resumo-icone,.web-extrato__origem-mobile,.web-extrato__contagem-mobile{display:none}
+@container(width < 620px){
+ .web-extrato__conta{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:0;background:transparent;border:0;border-radius:0}
+ .web-extrato__identidade-moldura{display:flex;align-items:center;gap:12px;padding:14px;min-width:0;background:var(--mobbi-surface);border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md)}
+ .web-extrato__identidade h2{font-size:17px;line-height:1.3}.web-extrato__identidade small{font-size:12px}
+ .web-extrato__acoes-conta{justify-content:space-between;flex-wrap:wrap;gap:8px}
+ .web-extrato__acoes-conta>.web-extrato__alternar{order:1;min-height:44px;font-size:13px;padding-inline:14px}
+ .web-extrato__acoes-conta>button:not(.web-extrato__alternar){font-size:13px;min-height:44px}
+ .web-extrato__painel-resumo .web-extrato__resumo-topo{align-items:flex-start;flex-direction:column;gap:5px;margin-bottom:4px}
+ .web-extrato__resumo-topo h3{font-size:15px}.web-extrato__resumo-topo small{font-size:12px}
+ .web-extrato__resumo>div,.web-extrato__resumo>div+div,.web-extrato__resumo>div:nth-child(n+3){padding:14px;min-height:118px;gap:9px;border:1px solid var(--mobbi-border);border-bottom:2px solid var(--mobbi-brand-primary);border-radius:var(--mobbi-radius-md);cursor:pointer}
+ .web-extrato__resumo>div:nth-child(2){border-bottom-color:#218b52}.web-extrato__resumo>div:nth-child(3){border-inline-start:1px solid var(--mobbi-border);border-bottom-color:#dc2626}
+ .web-extrato__resumo>div.web-extrato__saldo-final{box-shadow:none}
+ .web-extrato__resumo strong{font-size:22px;line-height:1.3}.web-extrato__resumo small{font-size:12px;line-height:1.4}.web-extrato__resumo .web-extrato__resumo-legenda{font-size:11px}
+ .web-extrato__resumo-icone{display:inline-flex;margin-inline-start:auto;color:#177245}.web-extrato__resumo-icone[data-sinal=saida]{color:#b42318}.web-extrato__resumo-icone svg{width:18px;height:18px}
+ .web-extrato__resumo>div:nth-child(2) small>i,.web-extrato__resumo>div:nth-child(3) small>i{display:none}
+ .web-extrato__saldo-atual{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 8px;border-top:1px solid var(--mobbi-border);padding-top:11px;font-size:12px}
+ .web-extrato__saldo-atual strong{font-size:15px;text-align:end}.web-extrato__saldo-atual small{grid-column:1/-1;font-size:11px}
+ .web-extrato__filtros{grid-template-columns:minmax(0,1fr)}.web-extrato__origem-desktop,.web-extrato__contagem-desktop{display:none}
+ .web-extrato__origem-mobile{display:contents}.web-extrato__contagem-mobile{display:inline}
+ .web-extrato__extras{grid-template-columns:repeat(2,minmax(0,1fr))}.web-extrato__extras>.web-extrato__origem-mobile>*{grid-column:1/-1}
+ .web-extrato__movimentos>.web-extrato__resumo-topo{order:0}.web-extrato__movimentos>.web-extrato__filtros{order:1}.web-extrato__movimentos>.web-extrato__datas{order:2}.web-extrato__movimentos>.web-extrato__toolbar{order:4}.web-extrato__movimentos>.web-extrato__extras{order:3}.web-extrato__movimentos>.web-extrato__lista{order:5}.web-extrato__movimentos>.web-extrato__rodape{order:6}.web-extrato__movimentos>[role=alert],.web-extrato__movimentos>[role=status]{order:5}
+ .web-extrato__direcoes>button{font-size:12px;min-height:36px;padding-inline:9px}.web-extrato__acoes-filtro>button{min-height:40px}
+ .web-extrato__lista{border:0;overflow:visible;display:grid;gap:12px}.web-extrato__lista>section{display:grid;gap:8px;min-width:0}.web-extrato__lista>section+section{border-top:0}
+ .web-extrato__dia{padding:10px 11px;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);font-size:12px;line-height:1.4}
+ .web-extrato__linha{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr);grid-template-areas:'icone descricao descricao' 'valor valor saldo' 'acao acao acao';align-items:start;gap:12px 10px;padding:12px;min-height:0;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);background:var(--mobbi-surface)}
+ .web-extrato__icone-mov{grid-area:icone;width:34px;height:34px}.web-extrato__icone-mov svg{width:19px;height:19px}
+ .web-extrato__descricao{grid-area:descricao;font-size:14px;gap:4px;align-self:center}.web-extrato__descricao small{font-size:12px;line-height:1.45}
+ .web-extrato__valor{grid-area:valor;text-align:start;gap:4px}.web-extrato__valor small,.web-extrato__saldo-apos>small{font-size:12px}.web-extrato__valor strong{font-size:19px;line-height:1.3}
+ .web-extrato__saldo-apos{grid-area:saldo;display:grid;gap:4px;text-align:end;align-self:start;padding:0}.web-extrato__saldo-apos>span{font-size:14px;line-height:1.4}
+ .web-extrato__consultar{grid-area:acao;justify-self:end;margin:0;font-size:13px;min-height:44px;padding-inline:14px}
+ .web-extrato__rodape>div:first-child small{font-size:12px}.web-extrato__paginacao{margin-inline:auto}
+ .web-extrato__lista>.web-compras__vazio{border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md)}
+}
+@container(width < 350px){
+ .web-extrato__valor strong{font-size:17px}.web-extrato__saldo-apos>span{font-size:13px}.web-extrato__linha{gap:10px 8px}
+ .web-extrato__resumo strong{font-size:22px}.web-extrato__direcoes>button{padding-inline:7px}
+}
+
+
+/* Registros do extrato no mobile: mesma densidade da listagem de Movimentações. */
+@container(width < 620px){
+ .web-extrato__linha{grid-template-columns:32px minmax(0,1fr) auto;grid-template-areas:'icone descricao descricao' 'valor valor acao' 'saldo saldo acao';gap:5px 10px;padding:12px;align-items:center}
+ .web-extrato__icone-mov{width:32px;height:32px;align-self:start}.web-extrato__descricao{font-size:14px;gap:3px;align-self:start}.web-extrato__descricao small{font-size:12px;line-height:1.4}
+ .web-extrato__valor{margin-top:3px;gap:2px}.web-extrato__valor strong{font-size:17px;line-height:1.25}.web-extrato__valor small{font-size:11px}
+ .web-extrato__saldo-apos{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 5px;text-align:start;min-width:0}.web-extrato__saldo-apos>small{font-size:11px}.web-extrato__saldo-apos>span{font-size:12px;line-height:1.35}
+ .web-extrato__consultar{align-self:end;min-height:44px;font-size:13px;padding-inline:12px}
+ .web-extrato__toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;align-items:center}
+ .web-extrato__direcoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;border:0;border-bottom:1px solid var(--mobbi-border);border-radius:0;padding:0;background:transparent}
+ .web-extrato__direcoes>button{font-size:13px;font-weight:500;min-height:44px;padding:8px 4px;border:0;border-radius:0;border-bottom:2px solid transparent}
+ .web-extrato__direcoes>button[aria-pressed=true]{background:var(--mobbi-brand-soft);border:0;border-bottom:2px solid var(--mobbi-brand-primary);color:var(--mobbi-brand-primary-hover);font-weight:650}
+ .web-extrato__acoes-filtro{justify-content:flex-end;gap:5px}
+}
+
+/* Mobile: ações dos filtros pertencem ao período, antes da direção. Desktop intacto. */
+@container(width < 620px){
+ .web-extrato__movimentos>.web-extrato__toolbar{display:contents}
+ .web-extrato__movimentos .web-extrato__acoes-filtro{order:3;justify-content:flex-start;margin-inline-start:0}
+ .web-extrato__movimentos>.web-extrato__extras{order:4}
+ .web-extrato__movimentos .web-extrato__direcoes{order:5}
+ .web-extrato__movimentos>.web-extrato__lista,.web-extrato__movimentos>[role=alert],.web-extrato__movimentos>[role=status]{order:6}
+ .web-extrato__movimentos>.web-extrato__rodape{order:7}
+}

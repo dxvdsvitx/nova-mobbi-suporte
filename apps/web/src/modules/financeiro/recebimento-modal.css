@@ -1,0 +1,50 @@
+/* Somente modais de cobrança, recebimento e estorno. Tokens e controles do DS. */
+.web-recebimento-dialog{width:min(100%,460px)}
+.web-recebimento-dialog__conteudo,.web-recebimento-dialog__campos{display:grid;gap:12px;min-width:0}
+.web-recebimento-dialog__resumo{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:10px 12px;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-lg);background:var(--mobbi-surface-soft)}
+.web-recebimento-dialog__identidade{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
+.web-recebimento-dialog__ticket{display:grid;place-items:center;flex:none;min-width:40px;min-height:35px;padding:5px 7px;border-radius:var(--mobbi-radius-md);background:var(--mobbi-brand-soft);color:var(--mobbi-brand-primary-hover);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.web-recebimento-dialog__referencia{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.web-recebimento-dialog__referencia>strong{font-size:13px;font-weight:650;line-height:1.3}
+.web-recebimento-dialog__data{font-size:11px;line-height:1.35;color:var(--mobbi-text-secondary);font-variant-numeric:tabular-nums}
+.web-recebimento-dialog__valor{display:grid;gap:3px;text-align:right;min-width:0;flex:0 1 auto;overflow-wrap:anywhere}
+.web-recebimento-dialog__valor small{font-size:11px;color:var(--mobbi-text-secondary);line-height:1.3}
+.web-recebimento-dialog__valor strong{font-size:18px;line-height:1.25;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mobbi-text-primary)}
+.web-recebimento-dialog__origem,.web-recebimento-dialog__divisao{display:grid;gap:9px;min-width:0}
+.web-recebimento-dialog__divisao{border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);padding:10px 12px}
+.web-recebimento-dialog__origem{gap:5px}
+.web-recebimento-dialog__destino-fixo{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
+.web-recebimento-dialog__destino-fixo small{color:var(--mobbi-text-secondary);font-size:12px}
+.web-recebimento-dialog__origem h3{margin:0;color:var(--mobbi-text-secondary);font-size:12px;font-weight:600}
+.web-recebimento-dialog__origem small{font-size:12px;color:var(--mobbi-text-secondary)}
+.web-recebimento-dialog__parcela,.web-recebimento-dialog__restante{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-width:0;font-size:13px}
+.web-recebimento-dialog__parcela>span,.web-recebimento-dialog__restante>span{min-width:0;overflow-wrap:anywhere}
+.web-recebimento-dialog__parcela>strong,.web-recebimento-dialog__restante>strong{font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+.web-recebimento-dialog__parcela+.web-recebimento-dialog__parcela,.web-recebimento-dialog__restante{border-top:1px solid var(--mobbi-border);padding-top:8px}
+.web-recebimento-dialog__confirmacao{align-items:flex-start}
+.web-recebimento-dialog__confirmacao input{flex:none;margin-top:2px}
+.web-recebimento-dialog__orientacao{display:flex;align-items:flex-start;gap:7px;padding:8px 0 0;border-top:1px solid var(--mobbi-border);font-size:12px;line-height:1.45;color:var(--mobbi-text-secondary)}
+.web-recebimento-dialog__orientacao svg{flex:none;margin-top:1px;color:var(--mobbi-brand-primary-hover)}
+.web-recebimento-dialog__botao{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:normal;text-align:center}
+.web-recebimento-dialog__botao svg{flex:none}
+.web-recebimento-dialog__principal{min-width:0;max-width:100%;white-space:normal}
+@media(max-width:600px){
+ .web-recebimento-dialog__conteudo,.web-recebimento-dialog__campos{gap:10px}
+ .web-recebimento-dialog__resumo{padding:9px;gap:7px}
+ .web-recebimento-dialog__identidade{gap:6px}
+ .web-recebimento-dialog__ticket{min-width:32px;padding:4px 5px;font-size:12px}
+ .web-recebimento-dialog__valor strong{font-size:16px}
+ .web-recebimento-dialog__referencia>strong{font-size:12px}
+ .web-recebimento-dialog__confirmacao{align-items:center}
+ .web-recebimento-dialog__principal{flex:1 1 160px;min-height:var(--mobbi-hit-area-min)}
+}
+@media(max-width:350px){
+ .web-recebimento-dialog__resumo{flex-wrap:wrap}
+ .web-recebimento-dialog__identidade{flex:1 1 100%}
+ .web-recebimento-dialog__valor{display:flex;flex:1 1 100%;align-items:baseline;justify-content:space-between;border-top:1px solid var(--mobbi-border);padding-top:6px;text-align:left}
+}
+
+/* Reutiliza menu flutuante de Compromissos; apenas posicionamento no rodapé CAR. */
+.web-car__menu-estorno{margin-right:auto}
+.web-car__menu-estorno .web-compras__detalhe-menu-flutuante{left:0;right:auto}
+@media(max-width:480px){.web-car__menu-estorno{flex:0 0 100%;margin-right:0}}

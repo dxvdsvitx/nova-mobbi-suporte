@@ -1,0 +1,11 @@
+import type {Pendencia} from './reconciliacao-lote.model.mjs';
+import type {FechamentoCFCore,DiarioFinanceiroCore,LinhaFinanceiraCore,ResultadoReconciliacao,LinhaReconciliacao} from './reconciliacao-contingencia.service';
+export type GrupoOperacional={id:string;pedidos:Pendencia[];caixas?:FechamentoCFCore[];financeiro:LinhaFinanceiraCore[];limiteFinanceiro:number};
+export type ContagemOperacional={total:number;conciliados:number;divergentes:number;bloqueados:number};
+export type ResultadoOperacional=ContagemOperacional&{estabelecimentoId:string|null;modulos:Record<string,ContagemOperacional>;estado:'processando'|'pausado'|'concluido';conciliados:number;divergentes:number;bloqueados:number};
+export const LIMITE_CONSULTA:number;
+export function coletarPedidos(listar:(cursor?:string)=>Promise<Pendencia[]>):Promise<Pendencia[]>;
+export function coletarPedidosIndividuais(listar:(cursor?:string)=>Promise<LinhaReconciliacao[]>,tenant:string,estado:'pendente'|'divergente'):Promise<Pendencia[]>;
+export function agruparOperacional(pedidos:Pendencia[],diario:DiarioFinanceiroCore|null,filtro:'pendente'|'divergente',tenant?:string,caixas?:FechamentoCFCore[]):GrupoOperacional[];
+export function criarProgressoOperacional(grupos:GrupoOperacional[]):ResultadoOperacional;
+export function conciliarOperacional(op:{grupos:GrupoOperacional[];processarPedido:(p:Pendencia)=>Promise<ResultadoReconciliacao>;processarCaixa?:(id:string,c:FechamentoCFCore)=>Promise<{sessaoId:string;situacao:'conciliado'|'bloqueado'}>;processarFinanceiro:(id:string,l:LinhaFinanceiraCore)=>Promise<{id:string;estado:'aplicada'|'divergente'}>;temDivergenciaPedido:(id:string)=>Promise<boolean>;interromper?:()=>boolean;progresso?:(r:ResultadoOperacional)=>void;limite?:number;continuarLotes?:boolean;validarLote?:()=>Promise<void>}):Promise<ResultadoOperacional>;

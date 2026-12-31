@@ -1,0 +1,6 @@
+{
+  "firestore": {
+    "database": "(default)",
+    "rules": "infra/firebase/firestore.rules"
+  }
+}

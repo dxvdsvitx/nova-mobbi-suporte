@@ -1,0 +1,12 @@
+export type Estado='pendentes'|'recebidos'|'estornos';
+export type Aba='movimentacoes'|'repasses'|'historico';
+export type Registro={id:string;tipo:Exclude<Aba,'historico'>;titulo:string;data:string;conta:string;descricao:string;previsto:number;direcao:'entrada'|'saida';bruto:number|null;taxaBp:number|null;conferido:number|null;estado:Estado;revisao:number;contaId?:string;fonte?:string;liquidacao?:string;valorLiquidado?:number|null;referencia?:string;eventoId?:string;autor?:string;motivo?:string;dataConferencia?:string};
+export type Base={registros:Registro[];historico:Registro[]};
+export const PERMISSOES_CONCILIACAO_PREVISTAS:readonly (readonly [string,string])[];
+export const ESTADOS:Readonly<Record<Estado,string>>;
+export function centavosConciliacao(s:string):number|null;
+export function decimalConciliacao(n:number):string;
+export function criarConciliacaoDemo():Base;
+export function conferirConciliacao(base:Base,dados:{id:string;revisao:number;valor:number;motivo?:string;autor?:string;data:string}):Base;
+export function consultarConciliacao(base:Base,filtros:{aba:Aba;conta?:string;inicio?:string;fim?:string;busca?:string;estado?:Estado|''}):Registro[];
+export function resumirConciliacao(registros:Registro[]):Record<Estado,{quantidade:number;totalCentavos:number}>;

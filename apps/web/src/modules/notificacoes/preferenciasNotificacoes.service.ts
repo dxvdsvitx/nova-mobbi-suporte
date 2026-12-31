@@ -1,0 +1,8 @@
+import {doc,onSnapshot,getDocFromServer,setDoc,serverTimestamp} from 'firebase/firestore';
+import {getWebFirestore} from '../../services/firebase-firestore';
+import {validarPreferenciasNotificacoes,type PreferenciasNotificacoes} from './preferenciasNotificacoes.model.mjs';
+const ref=(tenant:string,uid:string)=>doc(getWebFirestore(),'estabelecimentos',tenant,'preferenciasNotificacoes',uid);
+export const preferenciasNotificacoesAtivas=(tenant:string)=>import.meta.env.DEV&&import.meta.env.VITE_MOBBI_NOTIFICACOES_DURAVEIS_ATIVAS==='1'&&import.meta.env.VITE_MOBBI_NOTIFICACOES_3E_ATIVAS==='1'&&import.meta.env.VITE_MOBBI_PEDIDOS_FILA_ATIVA==='1'&&import.meta.env.VITE_MOBBI_PEDIDOS_CICLO_3H2_ATIVO==='1'&&import.meta.env.VITE_MOBBI_NOTIFICACOES_INDIVIDUAIS_ATIVAS==='1'&&tenant===import.meta.env.VITE_MOBBI_CAIXA_PILOTO_TENANT;
+export async function consultarPreferenciasNotificacoes(tenant:string,uid:string){const s=await getDocFromServer(ref(tenant,uid));return s.exists()?validarPreferenciasNotificacoes(s.data()):null;}
+export function observarPreferenciasNotificacoes(tenant:string,uid:string,receber:(v:PreferenciasNotificacoes|null|undefined)=>void){return onSnapshot(ref(tenant,uid),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache||s.metadata.hasPendingWrites){receber(undefined);return;}try{receber(s.exists()?validarPreferenciasNotificacoes(s.data()):null);}catch{receber(undefined);}},()=>receber(undefined));}
+export async function salvarPreferenciasNotificacoes(tenant:string,uid:string,atorUid:string,v:PreferenciasNotificacoes){await setDoc(ref(tenant,uid),{...validarPreferenciasNotificacoes(v),atorUid,atualizadoEm:serverTimestamp()});}

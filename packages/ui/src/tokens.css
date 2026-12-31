@@ -1,0 +1,105 @@
+/* Mobbi — tokens definitivos do padrão homologado em 13/11/2026.
+ * Paleta da Mobbi preservada; hierarquia e densidade inspiradas na Nivio.
+ * NÃO importar o CSS antigo das duas aplicações em paralelo.
+ */
+:root {
+  /* Marca */
+  --mobbi-brand-500: #9966ff;
+  --mobbi-brand-primary: #7b42e6;
+  --mobbi-brand-primary-hover: #6530c7;
+  --mobbi-brand-soft: #f4edff;
+  --mobbi-brand-soft-hover: #eadfff;
+  --mobbi-brand-ring: rgb(123 66 230 / 18%);
+  --mobbi-action-secondary: #f4f4f7;
+  --mobbi-action-secondary-border: #e5e5eb;
+  --mobbi-action-secondary-text: #514b5a;
+  --mobbi-action-secondary-hover: #ececf1;
+  --mobbi-on-brand: #ffffff;
+
+  /* Shell */
+  --mobbi-page: #f7f8fb;
+  --mobbi-sidebar: #251044;
+  --mobbi-sidebar-text: #f5f0ff;
+  --mobbi-surface: #ffffff;
+  --mobbi-surface-soft: #f7f8fa;
+  --mobbi-surface-hover: #f1f2f6;
+  --mobbi-border: #dfe2e8;
+  --mobbi-border-strong: #cfd4dd;
+
+  /* Tipografia */
+  --mobbi-text-primary: #17131e;
+  --mobbi-text-secondary: #625b70;
+  --mobbi-text-muted: #7d7589;
+  --mobbi-font: Inter, 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+  --mobbi-font-body: 14px;
+  --mobbi-font-title-page: 22px;
+  --mobbi-font-title-section: 15px;
+  --mobbi-font-title-modal: 17px;
+  --mobbi-font-subtitle: 13px;
+  --mobbi-font-label: 12px;
+  --mobbi-font-helper: 12px;
+  --mobbi-font-table-header: 11px;
+  --mobbi-font-table-body: 13px;
+  --mobbi-font-number: 22px;
+
+  /* Significado */
+  --mobbi-success: #14805d;
+  --mobbi-success-soft: #e1f8ef;
+  --mobbi-warning: #a16207;
+  --mobbi-warning-soft: #fef3c7;
+  --mobbi-danger: #b42318;
+  --mobbi-danger-soft: #fee9e7;
+  --mobbi-delete-text: #9c4039;
+  --mobbi-delete-border: #e6c6c2;
+  --mobbi-delete-hover: #fff5f3;
+
+  /* Forma */
+  --mobbi-radius-xs: 4px;
+  --mobbi-radius-sm: 6px;
+  --mobbi-radius-md: 8px;
+  --mobbi-radius-lg: 10px;
+  --mobbi-radius-pill: 999px;
+  --mobbi-space-1: 4px;
+  --mobbi-space-2: 8px;
+  --mobbi-space-3: 12px;
+  --mobbi-space-4: 16px;
+  --mobbi-space-5: 20px;
+  --mobbi-space-6: 24px;
+  --mobbi-space-8: 32px;
+  --mobbi-shadow-menu: 0 12px 30px rgb(20 22 34 / 12%);
+  --mobbi-shadow-modal: 0 24px 70px rgb(20 22 34 / 18%);
+
+  /* Medidas */
+  --mobbi-page-max-width: 1600px;
+  --mobbi-sidebar-width: 240px;
+  --mobbi-sidebar-collapsed-width: 68px;
+  --mobbi-topbar-height: 60px;
+  --mobbi-control-height: 40px;
+  --mobbi-control-height-compact: 34px;
+  --mobbi-control-height-touch: 48px;
+  --mobbi-control-height-primary-touch: 52px;
+  --mobbi-hit-area-min: 44px;
+  --mobbi-hit-area-preferred: 48px;
+  --mobbi-touch-input-font: 16px;
+  --mobbi-nav-rail-width: 68px;
+  --mobbi-mobile-bottom-nav-height: 60px;
+  --mobbi-section-accent-width: 3px;
+}
+@media (max-width: 899px) {
+  :root {
+    --mobbi-font-body: 16px;
+    --mobbi-font-title-page: 20px;
+    --mobbi-font-label: 14px;
+    --mobbi-font-table-body: 14px;
+    --mobbi-font-number: 20px;
+    --mobbi-control-height: 48px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --mobbi-motion-duration: 0ms; }
+}
+
+/* Tokens são valores-base, não estilos de layouts prontos.
+ * No Web, o shell deve escolher navegação por perfil e viewport.
+ * Aplicar safe areas nos componentes reais, e não globalmente no body.
+ */

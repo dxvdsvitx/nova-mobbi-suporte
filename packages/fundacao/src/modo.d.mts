@@ -1,0 +1,22 @@
+export const MODOS: Readonly<{ PADRAO: 'PADRAO'; CONTINGENCIA: 'CONTINGENCIA'; RECUPERANDO: 'RECUPERANDO' }>;
+export const ESQUEMA_POLITICA: 1;
+export const MOTIVO_MAX: 500;
+export type ModoOperacional = 'PADRAO' | 'CONTINGENCIA' | 'RECUPERANDO';
+export type Transporte = 'worker' | 'firebase';
+export type Instante = number | { toMillis(): number };
+export type PoliticaModo = {
+  esquema: 1;
+  modo: ModoOperacional;
+  versao: number;
+  atorUid: string;
+  eventoId: string;
+  motivo: string;
+  atualizadoEm: Instante;
+};
+export function validarPolitica(doc: unknown): PoliticaModo;
+export function politicaInicial(entrada: { atorUid: string; eventoId: string; agora: Instante; motivo?: string }): PoliticaModo;
+export function planejarTransicao(atual: PoliticaModo, entrada: { modo: ModoOperacional; versaoEsperada: number; motivo: string; atorUid: string; eventoId: string; agora: Instante }): PoliticaModo;
+export function transporteDoModo(politica: PoliticaModo): Transporte | null;
+export function transportePermitido(politica: PoliticaModo, transporte: Transporte): boolean;
+export function modoLegado(politica: PoliticaModo): { ativa: boolean; versao: number };
+export function modoDeLegado(legado: { ativa: boolean; versao: number }): ModoOperacional;

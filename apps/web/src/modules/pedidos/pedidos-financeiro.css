@@ -1,0 +1,50 @@
+/* Financeiro: ações compactas, sem redimensionar cada card conforme pagamento. */
+.web-pedidos__pill-clicavel{display:inline-flex;align-items:center;justify-content:center;border:0;background:none;padding:0;min-height:0;font:inherit;cursor:pointer;border-radius:var(--mobbi-radius-pill)}
+.web-pedidos__pill-clicavel:hover:not(:disabled){text-decoration:underline;text-underline-offset:2px}.web-pedidos__pill-clicavel:focus-visible{outline:2px solid var(--mobbi-brand-primary);outline-offset:2px}.web-pedidos__pill-clicavel:disabled{cursor:default;opacity:.65}
+.web-pedidos__acao-cobrar{border:1px solid var(--mobbi-brand-ring);border-radius:var(--mobbi-radius-pill);background:var(--mobbi-surface);color:var(--mobbi-brand-primary-hover);min-height:32px;padding:0 10px;font-size:12px;white-space:nowrap}
+/* Desktop: identidade e itens/pills lado a lado; demais campos em colunas fixas
+   entre cards. Tablet e mobile mantêm os layouts já aprovados. */
+@media (min-width:701px){
+ @container (min-width:1051px){
+  .web-pedidos__comanda{
+   grid-template-columns:minmax(390px,2.5fr) minmax(100px,.8fr) minmax(118px,.9fr) minmax(90px,.6fr) 232px;
+   grid-template-areas:"topo atendimento pagamento valor acoes";
+   gap:10px;align-items:center;
+  }
+  .web-pedidos__comanda>.web-pedidos__card-topo{
+   grid-area:topo;display:grid;grid-template-columns:max-content minmax(110px,.85fr) minmax(0,1.15fr);
+   grid-template-areas:"ticket nome itens" "ticket data situacao";
+   align-items:center;align-content:center;gap:4px 10px;min-width:0;
+  }
+  /* Os mesmos elementos, sem duplicar pills, eventos ou resumo de itens. */
+  .web-pedidos__card-topo>.web-pedidos__identidade,
+  .web-pedidos__card-topo .web-pedidos__identidade-texto{display:contents;}
+  .web-pedidos__card-topo .web-pedidos__ticket{grid-area:ticket;justify-self:start;align-self:center;}
+  .web-pedidos__card-topo .web-pedidos__identidade-texto>strong{grid-area:nome;min-width:0;}
+  .web-pedidos__card-topo .web-pedidos__identidade-texto>small{grid-area:data;min-width:0;overflow-wrap:anywhere;align-self:start;}
+  .web-pedidos__card-topo .web-pedidos__itens-resumo{grid-area:itens;min-width:0;overflow-wrap:anywhere;font-weight:600;color:var(--mobbi-text-primary);}
+  .web-pedidos__comanda>.web-pedidos__card-topo>.web-pedidos__situacao{
+   grid-area:situacao;justify-content:flex-start;align-self:start;min-width:0;max-width:100%;flex-wrap:wrap;white-space:normal;gap:4px;
+  }
+  .web-pedidos__card-topo .web-pedidos__pagamento-status{order:0;}
+  .web-pedidos__comanda>.web-pedidos__valor{min-width:0;white-space:normal;overflow-wrap:anywhere;}
+  .web-pedidos__comanda>.web-pedidos__acoes{justify-self:end;min-width:0;max-width:100%;flex-wrap:wrap;}
+  .web-pedidos__panel--cozinha .web-pedidos__comanda{grid-template-columns:minmax(390px,2.5fr) minmax(120px,1fr) 220px;grid-template-areas:"topo atendimento acoes";}
+ }
+ @container (min-width:560px) and (max-width:1050px){
+  .web-pedidos__comanda[data-financeiro="true"][data-situacao="finalizado"]{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.8fr) 210px;}
+  .web-pedidos__comanda[data-financeiro="true"][data-situacao="finalizado"]>.web-pedidos__acoes{max-width:none;flex-wrap:nowrap;}
+ }
+ @container (max-width:559px){
+  .web-pedidos__comanda[data-financeiro="true"][data-situacao="finalizado"]{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"topo topo topo" "atendimento pagamento valor" "acoes acoes acoes";}
+ }
+ @container (max-width:360px){.web-pedidos__comanda[data-financeiro="true"][data-situacao="finalizado"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"topo topo" "atendimento pagamento" "valor valor" "acoes acoes";}}
+}
+@media(max-width:700px){.web-pedidos__comanda[data-financeiro="true"][data-situacao="finalizado"]>.web-pedidos__acoes{grid-column:1/-1}.web-pedidos__acao-cobrar,.web-pedidos__pill-clicavel{min-height:var(--mobbi-hit-area-min)}}
+
+@media(max-width:700px){
+ @container(min-width:335px){
+  .web-pedidos__comanda[data-financeiro="true"][data-situacao="finalizado"]>.web-pedidos__acoes{grid-column:2;}
+  .web-pedidos__comanda[data-financeiro="true"][data-situacao="finalizado"]>.web-pedidos__valor{white-space:normal;flex-wrap:wrap;gap:2px 4px;}
+ }
+}

@@ -1,0 +1,27 @@
+MOBBI V2 — CÓPIA SOURCE PARA SUPORTE
+
+ABRIR
+1. Extraia todo o ZIP e abra a pasta que contém package.json no VS Code.
+2. Use Node.js 20.19 ou mais recente, de preferência Node 22 ou 24.
+3. No terminal do VS Code, execute:
+
+npm ci
+npm run dev:web
+
+4. Abra http://127.0.0.1:5173/ ou o endereço que o Vite mostrar.
+5. O responsável pelo chamado fornecerá o acesso do estabelecimento fictício e indicará o pedido de teste em separado.
+
+AMBIENTE
+A configuração Web incluída contém os parâmetros do cliente e as flags necessárias para abrir a mesma interface. O Vite serve a interface local, e as chamadas usam os serviços remotos configurados. A origem do navegador precisa ser aceita pelos serviços. Esta cópia não cria um backend isolado e não substitui o Worker que está publicado. Qualquer alteração em código do Worker ou nas Rules pede prova local própria. Alterações e deploy nos serviços remotos ficam fora desta reprodução.
+
+CASO A INVESTIGAR
+Usando o estabelecimento fictício indicado pelo responsável, conferir uma entrega de pedido pago e o efeito do cancelamento definitivo em Financeiro > Contas a Receber > Estornos pendentes. Se a entrega indicada já estiver cancelada, primeiro confira o estado e a aba. Para reproduzir a operação, combine um novo pedido fictício que possa ser descartado.
+
+Resultado esperado: pedido e entrega cancelados, recebimento anterior preservado e pedido listado em Estornos pendentes. A devolução é uma ação posterior. Se a origem já fechou, o fechamento anterior e o caixa seguinte devem permanecer íntegros.
+
+Antes de propor correção, registre o que apareceu no navegador, a rota efetiva e se o pedido ficou cancelado e com pagamento confirmado. O teste local abaixo avalia o código incluído, com dados simulados:
+
+node --test tests/delivery-comandos-worker.test.mjs tests/delivery-cancelamento-integrado.test.mjs
+
+O QUE CONTÉM
+Código dos aplicativos Web e Core, pacotes compartilhados, código dos Workers, Rules locais, dependências declaradas, código auxiliar de execução e testes direcionados. A configuração incluída atende ao Web. Acesso administrativo do Core e outras suítes e recursos de manutenção ficam fora desta entrega. Nenhuma credencial de login é entregue pelo ZIP.

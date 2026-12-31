@@ -1,0 +1,25 @@
+/* Padrão Mobbi de resumos responsivos. Indicadores só aparecem se houver overflow. */
+.mobbi-carrossel-indicadores{display:flex;align-items:center;justify-content:center;gap:0;min-width:0}
+.mobbi-carrossel-indicadores[hidden]{display:none}
+.mobbi-carrossel-indicadores>button{display:grid;place-items:center;width:30px;height:30px;padding:0;background:transparent;border:0;cursor:pointer}
+.mobbi-carrossel-indicadores>button>span{width:7px;height:7px;border-radius:10px;background:var(--mobbi-border);transition:width .18s ease,background-color .18s ease}
+.mobbi-carrossel-indicadores>button[aria-current=true]>span{width:17px;background:var(--mobbi-brand-primary)}
+.mobbi-carrossel-indicadores>button:focus-visible{outline:2px solid var(--mobbi-brand-primary);outline-offset:-2px;border-radius:6px}
+@container(width < 620px){
+ [data-mobbi-carrossel="normal"][data-mobbi-carrossel]{--mobbi-carrossel-largura:83%;display:flex;grid-template-columns:none;gap:9px;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-inline:contain;border:0;border-radius:0;mask-image:none;-webkit-mask-image:none}
+ [data-mobbi-carrossel="normal"][data-mobbi-carrossel]::-webkit-scrollbar{display:none}
+ [data-mobbi-carrossel="normal"][data-mobbi-carrossel]::after{content:'';flex:0 0 calc(100% - var(--mobbi-carrossel-largura) - 9px)}
+ [data-mobbi-carrossel="normal"][data-mobbi-carrossel]>:is(div,button){flex:0 0 var(--mobbi-carrossel-largura);min-width:0;scroll-snap-align:start;box-sizing:border-box}
+ [data-mobbi-carrossel="normal"]>.web-mov__metrica{cursor:pointer}
+ .web-financeiro__resumos[data-mobbi-carrossel="normal"]>.web-financeiro__resumo{display:flex;min-height:108px;padding:12px 14px;align-items:center;gap:10px;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md)}
+ .web-financeiro__resumos[data-mobbi-carrossel="normal"]>.web-financeiro__resumo[data-ativa="true"]{display:flex;min-height:108px;padding:12px 14px;box-shadow:inset 0 -2px var(--mobbi-brand-primary);border:1px solid var(--mobbi-border)}
+ .web-financeiro__resumos[data-mobbi-carrossel="normal"] .web-financeiro__resumo-valor{font-size:22px}
+}
+@container(width < 780px){
+ [data-mobbi-carrossel="amplo"][data-mobbi-carrossel]{--mobbi-carrossel-largura:83%;display:flex;grid-template-columns:none;gap:9px;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-inline:contain;border:0;border-radius:0;mask-image:none;-webkit-mask-image:none}
+ [data-mobbi-carrossel="amplo"][data-mobbi-carrossel]::-webkit-scrollbar{display:none}
+ [data-mobbi-carrossel="amplo"][data-mobbi-carrossel]::after{content:'';flex:0 0 calc(100% - var(--mobbi-carrossel-largura) - 9px)}
+ [data-mobbi-carrossel="amplo"][data-mobbi-carrossel]>button{flex:0 0 var(--mobbi-carrossel-largura);min-width:0;scroll-snap-align:start;box-sizing:border-box}
+}
+@container(520px <= width < 780px){[data-mobbi-carrossel="amplo"][data-mobbi-carrossel]{--mobbi-carrossel-largura:63%}}
+@media(prefers-reduced-motion:reduce){.mobbi-carrossel-indicadores>button>span{transition:none}}

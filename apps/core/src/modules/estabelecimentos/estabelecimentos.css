@@ -1,0 +1,183 @@
+/* Etapa 2.1: layout do Core; componentes interativos vêm de @mobbi/ui. */
+.core-est { max-width:1260px; width:100%; margin:0 auto; display:grid; gap:17px; color:var(--mobbi-text-primary); }
+.core-est__page-header, .core-est__detail-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; min-width:0; }
+.core-est__page-header h1,.core-est__detail-header h1 { font-size:21px; margin:0 0 6px; overflow-wrap:anywhere; }
+.core-est__page-header p { margin:0; color:var(--mobbi-text-secondary); font-size:13px; line-height:1.55; }
+.core-est__header-actions { flex:none; display:flex; align-items:center; gap:8px; }
+.core-est a:focus-visible {outline:2px solid var(--mobbi-brand-primary);outline-offset:2px;}
+.core-est__panel { display:grid; gap:16px; background:#fff; border:1px solid var(--mobbi-border); border-radius:8px; padding:18px; min-width:0; }
+.core-est__panel--detail { margin-top:-18px; border-top-left-radius:0; border-top-right-radius:0; }
+.core-est__panel .mb-section-header { margin:0; }
+.core-est__search { display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap; }
+.core-est__search-field { flex:1 1 260px; max-width:510px; min-width:180px; }
+.core-est__search button { flex:none; }
+.core-est__feedback { margin:10px 0; color:var(--mobbi-text-secondary);font-size:13px;line-height:1.5; }
+.core-est__empty { display:grid;gap:6px; padding:32px 12px;text-align:center; color:var(--mobbi-text-secondary); }
+.core-est__empty strong {color:var(--mobbi-text-primary);}
+.core-est__empty p {margin:0; font-size:13px;}
+/* Cada registro é selecionável sem virar um card alto ou criar coluna de ações redundante. */
+.core-est__selectable-row {cursor:pointer;}
+.core-est__selectable-row > td {transition:background-color 140ms ease;}
+.core-est__selectable-row:hover > td,
+.core-est__selectable-row:focus-within > td {background:#f8f5fe;}
+.core-est__selectable-row:hover > td:first-child,
+.core-est__selectable-row:focus-within > td:first-child {box-shadow:inset 3px 0 0 var(--mobbi-brand-primary);}
+.core-est__table-name {color:var(--mobbi-text-primary);font-weight:710;}
+/* Link sem presença visual no nome: mantém a operação nativa por Tab/Enter
+   e a semântica de tabela (sem transformar <tr> em botão). */
+.core-est__row-keyboard-link {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+@media(prefers-reduced-motion:reduce) {
+  .core-est__selectable-row > td {transition:none;}
+}
+.core-est__pagination { display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;color:var(--mobbi-text-secondary); }
+.core-est__pagination > div {display:flex;gap:8px;}
+.core-est__badges {display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.core-est__edit-button { display:inline-flex;gap:8px;align-items:center;white-space:nowrap; }
+.core-est__edit-button svg {flex:none;}
+/* Visão geral no padrão compacto de ficha da Nivio: painéis com título e grade de dados.
+   Não copiar cores da Nivio: todos os tons permanecem no Design System Mobbi. */
+.core-est__panel--summary {margin-top:-18px; padding:0; border:0; background:transparent; gap:14px;}
+.core-est__editing-context {margin:2px 0 0; color:var(--mobbi-text-secondary);font-size:12px;}
+.core-est__header-actions {flex-wrap:wrap;justify-content:flex-end;}
+.core-est__record-layout {display:grid;gap:16px;min-width:0;}
+.core-est__record-card {min-width:0;background:#fff;border:1px solid var(--mobbi-border);border-radius:8px;overflow:hidden;}
+.core-est__record-card-heading {padding:15px 18px 13px;border-bottom:1px solid var(--mobbi-border);}
+.core-est__record-card-heading p {margin:6px 0 0 16px;color:var(--mobbi-text-muted);font-size:12px;line-height:1.45;}
+.core-est__record-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;min-width:0;margin:0;background:var(--mobbi-border);}
+.core-est__record-field {min-width:0;min-height:70px;padding:13px 18px;background:#fff;display:grid;gap:6px;align-content:center;}
+.core-est__record-field--span-2 {grid-column:span 2;}
+.core-est__record-field--span-3 {grid-column:span 3;}
+.core-est__record-field dt {color:var(--mobbi-text-muted);font-size:11px;font-weight:720;letter-spacing:.025em;text-transform:uppercase;}
+.core-est__record-field dd {min-width:0;margin:0;color:var(--mobbi-text-primary);font-size:13px;font-weight:650;line-height:1.4;overflow-wrap:anywhere;}
+.core-est__record-field dd.core-est__record-empty {font-weight:400;color:var(--mobbi-text-muted);}
+.core-est__identifier {overflow-wrap:anywhere;}
+/* Área visual de 30px mantendo a área clicável do IconButton padrão (40px desktop / 44px mobile). */
+.core-est__copy-id {margin-left:6px;vertical-align:middle;border-color:transparent;background:transparent;position:relative;}
+.core-est__copy-id::before {content:'';position:absolute;inset:5px;border:1px solid var(--mobbi-border);border-radius:5px;pointer-events:none;}
+.core-est__copy-id svg {width:14px;height:14px;}
+.core-est__panel--edit {padding-top:21px;}
+.core-est__future {display:grid;gap:12px;padding:12px 3px 18px;justify-items:start;}
+.core-est__future h2 {font-size:17px;margin:0;}
+.core-est__future p {font-size:13px;line-height:1.6;color:var(--mobbi-text-secondary);max-width:690px;margin:0;}
+.core-est__future-stage {font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mobbi-text-muted);font-weight:720;}
+.core-est__form {display:grid;gap:18px;}
+.core-est__form-section {display:grid;gap:13px;min-width:0;}
+.core-est__fields {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;}
+.core-est__help { margin:0; font-size:12px; line-height:1.45; color:var(--mobbi-text-muted); }
+.core-est__cep-status { margin:0; font-size:12px; color:var(--mobbi-text-secondary); }
+.core-est__cep-status--encontrado { color:#18744f; }
+.core-est__cep-status--nao-encontrado,.core-est__cep-status--falha { color:#94521e; }
+.core-est__form-actions {display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--mobbi-border);padding-top:16px;}
+@media (max-width:960px) {
+  .core-est__fields {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .core-est__record-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .core-est__record-field--span-3 {grid-column:span 2;}
+}
+@media (max-width:700px) {
+  .core-est__page-header,.core-est__detail-header {flex-direction:column;align-items:stretch;gap:12px;}
+  .core-est__panel {padding:13px;}
+  .core-est__fields {grid-template-columns:1fr;}
+  .core-est__record-grid {grid-template-columns:minmax(0,1fr);}
+  .core-est__record-field--span-2,.core-est__record-field--span-3 {grid-column:auto;}
+  .core-est__record-field {min-height:0;padding:13px 14px;}
+  .core-est__record-card-heading {padding:13px 14px;}
+  .core-est__record-card-heading p {margin-left:16px;}
+  .core-est__panel--summary {padding:0;}
+  .core-est__header-actions {justify-content:flex-start;}
+  .core-est__search-field {max-width:none;min-width:100%;}
+  .core-est__search button {flex:1;}
+  .core-est__pagination {align-items:flex-start;flex-direction:column;}
+  .core-est__pagination > div {width:100%;}
+  .core-est__pagination button {flex:1;}
+  .core-est__form-actions button {flex:1;}
+}
+
+/* Etapa 2.2 — área de convite mais objetiva, com ajuste de e-mail no próprio contexto. */
+.core-est__initial-access { display:grid; gap:16px; }
+.core-est__initial-access > p { margin:0; color:var(--mobbi-text-secondary); font-size:13px; line-height:1.5; }
+.core-est__invite-card { display:grid; gap:0; border:1px solid var(--mobbi-border); border-radius:8px; background:#fff; overflow:hidden; }
+.core-est__invite-row { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 16px; }
+.core-est__invite-row + .core-est__invite-row { border-top:1px solid var(--mobbi-border); }
+.core-est__invite-row--status { align-items:flex-start; }
+.core-est__invite-row--status > .core-est__invite-block { flex:1 1 0; }
+.core-est__invite-block { min-width:0; display:grid; gap:6px; }
+.core-est__invite-block > span { color:var(--mobbi-text-muted); font-size:12px; font-weight:720; }
+.core-est__invite-block strong { font-size:14px; font-weight:680; overflow-wrap:anywhere; }
+.core-est__invite-edit-email { flex:none; }
+.core-est__invite-edit-email svg { width:14px; height:14px; }
+.core-est__invite-actions { display:flex; gap:10px; flex-wrap:wrap; }
+.core-est__invite-success { margin:0; color:#177147; font-weight:600; font-size:13px; }
+.core-est__invite-footer { margin:0; font-size:12px; line-height:1.5; color:var(--mobbi-text-muted); }
+@media (max-width:680px) {
+  .core-est__invite-row { align-items:flex-start; flex-direction:column; }
+  .core-est__invite-row--email { flex-direction:row; align-items:center; }
+  .core-est__invite-row--status { gap:14px; }
+}
+
+/* Nova 2.2: planos na ficha, sem cards de dashboard nem controles fictícios. */
+.core-est__plans-layout {display:grid;gap:14px;min-width:0;}
+.core-est__plans-body {padding:16px 18px;display:grid;gap:16px;min-width:0;}
+.core-est__plans-summary {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;}
+.core-est__plans-summary > div {display:grid;justify-items:start;gap:6px;min-width:0;}
+.core-est__plans-summary-label {font-size:12px;color:var(--mobbi-text-muted);}
+.core-est__plans-summary strong {font-size:14px;}
+.core-est__plans-form {display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px;}
+.core-est__plans-select {width:min(100%,320px);}
+.core-est__plans-form > button {flex:none;}
+.core-est__plans-empty {font-size:13px;color:var(--mobbi-text-secondary);margin:0;}
+@media(max-width:700px) {
+  .core-est__plans-body {padding:14px;}
+  .core-est__plans-summary {grid-template-columns:1fr;}
+  .core-est__plans-select {width:100%;}
+  .core-est__plans-form > button {width:100%;}
+}
+
+/* V022 — Usuários e acessos: leitura linear, densidade consistente com a ficha. */
+.core-est__initial-access {display:grid;gap:0;min-width:0;}
+.core-est__access-intro {display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;min-width:0;padding:10px 13px;border:1px solid var(--mobbi-border);border-left:3px solid var(--mobbi-brand-primary);border-radius:6px;background:#fbfaff;}
+.core-est__access-intro .mb-section-header {margin:0;min-height:24px;border-left:0;padding-left:0;}
+.core-est__access-intro .mb-section-header h2 {font-size:13px;white-space:nowrap;}
+.core-est__access-intro > p {margin:0;min-width:0;flex:1 1 440px;color:var(--mobbi-text-secondary);font-size:12px;line-height:1.45;}
+.core-est__access-intro > p strong {color:var(--mobbi-text-primary);font-weight:650;}
+.core-est__access-section {display:grid;gap:11px;margin-top:17px;padding-top:15px;border-top:1px solid var(--mobbi-border);min-width:0;}
+.core-est__access-heading {display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0;}
+.core-est__access-heading .mb-section-header {min-height:34px;margin:0;}
+.core-est__access-heading > span {flex:none;}
+.core-est__principal-record {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;border:1px solid var(--mobbi-border);border-radius:7px;background:#fff;padding:12px 14px;min-width:0;}
+.core-est__principal-fields {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;min-width:0;}
+.core-est__principal-field {display:grid;align-content:center;gap:5px;min-width:0;}
+.core-est__principal-field > span {font-size:11px;font-weight:720;color:var(--mobbi-text-muted);}
+.core-est__principal-field strong {font-size:13px;font-weight:690;color:var(--mobbi-text-primary);overflow-wrap:anywhere;}
+.core-est__responsavel-email-content {display:flex;align-items:center;gap:6px;min-width:0;}
+.core-est__responsavel-email-content strong {min-width:0;}
+.core-est__invite-edit-email {flex:none;}
+.core-est__invite-edit-email svg {width:14px;height:14px;}
+.core-est__principal-actions {display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;min-width:0;}
+.core-est__principal-actions > button {white-space:nowrap;}
+.core-est__access-toolbar {display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fafafe;border:1px solid var(--mobbi-border);border-radius:6px;padding:5px 10px;min-width:0;}
+.core-est__access-capacity {display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--mobbi-text-secondary);}
+.core-est__access-capacity strong {font-size:14px;font-weight:740;color:var(--mobbi-text-primary);}
+.core-est__access-heading-actions {display:flex;align-items:center;gap:2px;flex-wrap:wrap;}
+.core-est__access-heading-actions > button {white-space:nowrap;}
+.core-est__access-empty {display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;min-height:54px;padding:12px 14px;border:1px solid var(--mobbi-border);border-radius:6px;background:#fff;font-size:12px;color:var(--mobbi-text-secondary);}
+.core-est__access-hint {font-size:12px;color:var(--mobbi-text-muted);}
+.core-est__access-feedback {margin:0;font-size:12px;color:var(--mobbi-text-secondary);}
+.core-est__access-actions {white-space:nowrap;}
+.core-est__access-actions button + button {margin-left:6px;}
+.core-est__access-help {margin:0 0 12px;color:var(--mobbi-text-secondary);font-size:13px;overflow-wrap:anywhere;}
+@media (max-width:900px) {
+  .core-est__principal-record {grid-template-columns:minmax(0,1fr);}
+  .core-est__principal-actions {justify-content:flex-start;}
+}
+@media (max-width:700px) {
+  .core-est__access-intro {align-items:flex-start;gap:4px;}
+  .core-est__access-intro > p {flex-basis:100%;}
+  .core-est__access-section {margin-top:13px;padding-top:13px;}
+  .core-est__access-heading {align-items:flex-start;flex-wrap:wrap;}
+  .core-est__access-heading > button {width:100%;}
+  .core-est__principal-fields {grid-template-columns:minmax(0,1fr);gap:12px;}
+  .core-est__principal-record {padding:12px;}
+  .core-est__principal-actions > button {width:100%;}
+  .core-est__access-toolbar {align-items:flex-start;}
+  .core-est__access-heading-actions {width:100%;justify-content:flex-start;}
+}

@@ -1,0 +1,13 @@
+export type OrigemMapa = { lat: number; lon: number; label: string };
+export type EnderecoLoja = { logradouro: string; numero: string; complemento: string; bairro: string; cidade: string; uf: string; cep: string };
+export const CONFIGURACOES_HOME: string, CONFIGURACOES_DADOS: string;
+export const PERMISSOES_CONFIGURACOES: readonly (readonly [string, string])[];
+export function resolverRotaConfiguracoes(p: string): 'central' | 'dados' | null;
+export function menuConfiguracoes(rota: ReturnType<typeof resolverRotaConfiguracoes>, permitido: boolean): { rootHref: string; title: string; icon: 'settings'; routeKey: string; activeHref: string; items: { id: string; label: string; href: string; icon: 'store' }[] } | undefined;
+export const UFS: string[];
+export function normalizarEndereco(e?: Partial<EnderecoLoja>): EnderecoLoja;
+export function chaveEndereco(e: EnderecoLoja): string;
+export function formatarEndereco(e: EnderecoLoja): string;
+export function validarEndereco(e: unknown): e is EnderecoLoja;
+export function validarLocalizacao(p: unknown): p is OrigemMapa | null;
+export function validarNome(n: unknown): n is string;

@@ -1,0 +1,9 @@
+export type Vencimento={data:string;valor:number};
+export type DiasVencimentos=Record<string,{valor:number;qtd:number}>;
+export function deltaVencimentos(dias:DiasVencimentos,antes:Vencimento|null,depois:Vencimento|null):DiasVencimentos;
+export function vencimentoCap(d:any):Vencimento|null;
+export function vencimentoCar(d:any):Vencimento|null;
+export function vencimentoImplicito(o:any,n:number):Vencimento;
+export function planejarVencimentos(fontes:any,ordem:number):Record<string,{esquema:number;ordem:number;intencaoId:string;dias:DiasVencimentos}>;
+export function resumirVencimentos(hoje:string,cap:DiasVencimentos,car:DiasVencimentos):ResumoVencimentos;
+export type ResumoVencimentos={receber:number;receberQtd:number;receberVencidos:number;vencidos:number;vencidosQtd:number;semana:number;semanaQtd:number};

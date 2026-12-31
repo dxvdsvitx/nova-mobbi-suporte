@@ -1,0 +1,11 @@
+export const VG_ATENCAO_COLECAO:string;
+export const LIMITE_MARCADORES_CF:number;
+export function chaveFonteCf(tipo:string,chave:string,indice:string|number):Promise<string>;
+export function colecaoFonteCf(tipo:string):string|null;
+export function marcadorCf(pendente:boolean,origem:string,revisao:number):{esquema:number;pendente:boolean;origem:string;revisao:number};
+export function planoAtencao(t:string,v:number,fontes:any):{path:string;dados:Record<string,any>}[];
+export function marcadoresEfeito(z:any,e:any):Promise<{colecao:string;id:string;dados:Record<string,any>}[]>;
+export function deltaPedidosRecebimento(z:any):{valor:number;qtd:number}|null;
+export function pedidoFechamento(f:any,s:any):{valor:number;qtd:number};
+export function chaveProvaCaixa(sid:string,revisao:number,ordem:number):string;
+export function resumirAtencao(v:import('./vg-alertas.model.mjs').ResumoVencimentos,pedidos:any,movimentos:number,repasses:number):import('./vg-alertas.model.mjs').ResumoVencimentos&{movimentos:number;repasses:number};

@@ -1,0 +1,13 @@
+export const CORE_HOME:string;
+export const CORE_LISTA:string;
+export const CORE_NOVO:string;
+export const CORE_ARMAZENAMENTO:string;
+export const CORE_INFRAESTRUTURA:string;
+export const ABAS:string[];
+export function urlAba(id:string,aba?:string):string;
+export function resolverRota(pathname:string):{tipo:string;id?:string;aba?:string};
+export function instalarGuardaNavegacao(guard:(target:string,deslocamento:number)=>boolean):()=>void;
+export function podeSairPara(target:string,deslocamento?:number):boolean;
+export function indiceHistorico():number;
+export function prepararHistoricoCore():void;
+export function irParaCore(target:string,replace?:boolean):boolean;

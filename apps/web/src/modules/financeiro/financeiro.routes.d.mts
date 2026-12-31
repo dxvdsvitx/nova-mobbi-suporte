@@ -1,0 +1,30 @@
+export type RotaFinanceiro='central'|'visao-geral'|'recebimentos'|'cliente-car'|'contas-a-pagar'|'recorrencia'|'beneficiario'|'nova-compra'|'nova-despesa'|'contas-e-movimentacoes'|'extrato'|'conciliacao-financeira'|'cadastros'|`cadastros-${SecaoCadastro}`;
+export const FINANCEIRO_VISAO_GERAL:string;
+export const FINANCEIRO_CONTAS_RECEBER:string;
+export const FINANCEIRO_CLIENTE:string;
+export function rotaClienteCar(clienteId:string):string;
+export function clienteCarDaBusca(busca:string):string;
+export const FINANCEIRO_RECEBIMENTOS_LEGADO:string;
+export const FINANCEIRO_RECEBIMENTOS:string;
+export const FINANCEIRO_CONTAS_PAGAR:string;
+export const FINANCEIRO_CONTAS_MOVIMENTACOES:string;
+export const FINANCEIRO_EXTRATO:string;
+export function rotaExtrato(contaId:string):string;
+export function contaExtratoDaBusca(busca:string):string;
+export const FINANCEIRO_SERIE:string;
+export const FINANCEIRO_BENEFICIARIO:string;
+export const FINANCEIRO_NOVA_COMPRA:string;
+export const FINANCEIRO_NOVA_DESPESA:string;
+export function resolverRotaFinanceiroWeb(path:string):RotaFinanceiro|null;
+export function rotaFinanceiroPermitida(rota:RotaFinanceiro|null,acesso:{consultar:boolean;compras:boolean;recebimentos?:boolean;clientesCar?:boolean;cadastros?:boolean;lancarCompra?:boolean;lancarDespesa?:boolean;movimentacoes?:boolean;conciliacao?:boolean;visaoGeral?:boolean}):boolean;
+export type EntradaFinanceiro={id:'visao-geral'|'contas-a-receber'|'contas-a-pagar'|'contas-e-movimentacoes'|'conciliacao-financeira'|'cadastros';titulo:string;descricao:string;href:string|null;bloqueio:string|null};
+export function entradasFinanceiro(comprasVisiveis:boolean,cadastrosVisiveis?:boolean,movimentacoesVisiveis?:boolean,conciliacaoVisivel?:boolean,visaoGeralVisivel?:boolean):EntradaFinanceiro[];
+
+export type SecaoCadastro='fornecedores'|'pessoas'|'categorias'|'contas'|'formas-de-pagamento';
+export const FINANCEIRO_CONCILIACAO:string;
+export const FINANCEIRO_CADASTROS:string;
+export const SECOES_CADASTROS:readonly SecaoCadastro[];
+export function rotaCadastro(secao:SecaoCadastro):string;
+export function secaoCadastro(rota:RotaFinanceiro|null):SecaoCadastro|null;
+
+export function menuFinanceiro(rota:RotaFinanceiro|null,acesso:{consultar:boolean;recebimentos:boolean;compras:boolean;cadastros:boolean;responsavel?:boolean;movimentacoes?:boolean;conciliacao?:boolean;visaoGeral?:boolean}):{rootHref:string;title:string;icon:'circle-dollar-sign';routeKey:string;activeHref?:string;items:{id:string;label:string;href:string|null;icon:'chart-pie'|'hand-coins'|'calendar-clock'|'wallet'|'arrow-left-right'|'folder';blockedReason:string|null}[]}|undefined;

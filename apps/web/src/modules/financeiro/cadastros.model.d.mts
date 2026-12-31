@@ -1,0 +1,22 @@
+import type {SecaoCadastro} from './financeiro.routes.mjs';
+export type Rascunho={nome:string;tipoPessoa:string;nomeFantasia:string;documento:string;telefone:string;email:string;responsavel:string;observacoes:string;papeis:string[];natureza:string;paiId:string;tipoConta:string;instituicao:string;saldoInicial:string;dataReferencia:string;metodo:string;operadora:string;bandeira:string;terminal:string;taxa:string;tarifa:string;prazo:string;tipoPrazo:string;contaId:string;parcelasMin:string;parcelasMax:string};
+export type RegistroCadastro={id:string;nome:string;tipoPessoa?:string;nomeFantasia?:string;ativo:boolean;jaUtilizado?:boolean;observacoes:string;documento?:string;telefone?:string;email?:string;responsavel?:string;papeis?:string[];natureza?:string;paiId?:string;tipoConta?:string;instituicao?:string;saldoInicialCentavos?:number;dataReferencia?:string;metodo?:string;operadora?:string;bandeira?:string;terminal?:string;taxaBps?:number;tarifaCentavos?:number;prazoDias?:number;tipoPrazo?:string;contaId?:string;parcelasMin?:number;parcelasMax?:number};
+export type BaseCadastros=Record<SecaoCadastro,RegistroCadastro[]>;
+export const TIPOS_PESSOA:readonly string[];
+export function tipoPessoaRegistro(r:RegistroCadastro):string;
+export const PAPEIS:readonly string[],TIPOS_CONTA:readonly string[],METODOS:readonly string[],NATUREZAS:readonly string[];
+export function vazioCadastros():BaseCadastros;
+export function normalizar(v:unknown):string;
+export function centavos(v:unknown,negativo?:boolean):number;
+export function decimal(n:number):string;
+export function novoRascunho(secao:SecaoCadastro,hoje?:string):Rascunho;
+export function rascunhoRegistro(secao:SecaoCadastro,r:RegistroCadastro):Rascunho;
+export function salvarCadastro(base:BaseCadastros,secao:SecaoCadastro,draft:Rascunho,id:string):BaseCadastros;
+export function alternarCadastro(base:BaseCadastros,secao:SecaoCadastro,id:string):BaseCadastros;
+export function filtrarCadastros(base:BaseCadastros,secao:SecaoCadastro,filtro?:{busca?:string;situacao?:string;tipo?:string;tipoPessoa?:string}):RegistroCadastro[];
+export function criarSimulacaoCadastros():BaseCadastros;
+
+export function motivoExclusao(base:BaseCadastros,secao:SecaoCadastro,id:string):string;
+export function excluirCadastro(base:BaseCadastros,secao:SecaoCadastro,id:string):BaseCadastros;
+export function marcarUtilizacao(base:BaseCadastros,referencias:{secao:SecaoCadastro;id:string}[]):BaseCadastros;
+export function buscarOpcoesCadastro(base:BaseCadastros,secao:SecaoCadastro,busca?:string,tipo?:string):{value:string;label:string}[];

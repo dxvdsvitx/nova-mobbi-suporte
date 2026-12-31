@@ -1,0 +1,2591 @@
+// MOBBI — Etapa 2.3 Usuários e acessos. NÃO PUBLICAR SEM HOMOLOGAÇÃO E AUTORIZAÇÃO.
+// Nenhum cadastro administrativo público. A ativação depende de e-mail autorizado no Core.
+// Atenção: esta opção não comprova a posse do e-mail informado.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function coreAutorizado() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/coreAdmins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/coreAdmins/$(request.auth.uid)).data.role == 'admin'
+        && get(/databases/$(database)/documents/coreAdmins/$(request.auth.uid)).data.ativo == true;
+    }
+    function webEmailAutenticado() {
+      return request.auth != null
+        && request.auth.token.email is string;
+    }
+    function emailDoUsuario() { return request.auth.token.email.lower(); }
+    function convitePath() {
+      return /databases/$(database)/documents/convitesWeb/$(emailDoUsuario());
+    }
+    function estabelecimentoPath(id) {
+      return /databases/$(database)/documents/estabelecimentos/$(id);
+    }
+    function acessoPath() {
+      return /databases/$(database)/documents/acessosWeb/$(request.auth.uid);
+    }
+    // Responsável ativa o estabelecimento. Colaborador entra SOMENTE após ativação.
+    function convitePendentePara(id) {
+      return webEmailAutenticado()
+        && exists(convitePath())
+        && get(convitePath()).data.email == emailDoUsuario()
+        && get(convitePath()).data.estabelecimentoId == id
+        && get(convitePath()).data.situacao == 'pendente'
+        && (
+          (get(convitePath()).data.papel == 'responsavel'
+            && get(estabelecimentoPath(id)).data.contatoEmail == emailDoUsuario()
+            && get(estabelecimentoPath(id)).data.situacao == 'aguardando_ativacao')
+          || (get(convitePath()).data.papel == 'colaborador'
+            && get(estabelecimentoPath(id)).data.situacao == 'ativo'
+            && get(convitePath()).data.nome is string)
+        )
+        && planoConfigurado(id);
+    }
+    function planoConfigurado(id) {
+      return get(estabelecimentoPath(id)).data.get('plano', '') in ['essencial','plus','pro']
+        && exists(/databases/$(database)/documents/planosWeb/$(id))
+        && get(/databases/$(database)/documents/planosWeb/$(id)).data.plano
+          == get(estabelecimentoPath(id)).data.plano;
+    }
+    function vinculoWebAtivo(id) {
+      return webEmailAutenticado()
+        && exists(acessoPath())
+        && get(acessoPath()).data.estabelecimentoId == id
+        && get(acessoPath()).data.email == emailDoUsuario()
+        && get(acessoPath()).data.ativo == true
+        && get(estabelecimentoPath(id)).data.situacao == 'ativo'
+        && planoConfigurado(id);
+    }
+
+    // Usuários 2 — vínculos novos ficam sem operações até a matriz efetiva.
+    function membroWebAtivo(id) {
+      return vinculoWebAtivo(id) && get(acessoPath()).data.get('gestaoWeb',false) != true;
+    }
+    function responsavelEquipe(id) {
+      let a = get(acessoPath()).data;
+      let e = get(estabelecimentoPath(id)).data;
+      let p = get(/databases/$(database)/documents/planosWeb/$(id)).data;
+      return webEmailAutenticado() && a.papel == 'responsavel' && a.uid == request.auth.uid
+        && a.email == emailDoUsuario() && a.ativo == true && a.estabelecimentoId == id
+        && e.situacao == 'ativo' && e.plano in ['essencial','plus','pro'] && p.plano == e.plano && p.estabelecimentoId == id;
+    }
+    function equipePath(id) { return /databases/$(database)/documents/estabelecimentos/$(id)/gestaoUsuarios/atual; }
+    function conviteEquipePath(email) { return /databases/$(database)/documents/convitesWeb/$(email); }
+    function consultaEquipePath(email) { return /databases/$(database)/documents/primeiroAcessoConsulta/$(email); }
+    function limiteEquipe(id) { return getAfter(estabelecimentoPath(id)).data.limiteColaboradores; }
+    function dadosEquipe(id,d) {
+      return d.keys().hasOnly(['estabelecimentoId','fase','emails','limite','emailAlterado','operacao','eventoId','atualizadoEm'])
+        && d.keys().hasAll(['estabelecimentoId','fase','emails','limite','emailAlterado','operacao','eventoId','atualizadoEm'])
+        && d.estabelecimentoId == id && d.fase in ['preparando','pronto']
+        && d.emails is list && d.emails.size() <= 100 && d.emails.toSet().size() == d.emails.size()
+        && d.limite is int && d.limite >= 0 && d.limite <= 100 && d.limite == limiteEquipe(id)
+        && d.emailAlterado is string && d.eventoId is string && d.atualizadoEm == request.time;
+    }
+    function deltaEquipe(id,email,op) {
+      let a = get(equipePath(id)).data;
+      let b = getAfter(equipePath(id)).data;
+      return a.fase == 'pronto' && b.fase == 'pronto' && b.emailAlterado == email && b.operacao == op
+        && b.atualizadoEm == request.time && b.limite == limiteEquipe(id)
+        && ((op == 'autorizar' && !(email in a.emails) && b.emails == a.emails.concat([email]) && b.emails.size() <= b.limite)
+          || (op == 'revogar' && email in a.emails && !(email in b.emails)
+            && b.emails.toSet() == a.emails.toSet().difference([email].toSet()) && b.emails.size() == a.emails.size()-1));
+    }
+    function conviteEquipeValido(id,email,d) {
+      return d.papel == 'colaborador' && d.estabelecimentoId == id && d.email == email
+        && email == email.lower() && email.size() <= 160 && email.matches('^[^ @/]+@[^ @/]+\\.[^ @/]+$')
+        && email != get(estabelecimentoPath(id)).data.contatoEmail
+        && d.nomeEstabelecimento == get(estabelecimentoPath(id)).data.nomeFantasia
+        && textoObrigatorio(d,'nome',2,80) && textoOpcional(d,'funcao',60)
+        && d.gestaoWeb == true && d.permissoesPropostas is list
+        && d.permissoesPropostas.size() <= 59 && d.permissoesPropostas.toSet().size() == d.permissoesPropostas.size()
+        && d.permissoesPropostas.hasOnly(['inicio.acessar','caixa.abrir','caixa.fechar','pedidos.consultar','pedidos.registrar','pedidos.frete-avulso','pedidos.valores','pedidos.aceitar','pedidos.finalizar','pedidos.cancelar','pedidos.imprimir','pedidos.cobrar','financeiro.acessar','financeiro.consultar','financeiro.receber','financeiro.estornar','financeiro.cancelar-solicitacao-estorno','financeiro.lancar','financeiro.cadastros.consultar','financeiro.cadastros.gerenciar','financeiro.cadastros.excluir','financeiro.pagar.consultar','financeiro.pagar.compras','financeiro.pagar.despesas','financeiro.pagar.editar','financeiro.pagar.baixar','financeiro.pagar.cancelar','financeiro.pagar.reverter','financeiro.movimentacoes.consultar','financeiro.movimentacoes.lancar','financeiro.movimentacoes.transferir','financeiro.movimentacoes.ajustar','financeiro.movimentacoes.estornar','financeiro.conciliacao.consultar','financeiro.conciliacao.conferir','financeiro.conciliacao.revisar','financeiro.visao-geral.consultar','delivery.acessar','delivery.entregas.consultar','delivery.entregas.valores','delivery.entregas.cancelar','delivery.corridas.consultar','delivery.corridas.aceitar','delivery.corridas.agrupar','delivery.corridas.finalizar','delivery.corridas.ocorrencias','delivery.corridas.valores','delivery.fretes.consultar','delivery.fretes.gerenciar','delivery.fretes.mapear','delivery.fretes.reajustar','configuracoes.acessar','configuracoes.dados.consultar','configuracoes.dados.editar','cardapio.consultar','cardapio.editar','cardapio.disponibilidade','cardapio.categorias','cardapio.excluir'])
+        && d.situacao == 'pendente' && d.atualizadoEm == request.time;
+    }
+    function conviteEquipeSincronizado(id,email,situacao) {
+      let c = getAfter(conviteEquipePath(email)).data;
+      let q = getAfter(consultaEquipePath(email)).data;
+      let eid = getAfter(equipePath(id)).data.eventoId;
+      let e = getAfter(/databases/$(database)/documents/estabelecimentos/$(id)/historicoAcessos/$(eid)).data;
+      return c.estabelecimentoId == id && c.email == email && c.papel == 'colaborador' && c.situacao == situacao && c.atualizadoEm == request.time
+        && q.email == email && q.situacao == situacao && q.atualizadoEm == request.time
+        && e.atorUid == request.auth.uid && e.emailAlvo == email && e.criadoEm == request.time
+        && e.tipo == (situacao == 'pendente' ? 'convite_criado' : 'convite_revogado');
+    }
+    // Core excepcional: convites gerenciados usam a mesma reserva do Web.
+    // Core inicia sem permissões; somente o gestor concede ações operacionais.
+    function coreConviteGerido(id,email,op) {
+      let c = getAfter(conviteEquipePath(email)).data;
+      return coreAutorizado() && get(estabelecimentoPath(id)).data.situacao == 'ativo'
+        && planoConfigurado(id) && c.gestaoWeb == true
+        && (op == 'revogar' || (op == 'autorizar' && c.permissoesPropostas == []));
+    }
+    // Preferências pessoais: não são permissões nem alteram a autoridade do gestor.
+    match /estabelecimentos/{id}/preferenciasOperacionais/{uid} {
+      allow get: if responsavelEquipe(id) && request.auth.uid == uid;
+      allow create, update: if responsavelEquipe(id) && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(['ocultas','atualizadoEm'])
+        && request.resource.data.keys().hasOnly(['ocultas','atualizadoEm'])
+        && request.resource.data.ocultas is list
+        && request.resource.data.ocultas.size() <= 4
+        && request.resource.data.ocultas.toSet().size() == request.resource.data.ocultas.size()
+        && request.resource.data.ocultas.hasOnly(['aceitar','finalizar','cancelar','cobrar'])
+        && request.resource.data.atualizadoEm == request.time;
+      allow list, delete: if false;
+    }
+
+    match /estabelecimentos/{id}/gestaoUsuarios/atual {
+      allow get: if coreAutorizado() || responsavelEquipe(id);
+      allow list, delete: if false;
+      allow create: if coreAutorizado() && dadosEquipe(id,request.resource.data)
+        && request.resource.data.fase == 'preparando' && request.resource.data.emails == []
+        && request.resource.data.operacao == 'preparar';
+      allow update: if (
+        ((resource.data.fase == 'preparando' && request.resource.data.fase == 'pronto'
+           && request.resource.data.operacao == 'migrar')
+          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['limite','atualizadoEm']))
+        && coreAutorizado() && dadosEquipe(id,request.resource.data))
+        || (request.resource.data.operacao in ['autorizar','revogar']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['emails','emailAlterado','operacao','eventoId','atualizadoEm'])
+          && (responsavelEquipe(id) || coreConviteGerido(id,request.resource.data.emailAlterado,request.resource.data.operacao)) && dadosEquipe(id,request.resource.data)
+          && deltaEquipe(id,request.resource.data.emailAlterado,request.resource.data.operacao)
+          && conviteEquipeSincronizado(id,request.resource.data.emailAlterado,request.resource.data.operacao == 'autorizar' ? 'pendente' : 'revogado'));
+      // 4E: uma única autoridade valida integralmente os cinco documentos da revogação.
+      allow update: if request.resource.data.operacao == 'revogar_definitivo'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['emails','emailAlterado','operacao','eventoId','atualizadoEm'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasAll(['emails','eventoId'])
+        && responsavelEquipe(id) && dadosEquipe(id,request.resource.data)
+        && reservaTerminal4B(id,resource.data,request.resource.data);
+    }
+
+    match /coreAdmins/{adminUid} {
+      allow get: if request.auth != null && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+
+    function textoObrigatorio(d, campo, minimo, maximo) {
+      return d[campo] is string && d[campo].size() >= minimo && d[campo].size() <= maximo;
+    }
+    function textoOpcional(d, campo, maximo) {
+      return d[campo] is string && d[campo].size() <= maximo;
+    }
+    function enderecoValido(d) {
+      return d.endereco is map
+        && d.endereco.keys().hasAll(['cep','logradouro','numero','complemento','bairro','cidade','uf'])
+        && d.endereco.keys().hasOnly(['cep','logradouro','numero','complemento','bairro','cidade','uf'])
+        && textoOpcional(d.endereco, 'logradouro', 120)
+        && textoOpcional(d.endereco, 'numero', 20)
+        && textoOpcional(d.endereco, 'complemento', 100)
+        && textoOpcional(d.endereco, 'bairro', 120)
+        && textoOpcional(d.endereco, 'cidade', 120)
+        && (d.endereco.cep == '' || (d.endereco.cep is string && d.endereco.cep.matches('^[0-9]{8}$')))
+        && (d.endereco.uf == '' || (d.endereco.uf is string && d.endereco.uf.matches('^[A-Z]{2}$')));
+    }
+    function documentoValido(d) {
+      return d.tipoDocumento in ['nenhum','cpf','cnpj','ambos']
+        && d.cpf is string && d.cnpj is string
+        && d.cpf.matches('^[0-9]{0,11}$') && d.cnpj.matches('^[A-Z0-9]{0,14}$')
+        && (d.tipoDocumento == 'nenhum' && d.cpf == '' && d.cnpj == ''
+          || d.tipoDocumento == 'cpf' && d.cpf != '' && d.cnpj == ''
+          || d.tipoDocumento == 'cnpj' && d.cnpj != '' && d.cpf == ''
+          || d.tipoDocumento == 'ambos' && d.cpf != '' && d.cnpj != '');
+    }
+    function dadosCadastraisValidos(d) {
+      return d.keys().hasAll([
+          'nomeFantasia','nomeBusca','razaoSocial','tipoDocumento','cpf','cnpj','categoria',
+          'responsavel','contatoEmail','contatoTelefone','contatoWhatsapp','endereco','fusoHorario','observacoes',
+          'situacao','criadoPor','criadoEm','atualizadoEm'])
+        && d.keys().hasOnly([
+          'nomeFantasia','nomeBusca','razaoSocial','tipoDocumento','cpf','cnpj','categoria',
+          'responsavel','contatoEmail','contatoTelefone','contatoWhatsapp','endereco','fusoHorario','observacoes',
+          'situacao','criadoPor','criadoEm','atualizadoEm','plano','limiteColaboradores'])
+        && textoObrigatorio(d,'nomeFantasia',2,120)
+        && textoObrigatorio(d,'nomeBusca',2,120)
+        && textoOpcional(d,'razaoSocial',160) && documentoValido(d)
+        && d.categoria in ['', 'marmitaria','restaurante','lanchonete','pizzaria','cafeteria','outro']
+        && textoObrigatorio(d,'responsavel',2,120)
+        && textoObrigatorio(d,'contatoEmail',5,160)
+        && d.contatoEmail == d.contatoEmail.lower()
+        && d.contatoEmail.matches('^[^ @/]+@[^ @/]+\\.[^ @/]+$')
+        && d.contatoWhatsapp is bool
+        && (d.contatoWhatsapp == false || d.contatoTelefone != '')
+        && d.contatoTelefone is string
+        && (d.contatoTelefone == '' || d.contatoTelefone.matches('^[0-9]{10,11}$'))
+        && enderecoValido(d)
+        && textoOpcional(d,'fusoHorario',64)
+        && (d.fusoHorario == '' || d.fusoHorario.matches('^[A-Za-z0-9_+]+(/[A-Za-z0-9_+-]+)+$'))
+        && textoOpcional(d,'observacoes',800)
+        && d.situacao in ['aguardando_ativacao','ativo']
+        && d.get('plano','') in ['', 'essencial','plus','pro']
+        && (!d.keys().hasAny(['limiteColaboradores']) || (d.limiteColaboradores is int && d.limiteColaboradores >= 0 && d.limiteColaboradores <= 100))
+        && d.criadoPor is string
+        && d.criadoEm is timestamp && d.atualizadoEm is timestamp
+        && perguntasCardapioValidas(d);
+    }
+
+    match /estabelecimentos/{estabelecimentoId} {
+      // Jamais permitir que WEB consulte o cadastro administrativo (CPF, notas, etc.).
+      allow get, list: if coreAutorizado();
+      allow create: if coreAutorizado()
+        && dadosCadastraisValidos(request.resource.data)
+        && request.resource.data.situacao == 'aguardando_ativacao'
+        && request.resource.data.criadoPor == request.auth.uid
+        && request.resource.data.criadoEm == request.time
+        && request.resource.data.atualizadoEm == request.time;
+      allow update: if (
+          coreAutorizado()
+          && dadosCadastraisValidos(request.resource.data)
+          && request.resource.data.situacao == resource.data.situacao
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'nomeFantasia','nomeBusca','razaoSocial','tipoDocumento','cpf','cnpj','categoria',
+            'responsavel','contatoEmail','contatoTelefone','contatoWhatsapp','endereco','fusoHorario','observacoes','atualizadoEm'])
+          && request.resource.data.atualizadoEm == request.time
+        ) || (
+          coreAutorizado()
+          // Plano: operação administrativa pontual, sem revalidar cadastro inteiro
+          // nem exigir projeção do Web antes de existir um convite.
+          && request.resource.data.plano in ['essencial','plus','pro']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plano','atualizadoEm'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasAll(['plano'])
+          && request.resource.data.atualizadoEm == request.time
+        ) || (
+          coreAutorizado()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['limiteColaboradores','atualizadoEm'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasAll(['limiteColaboradores'])
+          && request.resource.data.limiteColaboradores is int
+          && request.resource.data.limiteColaboradores >= 0
+          && request.resource.data.limiteColaboradores <= 100
+          && (!exists(equipePath(estabelecimentoId)) || getAfter(equipePath(estabelecimentoId)).data.limite == request.resource.data.limiteColaboradores)
+          && request.resource.data.atualizadoEm == request.time
+        ) || (
+          convitePendentePara(estabelecimentoId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['situacao','atualizadoEm'])
+          && request.resource.data.situacao == 'ativo'
+          && request.resource.data.atualizadoEm == request.time
+          && getAfter(convitePath()).data.situacao == 'aceito'
+          && getAfter(convitePath()).data.aceitoPorUid == request.auth.uid
+          && getAfter(acessoPath()).data.estabelecimentoId == estabelecimentoId
+          && getAfter(acessoPath()).data.ativo == true
+        );
+      allow delete: if false;
+    }
+
+    // Projeção mínima de plano: criada no primeiro convite; Web nunca lê o cadastro.
+    // Somente administradores do Core podem gravar essa projeção.
+    // O acesso ao Web continua exigindo plano consistente em planoConfigurado().
+    match /planosWeb/{estabelecimentoId} {
+      allow get: if coreAutorizado() || vinculoWebAtivo(estabelecimentoId);
+      allow list, delete: if false;
+      allow create, update: if coreAutorizado()
+        && request.resource.data.keys().hasAll(['estabelecimentoId','plano','atualizadoEm'])
+        && request.resource.data.keys().hasOnly(['estabelecimentoId','plano','fusoHorario','atualizadoEm'])
+        && (!request.resource.data.keys().hasAny(['fusoHorario']) || (request.resource.data.fusoHorario is string
+          && request.resource.data.fusoHorario.size() <= 64
+          && (request.resource.data.fusoHorario == '' || request.resource.data.fusoHorario.matches('^America/[A-Za-z_]+$'))))
+        && request.resource.data.estabelecimentoId == estabelecimentoId
+        && request.resource.data.plano in ['essencial','plus','pro']
+        && request.resource.data.atualizadoEm == request.time
+        && exists(estabelecimentoPath(estabelecimentoId));
+    }
+
+    // Pré-validação do e-mail, antes de criar senha e de existir sessão Auth.
+    // Expor SOMENTE email + situação; nunca publicar os documentos convitesWeb.
+    // Os IDs informados podem ser consultados (enumeração de status: risco conhecido).
+    match /primeiroAcessoConsulta/{emailId} {
+      allow get: if true;
+      allow list, delete: if false;
+      allow create, update: if (
+        request.resource.data.situacao in ['pendente','revogado']
+        && coreAutorizado()
+        && request.resource.data.keys().hasAll(['email','situacao','atualizadoEm'])
+        && request.resource.data.keys().hasOnly(['email','situacao','atualizadoEm'])
+        && request.resource.data.email == emailId
+        && emailId.matches('^[^ @/]+@[^ @/]+\\.[^ @/]+$')
+        && emailId == emailId.lower()
+        && request.resource.data.situacao in ['pendente','revogado']
+        && request.resource.data.atualizadoEm == request.time
+        && getAfter(/databases/$(database)/documents/convitesWeb/$(emailId)).data.email == emailId
+        && getAfter(/databases/$(database)/documents/convitesWeb/$(emailId)).data.situacao == request.resource.data.situacao
+      ) || (
+        request.resource.data.situacao == 'aceito' && resource != null && resource.data.situacao == 'pendente'
+        && webEmailAutenticado()
+        && request.auth.token.email.lower() == emailId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['situacao','atualizadoEm'])
+        && request.resource.data.situacao == 'aceito'
+        && request.resource.data.atualizadoEm == request.time
+        && getAfter(convitePath()).data.situacao == 'aceito'
+        && getAfter(convitePath()).data.aceitoPorUid == request.auth.uid
+        && getAfter(acessoPath()).data.email == emailId
+        && getAfter(acessoPath()).data.ativo == true
+      );
+      allow create, update: if request.resource.data.keys().hasOnly(['email','situacao','atualizadoEm'])
+        && request.resource.data.email == emailId && request.resource.data.atualizadoEm == request.time
+        && request.resource.data.situacao in ['pendente','revogado']
+        && consultaEquipe4B(emailId,request.resource.data.situacao);
+    }
+
+    match /convitesWeb/{emailId} {
+      allow get: if coreAutorizado()
+        || (webEmailAutenticado() && emailDoUsuario() == emailId);
+      allow list: if coreAutorizado();
+      allow create: if coreAutorizado()
+        && request.resource.data.keys().hasAll([
+          'email','estabelecimentoId','nomeEstabelecimento','papel','situacao','criadoPor','criadoEm','atualizadoEm'])
+        && request.resource.data.keys().hasOnly([
+          'email','estabelecimentoId','nomeEstabelecimento','papel','situacao','criadoPor','criadoEm','atualizadoEm','expiraEm','nome','funcao'])
+        && emailId == request.resource.data.email
+        && request.resource.data.email is string
+        && request.resource.data.email.matches('^[^ @/]+@[^ @/]+\\.[^ @/]+$')
+        && request.resource.data.email == request.resource.data.email.lower()
+        && request.resource.data.papel in ['responsavel','colaborador']
+        && request.resource.data.situacao == 'pendente'
+        && request.resource.data.criadoPor == request.auth.uid
+        && request.resource.data.criadoEm == request.time
+        && request.resource.data.atualizadoEm == request.time
+        && exists(estabelecimentoPath(request.resource.data.estabelecimentoId))
+        && get(estabelecimentoPath(request.resource.data.estabelecimentoId)).data.nomeFantasia == request.resource.data.nomeEstabelecimento
+        && (
+          (request.resource.data.papel == 'responsavel'
+            && request.resource.data.keys().hasAll(['nome'])
+            && !request.resource.data.keys().hasAny(['funcao'])
+            && textoObrigatorio(request.resource.data,'nome',2,120)
+            && request.resource.data.nome == get(estabelecimentoPath(request.resource.data.estabelecimentoId)).data.responsavel
+            && get(estabelecimentoPath(request.resource.data.estabelecimentoId)).data.contatoEmail == emailId
+            && get(estabelecimentoPath(request.resource.data.estabelecimentoId)).data.situacao == 'aguardando_ativacao')
+          || (request.resource.data.papel == 'colaborador'
+            && !exists(equipePath(request.resource.data.estabelecimentoId))
+            && request.resource.data.keys().hasAll(['nome','funcao'])
+            && textoObrigatorio(request.resource.data,'nome',2,80)
+            && textoOpcional(request.resource.data,'funcao',60)
+            && get(estabelecimentoPath(request.resource.data.estabelecimentoId)).data.situacao == 'ativo')
+        )
+        && planoConfigurado(request.resource.data.estabelecimentoId);
+      allow update: if (
+          resource.data.situacao in ['pendente','revogado']
+          && coreAutorizado()
+          && (resource.data.papel == 'responsavel' || !exists(equipePath(resource.data.estabelecimentoId)))
+          && resource.data.papel in ['responsavel','colaborador']
+          && request.resource.data.papel == resource.data.papel
+          && request.resource.data.email == resource.data.email
+          && request.resource.data.estabelecimentoId == resource.data.estabelecimentoId
+          && request.resource.data.criadoPor == resource.data.criadoPor
+          && request.resource.data.criadoEm == resource.data.criadoEm
+          && resource.data.situacao in ['pendente','revogado']
+          && request.resource.data.situacao in ['pendente','revogado']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'situacao','expiraEm','atualizadoEm','nomeEstabelecimento','nome','funcao'])
+          && (request.resource.data.situacao == 'revogado'
+              || request.resource.data.nomeEstabelecimento == get(estabelecimentoPath(resource.data.estabelecimentoId)).data.nomeFantasia)
+          && request.resource.data.atualizadoEm == request.time
+          && request.resource.data.situacao in ['revogado','pendente']
+          && (request.resource.data.papel == 'colaborador'
+            ? (textoObrigatorio(request.resource.data,'nome',2,80) && textoOpcional(request.resource.data,'funcao',60))
+            : (!request.resource.data.keys().hasAny(['funcao'])
+              && (request.resource.data.situacao == 'revogado'
+                || !request.resource.data.keys().hasAny(['nome'])
+                || (textoObrigatorio(request.resource.data,'nome',2,120)
+                  && request.resource.data.nome == get(estabelecimentoPath(resource.data.estabelecimentoId)).data.responsavel))))
+          && (request.resource.data.situacao == 'revogado'
+            || (planoConfigurado(resource.data.estabelecimentoId)
+              && ((resource.data.papel == 'responsavel'
+                && get(estabelecimentoPath(resource.data.estabelecimentoId)).data.situacao == 'aguardando_ativacao'
+                && get(estabelecimentoPath(resource.data.estabelecimentoId)).data.contatoEmail == emailId)
+                || (resource.data.papel == 'colaborador'
+                && get(estabelecimentoPath(resource.data.estabelecimentoId)).data.situacao == 'ativo'))))
+        ) || (
+          resource.data.situacao == 'pendente' && request.resource.data.situacao == 'aceito'
+          && convitePendentePara(resource.data.estabelecimentoId)
+          && emailDoUsuario() == emailId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'situacao','aceitoPorUid','aceitoEm','atualizadoEm'])
+          && request.resource.data.situacao == 'aceito'
+          && request.resource.data.aceitoPorUid == request.auth.uid
+          && request.resource.data.aceitoEm == request.time
+          && request.resource.data.atualizadoEm == request.time
+          && getAfter(acessoPath()).data.email == emailId
+          && getAfter(acessoPath()).data.papel == resource.data.papel
+          && getAfter(acessoPath()).data.estabelecimentoId == resource.data.estabelecimentoId
+          && getAfter(estabelecimentoPath(resource.data.estabelecimentoId)).data.situacao == 'ativo'
+        );
+      allow get: if responsavelEquipe(resource.data.estabelecimentoId);
+      allow list: if request.query.limit != null && request.query.limit <= 100 && responsavelEquipe(resource.data.estabelecimentoId);
+      allow create: if (responsavelEquipe(request.resource.data.estabelecimentoId)
+          || coreConviteGerido(request.resource.data.estabelecimentoId,emailId,'autorizar'))
+        && request.resource.data.keys().hasOnly(['email','estabelecimentoId','nomeEstabelecimento','papel','situacao','criadoPor','criadoEm','atualizadoEm','nome','funcao','gestaoWeb','permissoesPropostas'])
+        && request.resource.data.criadoPor == request.auth.uid && request.resource.data.criadoEm == request.time
+        && conviteEquipeValido(request.resource.data.estabelecimentoId,emailId,request.resource.data)
+        && deltaEquipe(request.resource.data.estabelecimentoId,emailId,'autorizar');
+      allow update: if resource.data.situacao in ['pendente','revogado']
+        && resource.data.papel == 'colaborador'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['situacao','atualizadoEm','nome','funcao','nomeEstabelecimento','gestaoWeb','permissoesPropostas'])
+        && (responsavelEquipe(resource.data.estabelecimentoId)
+          || coreConviteGerido(resource.data.estabelecimentoId,emailId,request.resource.data.situacao == 'pendente' ? 'autorizar' : 'revogar'))
+        && request.resource.data.atualizadoEm == request.time
+        && ((resource.data.situacao == 'revogado' && !resource.data.keys().hasAny(['aceitoPorUid']) && conviteEquipeValido(resource.data.estabelecimentoId,emailId,request.resource.data)
+            && deltaEquipe(resource.data.estabelecimentoId,emailId,'autorizar'))
+          || (resource.data.situacao == 'pendente' && request.resource.data.situacao == 'revogado'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['situacao','atualizadoEm'])
+            && deltaEquipe(resource.data.estabelecimentoId,emailId,'revogar')));
+      // Usuários 3A: somente o responsável do tenant altera o catálogo de um convite gerido pelo Web.
+      // Não libera dados operacionais, não muda o vínculo, o papel, a vaga nem o aceite.
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['permissoesPropostas','permissoesAtualizadasPor','atualizadoEm'])
+        && resource.data.papel == 'colaborador' && resource.data.gestaoWeb == true
+        && resource.data.email == emailId && resource.data.situacao in ['pendente','aceito']
+        && responsavelEquipe(resource.data.estabelecimentoId)
+        && get(equipePath(resource.data.estabelecimentoId)).data.fase == 'pronto'
+        && emailId in get(equipePath(resource.data.estabelecimentoId)).data.emails
+        && request.resource.data.permissoesAtualizadasPor == request.auth.uid
+        && request.resource.data.atualizadoEm == request.time
+        && request.resource.data.permissoesPropostas is list
+        && request.resource.data.permissoesPropostas.size() <= 59
+        && request.resource.data.permissoesPropostas.toSet().size() == request.resource.data.permissoesPropostas.size()
+        && request.resource.data.permissoesPropostas.hasOnly(['inicio.acessar','caixa.abrir','caixa.fechar','pedidos.consultar','pedidos.registrar','pedidos.frete-avulso','pedidos.valores','pedidos.aceitar','pedidos.finalizar','pedidos.cancelar','pedidos.imprimir','pedidos.cobrar','financeiro.acessar','financeiro.consultar','financeiro.receber','financeiro.estornar','financeiro.cancelar-solicitacao-estorno','financeiro.lancar','financeiro.cadastros.consultar','financeiro.cadastros.gerenciar','financeiro.cadastros.excluir','financeiro.pagar.consultar','financeiro.pagar.compras','financeiro.pagar.despesas','financeiro.pagar.editar','financeiro.pagar.baixar','financeiro.pagar.cancelar','financeiro.pagar.reverter','financeiro.movimentacoes.consultar','financeiro.movimentacoes.lancar','financeiro.movimentacoes.transferir','financeiro.movimentacoes.ajustar','financeiro.movimentacoes.estornar','financeiro.conciliacao.consultar','financeiro.conciliacao.conferir','financeiro.conciliacao.revisar','financeiro.visao-geral.consultar','delivery.acessar','delivery.entregas.consultar','delivery.entregas.valores','delivery.entregas.cancelar','delivery.corridas.consultar','delivery.corridas.aceitar','delivery.corridas.agrupar','delivery.corridas.finalizar','delivery.corridas.ocorrencias','delivery.corridas.valores','delivery.fretes.consultar','delivery.fretes.gerenciar','delivery.fretes.mapear','delivery.fretes.reajustar','configuracoes.acessar','configuracoes.dados.consultar','configuracoes.dados.editar','cardapio.consultar','cardapio.editar','cardapio.disponibilidade','cardapio.categorias','cardapio.excluir']);
+      allow delete: if false;
+    }
+
+    match /acessosWeb/{uid} {
+      // O cliente nunca lê usuários de outro tenant; somente seu próprio vínculo ativo.
+      allow get: if coreAutorizado() || (webEmailAutenticado()
+        && request.auth.uid == uid
+        && resource.data.email == emailDoUsuario()
+        && resource.data.ativo == true
+        && get(estabelecimentoPath(resource.data.estabelecimentoId)).data.situacao == 'ativo');
+      allow list: if coreAutorizado();
+      allow create: if webEmailAutenticado()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasAll([
+          'uid','email','estabelecimentoId','nomeEstabelecimento','papel','ativo','criadoEm'])
+        && request.resource.data.keys().hasOnly([
+          'uid','email','estabelecimentoId','nomeEstabelecimento','papel','ativo','criadoEm','nome','funcao','gestaoWeb'])
+        && request.resource.data.uid == uid
+        && request.resource.data.email == emailDoUsuario()
+        && request.resource.data.papel in ['responsavel','colaborador']
+        && request.resource.data.papel == get(convitePath()).data.papel
+        && request.resource.data.get('gestaoWeb',false) == get(convitePath()).data.get('gestaoWeb',false)
+        && request.resource.data.ativo == true
+        && request.resource.data.criadoEm == request.time
+        && convitePendentePara(request.resource.data.estabelecimentoId)
+        && request.resource.data.nomeEstabelecimento == get(convitePath()).data.nomeEstabelecimento
+        && (request.resource.data.papel == 'responsavel'
+            && !request.resource.data.keys().hasAny(['funcao'])
+            // Compatibilidade: convites pendentes antigos podem não ter 'nome'.
+            && ((!get(convitePath()).data.keys().hasAny(['nome'])
+                  && !request.resource.data.keys().hasAny(['nome']))
+                || (get(convitePath()).data.keys().hasAny(['nome'])
+                  && textoObrigatorio(request.resource.data,'nome',2,120)
+                  && request.resource.data.nome == get(convitePath()).data.nome))
+            || (request.resource.data.papel == 'colaborador'
+               && request.resource.data.nome == get(convitePath()).data.nome
+               && request.resource.data.funcao == get(convitePath()).data.funcao))
+        && getAfter(convitePath()).data.situacao == 'aceito'
+        && getAfter(convitePath()).data.aceitoPorUid == uid
+        && getAfter(estabelecimentoPath(request.resource.data.estabelecimentoId)).data.situacao == 'ativo';
+      // Desativação individual não apaga Auth, históricos ou pedidos.
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ativo','nome','atualizadoEm'])
+        && coreAutorizado()
+        && (
+          // Operação administrativa existente: somente ativa/desativa.
+          (resource.data.get('revogado',false) != true && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ativo','atualizadoEm'])
+            && request.resource.data.diff(resource.data).affectedKeys().hasAll(['ativo'])
+            && request.resource.data.ativo is bool
+            && request.resource.data.atualizadoEm == request.time)
+          ||
+          // V025: escreve APENAS o nome que já existe no cadastro Core deste tenant.
+          // Usuário Web não pode gravar nem escolher nome para o vínculo canônico.
+          (resource.data.papel == 'responsavel'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nome','atualizadoEm'])
+            && request.resource.data.diff(resource.data).affectedKeys().hasAll(['nome'])
+            && textoObrigatorio(request.resource.data,'nome',2,120)
+            && request.resource.data.nome == get(estabelecimentoPath(resource.data.estabelecimentoId)).data.responsavel
+            && request.resource.data.atualizadoEm == request.time)
+        );
+      allow get: if responsavelEquipe(resource.data.estabelecimentoId);
+      allow list: if request.query.limit != null && request.query.limit <= 100 && responsavelEquipe(resource.data.estabelecimentoId);
+      allow delete: if false;
+    }
+
+    // Usuários 4A — somente vínculos geridos pelo Web; vaga e convite intactos.
+    function alvoGestaoAcesso(id,uid,a) {
+      let c = get(conviteEquipePath(a.email)).data;
+      let q = get(equipePath(id)).data;
+      return a.uid == uid && a.estabelecimentoId == id && a.papel == 'colaborador'
+        && a.gestaoWeb == true && a.email is string && c.email == a.email
+        && c.estabelecimentoId == id && c.papel == 'colaborador' && c.gestaoWeb == true
+        && c.situacao == 'aceito' && c.aceitoPorUid == uid && q.fase == 'pronto' && a.email in q.emails;
+    }
+    function eventoGestaoValido(id,uid,a,b,eid) {
+      let e = getAfter(/databases/$(database)/documents/estabelecimentos/$(id)/historicoAcessos/$(eid)).data;
+      return e.keys().hasOnly(['tipo','atorUid','uidAlvo','emailAlvo','criadoEm'])
+        && e.atorUid == request.auth.uid && e.uidAlvo == uid && e.emailAlvo == a.email
+        && e.criadoEm == request.time && e.tipo == (b.ativo ? 'acesso_reativado' : 'acesso_desativado');
+    }
+    function transicaoGestaoAcesso(id,uid,a,b) {
+      return responsavelEquipe(id) && request.auth.uid != uid && alvoGestaoAcesso(id,uid,a)
+        && a.ativo is bool && b.ativo is bool && a.ativo != b.ativo
+        && b.diff(a).affectedKeys().hasOnly(['ativo','eventoGestaoId','atualizadoEm'])
+        && b.eventoGestaoId is string && b.eventoGestaoId != a.get('eventoGestaoId','')
+        && b.atualizadoEm == request.time;
+    }
+    match /acessosWeb/{uid} {
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ativo','eventoGestaoId','atualizadoEm'])
+        && transicaoGestaoAcesso(resource.data.estabelecimentoId,uid,resource.data,request.resource.data)
+        && eventoGestaoValido(resource.data.estabelecimentoId,uid,resource.data,request.resource.data,request.resource.data.eventoGestaoId);
+    }
+    match /estabelecimentos/{id}/historicoAcessos/{eventoId} {
+      allow create: if request.resource.data.tipo in ['acesso_desativado','acesso_reativado']
+        && request.resource.data.get('uidAlvo',null) is string && responsavelEquipe(id)
+        && transicaoGestaoAcesso(id,request.resource.data.uidAlvo,
+          get(/databases/$(database)/documents/acessosWeb/$(request.resource.data.uidAlvo)).data,
+          getAfter(/databases/$(database)/documents/acessosWeb/$(request.resource.data.uidAlvo)).data)
+        && getAfter(/databases/$(database)/documents/acessosWeb/$(request.resource.data.uidAlvo)).data.eventoGestaoId == eventoId
+        && eventoGestaoValido(id,request.resource.data.uidAlvo,
+          get(/databases/$(database)/documents/acessosWeb/$(request.resource.data.uidAlvo)).data,
+          getAfter(/databases/$(database)/documents/acessosWeb/$(request.resource.data.uidAlvo)).data,eventoId);
+    }
+
+    // Usuários 4B — edição cadastral sincronizada e revogação terminal.
+    function acessoEquipePath(uid) { return /databases/$(database)/documents/acessosWeb/$(uid); }
+    function dadosCadastro4B(a,b) {
+      return b.diff(a).affectedKeys().hasOnly(['nome','funcao','atualizadoEm'])
+        && textoObrigatorio(b,'nome',2,80) && textoOpcional(b,'funcao',60)
+        && b.atualizadoEm == request.time;
+    }
+    function alvoConvite4B(id,email,c) {
+      let q = get(equipePath(id)).data;
+      return c.email == email && c.estabelecimentoId == id && c.papel == 'colaborador'
+        && c.gestaoWeb == true && q.fase == 'pronto' && email in q.emails;
+    }
+    function cadastroVinculo4B(uid,c,b) {
+      let a = getAfter(acessoEquipePath(uid)).data;
+      return a.uid == uid && a.email == c.email && a.estabelecimentoId == c.estabelecimentoId
+        && a.papel == 'colaborador' && a.gestaoWeb == true && a.get('revogado',false) != true
+        && a.nome == b.nome && a.funcao == b.funcao && a.atualizadoEm == request.time;
+    }
+    function revogacaoVinculo4B(id,uid,a,b) {
+      return a.uid == uid && a.estabelecimentoId == id && a.papel == 'colaborador'
+        && a.gestaoWeb == true && a.get('revogado',false) != true
+        && b.diff(a).affectedKeys().hasOnly(['ativo','revogado','revogadoEm','atualizadoEm'])
+        && b.ativo == false && b.revogado == true && b.revogadoEm == request.time
+        && b.atualizadoEm == request.time;
+    }
+    function revogacaoConvite4B(c,b) {
+      return c.situacao == 'aceito' && c.aceitoPorUid is string && b.situacao == 'revogado'
+        && b.diff(c).affectedKeys().hasOnly(['situacao','atualizadoEm']) && b.atualizadoEm == request.time;
+    }
+    // 4E: a reserva é a autoridade da transação; validar o conjunto completo uma vez.
+    function reservaTerminal4B(id,a,b) {
+      let email = b.emailAlterado;
+      let c = get(conviteEquipePath(email)).data;
+      let d = getAfter(conviteEquipePath(email)).data;
+      let uid = c.aceitoPorUid;
+      let v = get(acessoEquipePath(uid)).data;
+      let w = getAfter(acessoEquipePath(uid)).data;
+      return a.fase == 'pronto' && b.fase == 'pronto' && email in a.emails
+        && b.emails.size() == a.emails.size()-1
+        && b.emails.toSet() == a.emails.toSet().difference([email].toSet())
+        && c.email == email && c.estabelecimentoId == id && c.papel == 'colaborador' && c.gestaoWeb == true
+        && uid is string && uid != request.auth.uid && v.email == email
+        && revogacaoConvite4B(c,d) && revogacaoVinculo4B(id,uid,v,w)
+        && conviteEquipeSincronizado(id,email,'revogado');
+    }
+    // Exige retirada efetiva da vaga nesta mesma requisição, não só um marcador antigo.
+    // O único allow que permite essa retirada com esta operação é reservaTerminal4B.
+    function ancoraTerminal4B(id,email) {
+      let a = get(equipePath(id)).data;
+      let b = getAfter(equipePath(id)).data;
+      return a.fase == 'pronto' && b.fase == 'pronto' && b.operacao == 'revogar_definitivo'
+        && b.emailAlterado == email && b.atualizadoEm == request.time
+        && email in a.emails && !(email in b.emails);
+    }
+    function consultaEquipe4B(email,situacao) {
+      let c = getAfter(conviteEquipePath(email)).data;
+      let id = c.estabelecimentoId;
+      return c.situacao == situacao && (
+        (situacao == 'revogado' && ancoraTerminal4B(id,email))
+        || (deltaEquipe(id,email,situacao == 'pendente' ? 'autorizar' : 'revogar') && responsavelEquipe(id)));
+    }
+    match /convitesWeb/{emailId} {
+      allow update: if dadosCadastro4B(resource.data,request.resource.data)
+        && resource.data.situacao in ['pendente','aceito']
+        && responsavelEquipe(resource.data.estabelecimentoId)
+        && alvoConvite4B(resource.data.estabelecimentoId,emailId,resource.data)
+        && (resource.data.situacao == 'pendente' || cadastroVinculo4B(resource.data.aceitoPorUid,resource.data,request.resource.data));
+      allow update: if resource.data.situacao == 'aceito' && request.resource.data.situacao == 'revogado'
+        && ancoraTerminal4B(resource.data.estabelecimentoId,emailId);
+    }
+    match /acessosWeb/{uid} {
+      allow update: if dadosCadastro4B(resource.data,request.resource.data)
+        && responsavelEquipe(resource.data.estabelecimentoId) && request.auth.uid != uid
+        && alvoGestaoAcesso(resource.data.estabelecimentoId,uid,resource.data)
+        && resource.data.get('revogado',false) != true
+        && getAfter(conviteEquipePath(resource.data.email)).data.nome == request.resource.data.nome
+        && getAfter(conviteEquipePath(resource.data.email)).data.funcao == request.resource.data.funcao
+        && getAfter(conviteEquipePath(resource.data.email)).data.atualizadoEm == request.time;
+      allow update: if request.resource.data.get('revogado',false) == true
+        && resource.data.uid == uid && resource.data.get('revogado',false) != true
+        && ancoraTerminal4B(resource.data.estabelecimentoId,resource.data.email)
+        && get(conviteEquipePath(resource.data.email)).data.aceitoPorUid == uid;
+    }
+
+    // Histórico imutável de ações administrativas, separado de dados operacionais.
+    match /estabelecimentos/{id}/historicoAcessos/{eventoId} {
+      allow get, list: if coreAutorizado();
+      allow create: if (
+          coreAutorizado()
+          && request.resource.data.keys().hasAll(['tipo','atorUid','emailAlvo','criadoEm'])
+          && request.resource.data.keys().hasOnly(['tipo','atorUid','emailAlvo','criadoEm','motivo'])
+          && request.resource.data.tipo in ['convite_criado','convite_reenviado','convite_revogado','acesso_desativado','acesso_reativado','email_contato_alterado']
+          && request.resource.data.atorUid == request.auth.uid
+          && request.resource.data.emailAlvo is string
+          && request.resource.data.emailAlvo.size() <= 160
+          && request.resource.data.criadoEm == request.time
+          && (!request.resource.data.keys().hasAny(['motivo'])
+              || textoObrigatorio(request.resource.data,'motivo',5,300))
+        ) || (
+          request.resource.data.tipo == 'convite_aceito' && webEmailAutenticado()
+          && request.resource.data.keys().hasAll(['tipo','atorUid','emailAlvo','criadoEm'])
+          && request.resource.data.keys().hasOnly(['tipo','atorUid','emailAlvo','criadoEm'])
+          && request.resource.data.tipo == 'convite_aceito'
+          && request.resource.data.atorUid == request.auth.uid
+          && request.resource.data.emailAlvo == emailDoUsuario()
+          && request.resource.data.criadoEm == request.time
+          && getAfter(convitePath()).data.situacao == 'aceito'
+          && getAfter(convitePath()).data.aceitoPorUid == request.auth.uid
+          && getAfter(convitePath()).data.estabelecimentoId == id
+          && getAfter(acessoPath()).data.estabelecimentoId == id
+          && getAfter(acessoPath()).data.ativo == true
+        );
+      allow create: if request.resource.data.tipo in ['convite_criado','convite_revogado']
+        && request.resource.data.keys().hasOnly(['tipo','atorUid','emailAlvo','criadoEm'])
+        && request.auth != null && request.resource.data.atorUid == request.auth.uid && request.resource.data.criadoEm == request.time
+        && getAfter(equipePath(id)).data.eventoId == eventoId
+        && ((request.resource.data.tipo == 'convite_revogado' && ancoraTerminal4B(id,request.resource.data.emailAlvo))
+          || (deltaEquipe(id,request.resource.data.emailAlvo,request.resource.data.tipo == 'convite_criado' ? 'autorizar' : 'revogar') && responsavelEquipe(id)));
+      allow update, delete: if false;
+    }
+
+    // WEB 3.4B — Seguranca no documento e limites estruturais do Cardapio.
+    // O tenant autorizado pode gravar documentos complexos sem recusas por
+    // validadores aninhados que nao foram homologados no cadastro real.
+    // Nao usar as preferencias do cliente como valores de cobranca confiaveis.
+    // A rota do documento determina o tenant.
+    // Não concede privilégios por plano, além do vínculo Web já autorizado;
+    // matriz de papéis por módulo permanece para aprovação futura.
+    function categoriaCardapioValida(id, categoria) {
+      return categoria == '' || (
+        categoria is string
+        && categoria.matches('^[A-Za-z0-9_-]{1,128}$')
+        && exists(/databases/$(database)/documents/estabelecimentos/$(id)/cardapioCategorias/$(categoria))
+      );
+    }
+    // 3.2: perguntas opcionais embutidas no item, sem coleção/leituras extras.
+    // O formato interno das opções é revalidado pelo cliente agora; o backend
+    // de Pedidos deverá validar todos os valores novamente antes de cobrar.
+    // 3.4B: grupo compartilhado e um documento autorado pelo proprio tenant.
+    // Validar a estrutura superior sem percorrer as opcoes e regras de preco
+    // de forma parcial. O backend Pedidos validara cada opcao antes da cobranca.
+    function perguntaCardapioValida(p) {
+      return p is map
+        && p.keys().hasAll(['id','titulo','obrigatoria','metodo','minimo','maximo','opcoes'])
+        && p.keys().hasOnly(['id','titulo','subtitulo','obrigatoria','metodo','minimo','maximo','opcoes','grupoId','regrasVariacao'])
+        && p.id is string && p.id.matches('^[A-Za-z0-9_-]{8,64}$')
+        && textoObrigatorio(p,'titulo',2,100)
+        && (!p.keys().hasAny(['subtitulo']) || (p.subtitulo is string && p.subtitulo.size() <= 160))
+        && p.obrigatoria is bool
+        && p.metodo in ['unica','multipla','contador']
+        && p.minimo is int && p.minimo >= 0 && p.minimo <= 50
+        && p.maximo is int && p.maximo >= 1 && p.maximo <= 50
+        && p.minimo <= p.maximo
+        && p.opcoes is list && p.opcoes.size() >= 1 && p.opcoes.size() <= 80
+        && (!p.keys().hasAny(['grupoId']) || (p.grupoId is string && p.grupoId.matches('^[A-Za-z0-9_-]{8,64}$')))
+        && (!p.keys().hasAny(['regrasVariacao']) || (p.regrasVariacao is map && p.regrasVariacao.size() <= 8));
+    }
+
+    // Limite de quantidade e de tipo para a lista inteira. Nao simular
+    // validacao integral checando somente os quatro primeiros registros.
+    function itensInternosCardapioValidos(d) {
+      return !d.keys().hasAny(['opcoesVariacao'])
+        || (d.opcoesVariacao is list && d.opcoesVariacao.size() <= 160);
+    }
+    // Formação de preço: dados financeiros pertencem somente ao Item Produto.
+    function formacaoPrecoCardapioValida(f) {
+      return f is map && f.keys().hasAll([
+        'custoCentavos','freteCentavos','outrosCentavos','impostosBps','taxasBps','metodo','percentualBps'])
+        && f.keys().hasOnly([
+        'custoCentavos','freteCentavos','outrosCentavos','impostosBps','taxasBps','metodo','percentualBps','simplificacao'])
+        && (!f.keys().hasAny(['simplificacao']) || f.simplificacao in ['nenhuma','inteiro','final90','final99'])
+        && f.custoCentavos is int && f.custoCentavos >= 0 && f.custoCentavos <= 99999999
+        && f.freteCentavos is int && f.freteCentavos >= 0 && f.freteCentavos <= 99999999
+        && f.outrosCentavos is int && f.outrosCentavos >= 0 && f.outrosCentavos <= 99999999
+        && f.impostosBps is int && f.impostosBps >= 0 && f.impostosBps <= 10000
+        && f.taxasBps is int && f.taxasBps >= 0 && f.taxasBps <= 10000
+        && f.percentualBps is int && f.percentualBps >= 0 && f.percentualBps <= 50000
+        && f.metodo in ['margem','acrescimo']
+        && f.impostosBps + f.taxasBps < 10000
+        && (f.metodo != 'margem' || f.impostosBps + f.taxasBps + f.percentualBps < 10000);
+    }
+    // 3.4B: nao inspecionar individualmente os indices 0..7. A verificacao
+    // aninhada remanescente da 3.4A rejeitou o cadastro real. Mantemos tipos
+    // e limite da lista inteira, alem das validacoes do documento principal.
+    // Valores internos de venda serao revalidados pelo backend Pedidos.
+    function variacoesCardapioValidas(d) {
+      return !d.keys().hasAny(['variacoes'])
+        || (d.variacoes is list && d.variacoes.size() <= 8);
+    }
+    // 3.4B: mesma protecao de estrutura e quantidade para os complementos
+    // embutidos, sem depender de verificacao parcial por indice.
+    function perguntasCardapioValidas(d) {
+      return !d.keys().hasAny(['perguntas'])
+        || (d.perguntas is list && d.perguntas.size() <= 12);
+    }
+    // 3.5B — estados por ocorrência no próprio item. Nenhuma gravação na
+    // biblioteca compartilhada. Os IDs e o vínculo real são conferidos pela
+    // lógica de aplicação; limites de volume são validados nas Rules.
+    function disponibilidadeCardapioValida(d) {
+      return !d.keys().hasAny(['disponibilidade'])
+        || (d.disponibilidade is map
+          && d.disponibilidade.keys().hasOnly(['item','variacoes','sabores','complementos','opcoesComplemento','temporarias'])
+          && (!d.disponibilidade.keys().hasAny(['item']) || d.disponibilidade.item is bool)
+          && (!d.disponibilidade.keys().hasAny(['temporarias']) || (
+              d.disponibilidade.temporarias is map
+              && d.disponibilidade.temporarias.keys().hasOnly(['item','variacoes','sabores','complementos','opcoesComplemento'])
+              && (!d.disponibilidade.temporarias.keys().hasAny(['item']) || (
+                d.disponibilidade.temporarias.item is string && d.disponibilidade.temporarias.item.size() <= 80))
+              && (!d.disponibilidade.temporarias.keys().hasAny(['variacoes']) || (
+                d.disponibilidade.temporarias.variacoes is map && d.disponibilidade.temporarias.variacoes.size() <= 8))
+              && (!d.disponibilidade.temporarias.keys().hasAny(['sabores']) || (
+                d.disponibilidade.temporarias.sabores is map && d.disponibilidade.temporarias.sabores.size() <= 640))
+              && (!d.disponibilidade.temporarias.keys().hasAny(['complementos']) || (
+                d.disponibilidade.temporarias.complementos is map && d.disponibilidade.temporarias.complementos.size() <= 12))
+              && (!d.disponibilidade.temporarias.keys().hasAny(['opcoesComplemento']) || (
+                d.disponibilidade.temporarias.opcoesComplemento is map && d.disponibilidade.temporarias.opcoesComplemento.size() <= 960))))
+          && (!d.disponibilidade.keys().hasAny(['variacoes']) ||
+             (d.disponibilidade.variacoes is list && d.disponibilidade.variacoes.size() <= 8))
+          && (!d.disponibilidade.keys().hasAny(['sabores']) ||
+             (d.disponibilidade.sabores is list && d.disponibilidade.sabores.size() <= 640))
+          && (!d.disponibilidade.keys().hasAny(['complementos']) ||
+             (d.disponibilidade.complementos is list && d.disponibilidade.complementos.size() <= 12))
+          && (!d.disponibilidade.keys().hasAny(['opcoesComplemento']) ||
+             (d.disponibilidade.opcoesComplemento is list && d.disponibilidade.opcoesComplemento.size() <= 960)));
+    }
+    function itemCardapioValido(d, id) {
+      return d.keys().hasAll([
+          'tipo','nome','nomeBusca','categoriaId','descricao','precoCentavos',
+          'codigoBarras','imagemUrl','criadoPor','criadoEm','atualizadoEm'])
+        && d.keys().hasOnly([
+          'tipo','nome','nomeBusca','categoriaId','descricao','precoCentavos',
+          'codigoBarras','imagemUrl','criadoPor','criadoEm','atualizadoEm','perguntas','variacoes','opcoesVariacao','formacaoPreco','disponibilidade'])
+        && d.tipo in ['menu','produto']
+        && textoObrigatorio(d,'nome',2,120)
+        && textoObrigatorio(d,'nomeBusca',2,120)
+        && textoOpcional(d,'descricao',500)
+        && categoriaCardapioValida(id,d.categoriaId)
+        && d.precoCentavos is int && d.precoCentavos >= 0 && d.precoCentavos <= 99999999
+        && d.imagemUrl is string && d.imagemUrl.size() <= 500
+        && (d.imagemUrl == '' || d.imagemUrl.matches('^https://[^ ]{1,492}$'))
+        && (!d.keys().hasAny(['formacaoPreco']) || (d.tipo == 'produto' && formacaoPrecoCardapioValida(d.formacaoPreco)))
+        && d.codigoBarras is string
+        && (d.codigoBarras == '' || (d.tipo == 'produto' && d.codigoBarras.matches('^[0-9]{8,14}$')))
+        && d.criadoPor is string && d.criadoPor.size() > 0
+        && d.criadoEm is timestamp && d.atualizadoEm is timestamp
+        && perguntasCardapioValidas(d)
+        && variacoesCardapioValidas(d)
+        && itensInternosCardapioValidos(d)
+        && disponibilidadeCardapioValida(d);
+    }
+    match /estabelecimentos/{id}/cardapioCategorias/{categoriaId} {
+      allow get, list: if membroWebAtivo(id);
+      allow create: if membroWebAtivo(id)
+        && request.resource.data.keys().hasAll(['nome','nomeBusca','criadoEm','atualizadoEm'])
+        && request.resource.data.keys().hasOnly(['nome','nomeBusca','criadoEm','atualizadoEm'])
+        && textoObrigatorio(request.resource.data,'nome',2,60)
+        && textoObrigatorio(request.resource.data,'nomeBusca',2,60)
+        && request.resource.data.criadoEm == request.time
+        && request.resource.data.atualizadoEm == request.time;
+      allow update: if membroWebAtivo(id)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nome','nomeBusca','atualizadoEm'])
+        && textoObrigatorio(request.resource.data,'nome',2,60)
+        && textoObrigatorio(request.resource.data,'nomeBusca',2,60)
+        && request.resource.data.atualizadoEm == request.time;
+      // Categorias usadas pelos itens não devem produzir referências órfãs.
+      allow delete: if false;
+    }
+    // WEB 3.3 — Biblioteca de perguntas. Sem acesso entre estabelecimentos.
+    // Alterar uma pergunta compartilhada requer confirmação explícita no editor.
+    match /estabelecimentos/{id}/cardapioGrupos/{grupoId} {
+      allow get, list: if membroWebAtivo(id);
+      allow create: if membroWebAtivo(id)
+        && request.resource.data.keys().hasAll(['tituloBusca','pergunta','criadoEm','criadoPor','atualizadoEm'])
+        && request.resource.data.keys().hasOnly(['tituloBusca','pergunta','criadoEm','criadoPor','atualizadoEm'])
+        && textoObrigatorio(request.resource.data,'tituloBusca',2,100)
+        && perguntaCardapioValida(request.resource.data.pergunta)
+        && !request.resource.data.pergunta.keys().hasAny(['grupoId','regrasVariacao'])
+        && request.resource.data.criadoPor == request.auth.uid
+        && request.resource.data.criadoEm == request.time
+        && request.resource.data.atualizadoEm == request.time;
+      allow update: if membroWebAtivo(id)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tituloBusca','pergunta','atualizadoEm'])
+        && textoObrigatorio(request.resource.data,'tituloBusca',2,100)
+        && perguntaCardapioValida(request.resource.data.pergunta)
+        && !request.resource.data.pergunta.keys().hasAny(['grupoId','regrasVariacao'])
+        && request.resource.data.criadoPor == resource.data.criadoPor
+        && request.resource.data.criadoEm == resource.data.criadoEm
+        && request.resource.data.atualizadoEm == request.time;
+      allow delete: if false;
+    }
+    match /estabelecimentos/{id}/cardapioItens/{itemId} {
+      allow get, list: if membroWebAtivo(id);
+      allow create: if membroWebAtivo(id)
+        && itemCardapioValido(request.resource.data,id)
+        && request.resource.data.criadoPor == request.auth.uid
+        && request.resource.data.criadoEm == request.time
+        && request.resource.data.atualizadoEm == request.time;
+      allow update: if membroWebAtivo(id)
+        && itemCardapioValido(request.resource.data,id)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'tipo','nome','nomeBusca','categoriaId','descricao','precoCentavos','codigoBarras','imagemUrl','perguntas','variacoes','opcoesVariacao','formacaoPreco','disponibilidade','atualizadoEm'])
+        && request.resource.data.criadoPor == resource.data.criadoPor
+        && request.resource.data.criadoEm == resource.data.criadoEm
+        && request.resource.data.atualizadoEm == request.time;
+      // 3.5A: somente o responsavel principal ativo pode excluir definitivamente um item.
+      // A exclusao nao afeta grupos de complementos compartilhados.
+      allow delete: if membroWebAtivo(id)
+        && get(acessoPath()).data.papel == 'responsavel'
+        && resource.data.criadoPor is string;
+    }
+
+    // PROPOSTA 4.4D — SOMENTE responsável ativo do próprio estabelecimento.
+    // Colaboradores NÃO recebem documentos completos com PII; projeção de cozinha na 4.5.
+    // NÃO publicar automaticamente. Validar no Emulator e revisar índices remotos.
+    // O Worker dedicado é o único responsável pela criação/transição de estados.
+    match /estabelecimentos/{id}/pedidos/{pedidoId} {
+      allow get: if membroWebAtivo(id)
+        && get(acessoPath()).data.papel == 'responsavel';
+      allow list: if membroWebAtivo(id)
+        && get(acessoPath()).data.papel == 'responsavel'
+        && request.query.limit != null
+        && request.query.limit <= 16;
+      allow create: if false;
+      allow update: if cancelamentoEntregaPedidoValido(id,pedidoId,resource.data,request.resource.data);
+      allow delete: if false;
+    }
+    match /estabelecimentos/{id}/pedidos/{pedidoId}/eventos/{eventoId} {
+      allow get: if membroWebAtivo(id) && get(acessoPath()).data.papel == 'responsavel';
+      allow list: if membroWebAtivo(id) && get(acessoPath()).data.papel == 'responsavel'
+        && request.query.limit != null && request.query.limit <= 50;
+      allow create: if cancelamentoEntregaEventoValido(id,pedidoId,eventoId,request.resource.data,false);
+      allow update, delete: if false;
+    }
+
+    // Pedidos 3B — leitura piloto de projeções explícitas. Nenhuma escrita pelo SDK.
+    function colaboradorFila3B(id) {
+      let a = get(acessoPath()).data;
+      let c = get(convitePath()).data;
+      return vinculoWebAtivo(id) && id == '0MDFf7OZb2iDZSBPABP5'
+        && a.uid == request.auth.uid && a.papel == 'colaborador' && a.gestaoWeb == true
+        && a.get('revogado',false) != true
+        && c.gestaoWeb == true && c.papel == 'colaborador' && c.situacao == 'aceito'
+        && c.email == emailDoUsuario() && c.estabelecimentoId == id && c.aceitoPorUid == request.auth.uid
+        && get(/databases/$(database)/documents/planosWeb/$(id)).data.estabelecimentoId == id
+        && c.permissoesPropostas is list && c.permissoesPropostas.hasAny(['pedidos.consultar']);
+    }
+    function colaboradorFinanceiroAvisos(id) {
+      let a = get(acessoPath()).data;
+      let c = get(convitePath()).data;
+      return vinculoWebAtivo(id) && id == '0MDFf7OZb2iDZSBPABP5'
+        && a.uid == request.auth.uid && a.papel == 'colaborador' && a.gestaoWeb == true
+        && a.get('revogado',false) != true && c.gestaoWeb == true && c.papel == 'colaborador'
+        && c.situacao == 'aceito' && c.email == emailDoUsuario() && c.estabelecimentoId == id
+        && c.aceitoPorUid == request.auth.uid
+        && get(/databases/$(database)/documents/planosWeb/$(id)).data.estabelecimentoId == id
+        && c.permissoesPropostas is list && c.permissoesPropostas.hasAny(['financeiro.consultar']);
+    }
+    function destinatarioFinanceiroAvisos(id) {
+      return id == '0MDFf7OZb2iDZSBPABP5' && (responsavelEquipe(id) || colaboradorFinanceiroAvisos(id));
+    }
+    match /estabelecimentos/{id}/pedidosOperacionaisValores/{pid} {
+      allow list: if colaboradorFinanceiroAvisos(id) && request.query.limit != null && request.query.limit <= 16
+        && resource.data.esquemaProjecao == 1
+        && ((resource.data.situacao == 'finalizado' && resource.data.pagamento.situacao == 'a_confirmar')
+          || (resource.data.situacao == 'cancelado' && resource.data.pagamento.situacao == 'confirmado'));
+    }
+    match /estabelecimentos/{id}/notificacoesLeiturasFinanceiro/{uid} {
+      allow get: if destinatarioFinanceiroAvisos(id) && request.auth.uid == uid;
+      allow create, update: if destinatarioFinanceiroAvisos(id) && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['lidos','atualizadoEm'])
+        && request.resource.data.keys().hasAll(['lidos','atualizadoEm'])
+        && request.resource.data.lidos is list && request.resource.data.lidos.size() <= 200
+        && request.resource.data.lidos.toSet().size() == request.resource.data.lidos.size()
+        && request.resource.data.atualizadoEm == request.time;
+      allow list, delete: if false;
+    }
+    match /estabelecimentos/{id}/pedidosOperacionais/{pid} {
+      allow get: if id == '0MDFf7OZb2iDZSBPABP5' && (responsavelEquipe(id) || colaboradorFila3B(id));
+      allow list: if id == '0MDFf7OZb2iDZSBPABP5' && (responsavelEquipe(id) || colaboradorFila3B(id))
+        && request.query.limit != null && request.query.limit <= 16;
+      allow create: if false;
+      allow update: if cancelamentoEntregaProjecaoValida(id,pid,resource.data,request.resource.data,false);
+      allow delete: if false;
+    }
+    match /estabelecimentos/{id}/pedidosOperacionaisValores/{pid} {
+      allow get: if id == '0MDFf7OZb2iDZSBPABP5' && (responsavelEquipe(id) || (colaboradorFila3B(id)
+        && get(convitePath()).data.permissoesPropostas.hasAny(['pedidos.valores'])));
+      allow list: if id == '0MDFf7OZb2iDZSBPABP5' && (responsavelEquipe(id) || (colaboradorFila3B(id)
+        && get(convitePath()).data.permissoesPropostas.hasAny(['pedidos.valores'])))
+        && request.query.limit != null && request.query.limit <= 16;
+      allow create: if false;
+      allow update: if cancelamentoEntregaProjecaoValida(id,pid,resource.data,request.resource.data,true);
+      allow delete: if false;
+    }
+
+    // 3F: resumo sem PII/valores. O mesmo acesso de consulta já existente.
+    match /estabelecimentos/{id}/pedidosResumo/contadores {
+      allow get: if id == '0MDFf7OZb2iDZSBPABP5' && (responsavelEquipe(id) || colaboradorFila3B(id));
+      allow list, create, delete: if false;
+      allow update: if caixaCFAtualizaResumo(id,resource.data,request.resource.data)
+        || caixaCFFechaAtualizaResumo(id,resource.data,request.resource.data);
+    }
+
+    // 3E-D: avisos duráveis de finalização/cancelamento, sem acesso da cozinha.
+    function destinatarioAvisos3ED(id) {
+      return id == '0MDFf7OZb2iDZSBPABP5' && (responsavelEquipe(id) ||
+        (colaboradorFila3B(id) && get(convitePath()).data.permissoesPropostas.hasAny(['pedidos.valores'])));
+    }
+    match /estabelecimentos/{id}/notificacoesPedidos/{aviso} {
+      allow get: if destinatarioAvisos3ED(id);
+      allow list: if destinatarioAvisos3ED(id) && request.query.limit != null && request.query.limit <= 50;
+      allow create: if cancelamentoEntregaAvisoValido(id,aviso,request.resource.data,true);
+      allow update, delete: if false;
+    }
+    match /estabelecimentos/{id}/notificacoesLeituras/{uid} {
+      allow get: if destinatarioAvisos3ED(id) && request.auth.uid == uid;
+      allow create, update: if destinatarioAvisos3ED(id) && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(['lidos','atualizadoEm'])
+        && request.resource.data.keys().hasOnly(['lidos','atualizadoEm'])
+        && request.resource.data.lidos is list && request.resource.data.lidos.size() <= 200
+        && request.resource.data.lidos.toSet().size() == request.resource.data.lidos.size()
+        && request.resource.data.atualizadoEm == request.time;
+      allow list, delete: if false;
+    }
+
+    // 3H.2B.1: avisos operacionais sem valores; consulta autorizada.
+    function destinatarioNovos3H2(id) {
+      return id == '0MDFf7OZb2iDZSBPABP5' && (responsavelEquipe(id) ||
+        colaboradorFila3B(id));
+    }
+    match /estabelecimentos/{id}/notificacoesNovosPedidos/{aviso} {
+      allow get: if destinatarioNovos3H2(id);
+      allow list: if destinatarioNovos3H2(id) && request.query.limit != null && request.query.limit <= 50;
+      allow create: if cancelamentoEntregaAvisoValido(id,aviso,request.resource.data,false);
+      allow update, delete: if false;
+    }
+    // Delivery: eventos persistidos (nova corrida / corrida devolvida). Leitura por
+    // vínculo autorizado; criação validada contra a projeção operacional da corrida.
+    // Delivery: somente quem tem autorização efetiva do módulo (responsável ou
+    // colaborador com delivery.acessar + consulta de corridas/entregas).
+    function colaboradorDeliveryAvisos(id) {
+      let a = get(acessoPath()).data;
+      let c = get(convitePath()).data;
+      let ps = c.permissoesPropostas;
+      return vinculoWebAtivo(id) && id == '0MDFf7OZb2iDZSBPABP5'
+        && a.uid == request.auth.uid && a.papel == 'colaborador' && a.gestaoWeb == true
+        && a.get('revogado',false) != true && c.gestaoWeb == true && c.papel == 'colaborador'
+        && c.situacao == 'aceito' && c.email == emailDoUsuario() && c.estabelecimentoId == id
+        && c.aceitoPorUid == request.auth.uid
+        && get(/databases/$(database)/documents/planosWeb/$(id)).data.estabelecimentoId == id
+        && ps is list && ps.hasAny(['delivery.acessar'])
+        && ps.hasAny(['delivery.corridas.consultar','delivery.entregas.consultar']);
+    }
+    function avisoDeliveryLeitura(id) {
+      return id == '0MDFf7OZb2iDZSBPABP5' && vinculoWebAtivo(id)
+        && (responsavelEquipe(id) || colaboradorDeliveryAvisos(id));
+    }
+    function avisoDeliveryEscrita(id,aviso,d) {
+      return id == '0MDFf7OZb2iDZSBPABP5' && vinculoWebAtivo(id) && (responsavelEquipe(id) || colaboradorFila3B(id))
+        && d.keys().hasAll(['esquema','estabelecimentoId','corridaId','tipo','codigo','referencia','descricao','criadoEm'])
+        && d.keys().hasOnly(['esquema','estabelecimentoId','corridaId','tipo','codigo','referencia','descricao','criadoEm'])
+        && d.esquema == 1 && d.estabelecimentoId == id
+        && aviso == 'del-' + d.tipo + '-' + d.corridaId
+        && ((d.tipo == 'nova_corrida' && d.codigo == 'MOB-NOT-0007') || (d.tipo == 'corrida_devolvida' && d.codigo == 'MOB-NOT-0009'))
+        && d.criadoEm == request.time
+        && ((existsAfter(entregaOperacionalPath(id,d.corridaId)) && getAfter(entregaOperacionalPath(id,d.corridaId)).data.status == 'disponivel')
+          || (d.tipo == 'nova_corrida' && contTFresh(id,d.corridaId,3)
+            && get(contDPath(id,d.corridaId)).data.estado.status == 'preparo'
+            && getAfter(contDPath(id,d.corridaId)).data.estado.status == 'disponivel'));
+    }
+    match /estabelecimentos/{id}/notificacoesDelivery/{aviso} {
+      allow get: if avisoDeliveryLeitura(id);
+      allow list: if avisoDeliveryLeitura(id) && request.query.limit != null && request.query.limit <= 50;
+      allow create: if avisoDeliveryEscrita(id,aviso,request.resource.data);
+      allow update, delete: if false;
+    }
+    match /estabelecimentos/{id}/notificacoesLeiturasNovos/{uid} {
+      allow get: if destinatarioNovos3H2(id) && request.auth.uid == uid;
+      allow create, update: if destinatarioNovos3H2(id) && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(['lidos','atualizadoEm'])
+        && request.resource.data.keys().hasOnly(['lidos','atualizadoEm'])
+        && request.resource.data.lidos is list && request.resource.data.lidos.size() <= 200
+        && request.resource.data.lidos.toSet().size() == request.resource.data.lidos.size()
+        && request.resource.data.atualizadoEm == request.time;
+      allow list, delete: if false;
+    }
+    // Ciência individual unificada (pedidos, financeiro, delivery).
+    // Persistida por estabelecimento, usuário e aviso; nunca concede permissão.
+    function destinatarioCiencia(id) {
+      return id == '0MDFf7OZb2iDZSBPABP5' && (responsavelEquipe(id) || colaboradorFila3B(id) || colaboradorFinanceiroAvisos(id) || colaboradorDeliveryAvisos(id));
+    }
+    match /estabelecimentos/{id}/notificacoesCiencia/{uid} {
+      allow get: if destinatarioCiencia(id) && request.auth.uid == uid;
+      allow create, update: if destinatarioCiencia(id) && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(['ciencias','atualizadoEm'])
+        && request.resource.data.keys().hasOnly(['ciencias','atualizadoEm'])
+        && request.resource.data.ciencias is map
+        && request.resource.data.ciencias.size() <= 200
+        && request.resource.data.atualizadoEm == request.time;
+      allow list, delete: if false;
+    }
+
+    // 3H.2B.1: preferências por UID não concedem permissões. Apenas gestor grava.
+    function alvoPreferenciasNotificacoes(id,uid) {
+      let a = get(/databases/$(database)/documents/acessosWeb/$(uid)).data;
+      return a.uid == uid && a.estabelecimentoId == id && a.ativo == true
+        && a.get('revogado',false) != true && ((a.papel == 'colaborador' && alvoGestaoAcesso(id,uid,a)) || (a.papel == 'responsavel' && uid == request.auth.uid));
+    }
+    match /estabelecimentos/{id}/preferenciasNotificacoes/{uid} {
+      allow get: if id == '0MDFf7OZb2iDZSBPABP5' && ((responsavelEquipe(id) && alvoPreferenciasNotificacoes(id,uid)) || (request.auth.uid == uid && (colaboradorFila3B(id) || colaboradorFinanceiroAvisos(id))));
+      allow create, update: if id == '0MDFf7OZb2iDZSBPABP5' && responsavelEquipe(id) && alvoPreferenciasNotificacoes(id,uid)
+        && request.resource.data.keys().hasAll(['visuais','toques','atualizadoEm','atorUid'])
+        && request.resource.data.keys().hasOnly(['visuais','toques','atualizadoEm','atorUid','financeiro','delivery'])
+        && (!('financeiro' in request.resource.data) || (request.resource.data.financeiro is list
+          && request.resource.data.financeiro.size() <= 5
+          && request.resource.data.financeiro.toSet().size() == request.resource.data.financeiro.size()
+          && request.resource.data.financeiro.hasOnly(['recebimento_pendente','estorno_pendente','recebimento_vencido','pagamento_vencido','divergencia_financeira'])))
+        && (!('delivery' in request.resource.data) || (request.resource.data.delivery is map
+          && request.resource.data.delivery.keys().hasAll(['visuais','toques'])
+          && request.resource.data.delivery.keys().hasOnly(['visuais','toques'])
+          && request.resource.data.delivery.visuais is list && request.resource.data.delivery.visuais.size() <= 4
+          && request.resource.data.delivery.visuais.toSet().size() == request.resource.data.delivery.visuais.size()
+          && request.resource.data.delivery.visuais.hasOnly(['nova_corrida','corrida_sem_aceite','corrida_atrasada','corrida_devolvida'])
+          && request.resource.data.delivery.toques is list && request.resource.data.delivery.toques.size() <= 1
+          && request.resource.data.delivery.toques.toSet().size() == request.resource.data.delivery.toques.size()
+          && request.resource.data.delivery.toques.hasOnly(['nova_corrida'])))
+        && request.resource.data.visuais is list && request.resource.data.visuais.size() <= 4
+        && request.resource.data.visuais.toSet().size() == request.resource.data.visuais.size()
+        && request.resource.data.visuais.hasOnly(['novo','confirmado','finalizado','cancelado'])
+        && request.resource.data.toques is list && request.resource.data.toques.size() <= 2
+        && request.resource.data.toques.toSet().size() == request.resource.data.toques.size()
+        && request.resource.data.toques.hasOnly(['novo','finalizado'])
+        && request.resource.data.atorUid == request.auth.uid && request.resource.data.atualizadoEm == request.time;
+      allow list, delete: if false;
+    }
+
+    // V124: proposta de controle manual e caixa provisória. NÃO PUBLICAR.
+    // Não publicar sem Emulator, revisão da base remota e autorização explícita.
+    function controleContingenciaPath() {
+      return /databases/$(database)/documents/infraestrutura/pedidosContingencia;
+    }
+    function eventoContingenciaPath(eventoId) {
+      return /databases/$(database)/documents/infraestrutura/pedidosContingencia/eventos/$(eventoId);
+    }
+    function dadosControleContingenciaValidos(d) {
+      return d.keys().hasAll(['ativa','versao','tipo','motivo','atorUid','eventoId','atualizadoEm'])
+        && d.keys().hasOnly(['ativa','versao','tipo','motivo','atorUid','eventoId','atualizadoEm'])
+        && d.ativa is bool
+        && d.versao is int && d.versao >= 1 && d.versao <= 2147483647
+        && ((d.ativa == false && d.tipo in ['inicializacao','encerramento'])
+          || (d.ativa == true && d.tipo == 'ativacao'))
+        && d.motivo is string && d.motivo.size() >= 1 && d.motivo.size() <= 500
+        && d.motivo.matches('(?s)^\\S(?:.*\\S)?$')
+        && d.atorUid == request.auth.uid
+        && d.eventoId is string && d.eventoId.matches('^[A-Za-z0-9_-]{1,128}$')
+        && d.atualizadoEm == request.time;
+    }
+    function eventoNovoVinculado(d) {
+      return !exists(eventoContingenciaPath(d.eventoId))
+        && getAfter(eventoContingenciaPath(d.eventoId)).data == d;
+    }
+    function transicaoControleValida(d) {
+      return (!exists(controleContingenciaPath()) && d.tipo == 'inicializacao' && d.versao == 1)
+        || (exists(controleContingenciaPath()) && d.versao == get(controleContingenciaPath()).data.versao + 1
+          && ((get(controleContingenciaPath()).data.ativa == true && d.tipo == 'encerramento')
+            || (get(controleContingenciaPath()).data.ativa == false && d.tipo == 'ativacao')));
+    }
+    // V127: projeção mínima para Web, jamais expõe motivo, administrador ou histórico.
+    function projecaoContingenciaPath() {
+      return /databases/$(database)/documents/infraestruturaWeb/pedidosContingencia;
+    }
+    function projecaoVinculada(d) {
+      return getAfter(projecaoContingenciaPath()).data == {'ativa':d.ativa,'versao':d.versao};
+    }
+    match /infraestruturaWeb/pedidosContingencia {
+      allow get: if webEmailAutenticado() && responsavelContingencia(get(acessoPath()).data.estabelecimentoId);
+      allow create, update: if coreAutorizado()
+        && transicaoControleValida(getAfter(controleContingenciaPath()).data)
+        && request.resource.data == {'ativa':getAfter(controleContingenciaPath()).data.ativa,'versao':getAfter(controleContingenciaPath()).data.versao};
+      allow list, delete: if false;
+    }
+    match /infraestrutura/pedidosContingencia {
+      allow get: if coreAutorizado();
+      allow list, delete: if false;
+      allow create, update: if coreAutorizado()
+        && dadosControleContingenciaValidos(request.resource.data)
+        && transicaoControleValida(request.resource.data)
+        && eventoNovoVinculado(request.resource.data)
+        && projecaoVinculada(request.resource.data);
+      match /eventos/{eventoId} {
+        allow get: if coreAutorizado();
+        allow list: if coreAutorizado() && request.query.limit != null && request.query.limit <= 20;
+        allow create: if coreAutorizado()
+          && dadosControleContingenciaValidos(request.resource.data)
+          && request.resource.data.eventoId == eventoId
+          && transicaoControleValida(request.resource.data)
+          && getAfter(controleContingenciaPath()).data == request.resource.data;
+        allow update, delete: if false;
+      }
+    }
+
+    // V124: caixa de entrada PROVISÓRIA, sem autoridade comercial/financeira.
+    // Validação constante, sem percorrer itens nem consultar o catálogo.
+    function responsavelContingencia(id) {
+      let a = get(acessoPath()).data;
+      let e = get(estabelecimentoPath(id)).data;
+      let p = get(/databases/$(database)/documents/planosWeb/$(id)).data;
+      return a.uid == request.auth.uid && a.email == emailDoUsuario()
+        && a.ativo == true && a.papel == 'responsavel' && a.estabelecimentoId == id
+        && e.situacao == 'ativo' && e.plano in ['essencial','plus','pro']
+        && p.estabelecimentoId == id && p.plano == e.plano;
+    }
+    function contingenciaNaVersao(v) {
+      let c = get(controleContingenciaPath()).data;
+      return c.ativa == true && v is int && v >= 2 && c.versao == v;
+    }
+    function intencaoProvisoriaValida(id,pid,s) {
+      return s is map && s.keys().hasOnly(['versaoContrato','estabelecimentoId','chaveIdempotencia','itens','conferencia','atendimento','pagamento'])
+        && s.versaoContrato == 2 && s.estabelecimentoId == id
+        && s.chaveIdempotencia is string && s.chaveIdempotencia.matches('^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$')
+        && pid.matches('^p_[a-f0-9]{48}$')
+        && ('p_' + hashing.sha256(request.auth.uid + '|' + s.chaveIdempotencia).toHexString().lower()).matches('^' + pid + '[a-f0-9]{16}$')
+        && s.itens is list && s.itens.size() >= 1 && s.itens.size() <= 40
+        && s.conferencia is map && s.conferencia.keys().hasOnly(['totalEsperadoCentavos','unitariosEsperadosCentavos','frete'])
+        && s.conferencia.totalEsperadoCentavos is int && s.conferencia.totalEsperadoCentavos >= 1 && s.conferencia.totalEsperadoCentavos <= 99999999
+        && s.conferencia.unitariosEsperadosCentavos is list && s.conferencia.unitariosEsperadosCentavos.size() == s.itens.size()
+        && s.atendimento is map && s.atendimento.tipo in ['local','retirada','entrega']
+        && (caixaPilotoTenant(id) && s.atendimento.tipo == 'entrega' ? contDFrete(s.conferencia.frete) : !s.conferencia.keys().hasAny(['frete']))
+        && s.pagamento is map && s.pagamento.momento in ['antes','depois'];
+    }
+    function envelopeProvisorioValido(id,pid,d) {
+      return d.keys().hasOnly(['tipoRegistro','estabelecimentoId','criadoPorUid','versaoPolitica','solicitacao','criadoEm','estadoConciliacao'])
+        && d.estadoConciliacao == 'pendente'
+        && d.tipoRegistro == 'contingencia_provisoria' && d.estabelecimentoId == id
+        && d.criadoPorUid == request.auth.uid && d.criadoEm == request.time
+        && intencaoProvisoriaValida(id,pid,d.solicitacao);
+    }
+    // V125: reserva exclusiva por ID, criada no mesmo commit da rota vencedora.
+    function reservaPedidoPath(id,pid) {
+      return /databases/$(database)/documents/estabelecimentos/$(id)/reservasPedidos/$(pid);
+    }
+    function provisorioPedidoPath(id,pid) {
+      return /databases/$(database)/documents/estabelecimentos/$(id)/pedidosContingencia/$(pid);
+    }
+    function reservaContingenciaNova(id,pid) {
+      return !exists(reservaPedidoPath(id,pid))
+        && getAfter(reservaPedidoPath(id,pid)).data == {'rota':'contingencia','atorUid':request.auth.uid};
+    }
+    match /estabelecimentos/{id}/reservasPedidos/{pid} {
+      // 3H.2C — leitura pontual de reserva durante contingência.
+      allow get: if caixaGestor(id) && pid.matches('^p_[a-f0-9]{48}$')
+        && get(acessoPath()).data.get('revogado',false) != true
+        && get(acessoPath()).data.get('gestaoWeb',false) != true
+        && get(controleContingenciaPath()).data.ativa == true
+        && (resource == null || resource.data.atorUid == request.auth.uid);
+      // O pedido novo no mesmo lote valida autorização, política e envelope.
+      // Sem pedido novo, a reserva sozinha não é autorizada.
+      allow create: if !caixaPilotoTenant(id) && webEmailAutenticado()
+        && request.resource.data == {'rota':'contingencia','atorUid':request.auth.uid}
+        && !exists(provisorioPedidoPath(id,pid))
+        && getAfter(provisorioPedidoPath(id,pid)).data.criadoPorUid == request.auth.uid;
+      allow read, update, delete: if false;
+    }
+    match /estabelecimentos/{id}/pedidosContingencia/{pid} {
+      allow get: if coreAutorizado() || (webEmailAutenticado() && responsavelContingencia(id));
+      allow list: if (coreAutorizado() || (webEmailAutenticado() && responsavelContingencia(id)))
+        && request.query.limit != null && request.query.limit <= 16;
+      allow create: if !caixaPilotoTenant(id) && webEmailAutenticado() && contingenciaNaVersao(request.resource.data.versaoPolitica)
+        && responsavelContingencia(id) && envelopeProvisorioValido(id,pid,request.resource.data)
+        && !exists(/databases/$(database)/documents/estabelecimentos/$(id)/pedidos/$(pid))
+        && reservaContingenciaNova(id,pid);
+      // Imutável: preparo/pagamento e reconciliação exigem contratos futuros.
+      allow update, delete: if false;
+    }
+
+    // V134: consulta global apenas pelo Core, limitada e filtrada pelo índice de pendências.
+    match /{parent=**}/pedidosContingencia/{pid} {
+      allow list: if coreAutorizado() && request.query.limit != null
+        && request.query.limit <= 16 && resource.data.estadoConciliacao in ['pendente','divergente'];
+    }
+    // Caixa Etapa 5 (V139): piloto de sessões vazias. Registro provisório do piloto pausado.
+    function caixaPilotoTenant(id) {
+      return id == '0MDFf7OZb2iDZSBPABP5';
+    }
+    // Controle administrativo online independente da política de registro de pedidos.
+    function caixaGestor(id) {
+      return caixaPilotoTenant(id) && webEmailAutenticado()
+        && request.auth.uid == 'dXdk0aTQopP3mq1HSq9L8D5Q8R23' && responsavelContingencia(id);
+    }
+    function caixaControlePath(id) {
+      return /databases/$(database)/documents/estabelecimentos/$(id)/caixaControle/atual;
+    }
+    function caixaSessaoPath(id,sid) {
+      return /databases/$(database)/documents/estabelecimentos/$(id)/caixas/$(sid);
+    }
+    function caixaIdValido(sid) {
+      return sid is string && sid.matches('^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$');
+    }
+    function caixaControleValido(d) {
+      return d.keys().hasAll(['sessaoId','situacao','versao','atualizadoEm'])
+        && d.keys().hasOnly(['sessaoId','situacao','versao','atualizadoEm'])
+        && caixaIdValido(d.sessaoId) && d.situacao in ['aberto','fechado']
+        && d.versao is int && d.versao >= 1 && d.versao <= 2147483647
+        && d.atualizadoEm == request.time;
+    }
+    function caixaControleAbre(id,d) {
+      return caixaControleValido(d) && d.situacao == 'aberto' && d.versao < 2147483647
+        && ((!exists(caixaControlePath(id)) && d.versao == 1)
+          || (exists(caixaControlePath(id)) && get(caixaControlePath(id)).data.situacao == 'fechado'
+            && d.versao == get(caixaControlePath(id)).data.versao + 1
+            && d.sessaoId != get(caixaControlePath(id)).data.sessaoId));
+    }
+    function caixaControleFecha(id,d) {
+      let anterior = get(caixaControlePath(id)).data;
+      return caixaControleValido(d) && anterior.situacao == 'aberto' && d.situacao == 'fechado'
+        && d.sessaoId == anterior.sessaoId && d.versao == anterior.versao + 1;
+    }
+    function caixaSessaoAbre(id,sid,s,c) {
+      return s.keys().hasAll(['estabelecimentoId','sessaoId','versaoAbertura','situacao','abertoEm','abertoPorUid','fechadoEm','fechadoPorUid','ultimoNumeroPedido'])
+        && s.keys().hasOnly(['estabelecimentoId','sessaoId','versaoAbertura','situacao','abertoEm','abertoPorUid','fechadoEm','fechadoPorUid','ultimoNumeroPedido'])
+        && s.estabelecimentoId == id && s.sessaoId == sid && c.sessaoId == sid
+        && s.versaoAbertura is int && s.versaoAbertura == c.versao
+        && s.situacao == 'aberto' && s.abertoEm == request.time && s.abertoPorUid == request.auth.uid
+        && s.fechadoEm == null && s.fechadoPorUid == null
+        && s.ultimoNumeroPedido is int && s.ultimoNumeroPedido == 0;
+    }
+    function caixaSessaoFecha(id,sid,s,anterior,c) {
+      return anterior.estabelecimentoId == id && anterior.sessaoId == sid && c.sessaoId == sid
+        && anterior.situacao == 'aberto' && anterior.versaoAbertura == c.versao - 1
+        && anterior.ultimoNumeroPedido == 0 && anterior.fechadoEm == null && anterior.fechadoPorUid == null
+        && s.diff(anterior).affectedKeys().hasOnly(['situacao','fechadoEm','fechadoPorUid'])
+        && s.situacao == 'fechado' && s.fechadoEm == request.time && s.fechadoEm >= anterior.abertoEm
+        && s.fechadoPorUid == request.auth.uid;
+    }
+    // CAIXA CF — abertura canônica, somente responsável do piloto e modo ativo.
+    // Três escritas acopladas: controle, nova sessão e revisão de contadores.
+    function caixaCFModoAtivo() {
+      let p = get(projecaoContingenciaPath()).data;
+      return p.ativa == true && p.versao is int && p.versao >= 2
+        && contingenciaNaVersao(p.versao);
+    }
+    function caixaCFTransicao(a,z) {
+      return caixaControleValido(z) && caixaIdValido(a.sessaoId)
+        && a.situacao == 'fechado' && a.versao is int && a.versao >= 1
+        && z.situacao == 'aberto' && z.versao == a.versao+1
+        && z.versao < 2147483647 && z.sessaoId != a.sessaoId;
+    }
+    function caixaCFResumo(id,a,z) {
+      let zero = {'novo':0,'confirmado':0,'finalizado':0,'cancelado':0};
+      return a.revisao is int && a.revisao >= 0 && a.revisao < 9007199254740991
+        && a == {'estabelecimentoId':id,'esquema':1,'escopo':'piloto-3cd','revisao':a.revisao,'totais':zero}
+        && z == {'estabelecimentoId':id,'esquema':1,'escopo':'piloto-3cd','revisao':a.revisao+1,'totais':zero};
+    }
+    function caixaCFControle(id,a,z) {
+      let sp = caixaSessaoPath(id,z.sessaoId);
+      let rp = contCPath(id,'pedidosResumo','contadores');
+      return caixaCFTransicao(a,z) && caixaGestor(id) && get(acessoPath()).data.get('revogado',false) != true
+        && get(acessoPath()).data.get('gestaoWeb',false) != true
+        && caixaCFModoAtivo()
+        && !exists(sp) && caixaSessaoAbre(id,z.sessaoId,getAfter(sp).data,z)
+        && caixaCFResumo(id,get(rp).data,getAfter(rp).data);
+    }
+    function caixaCFSessao(id,sid,s) {
+      let a = get(caixaControlePath(id)).data;
+      let z = getAfter(caixaControlePath(id)).data;
+      let anterior = get(caixaSessaoPath(id,a.sessaoId)).data;
+      let h = get(contCPath(id,'caixaFechamentos',a.sessaoId)).data;
+      // A mudança obrigatória de controle aciona a autorização central acima.
+      return request.auth != null && caixaPilotoTenant(id) && caixaCFTransicao(a,z)
+        && caixaSessaoAbre(id,sid,s,z)
+        && anterior.estabelecimentoId == id && anterior.sessaoId == a.sessaoId
+        && anterior.situacao == 'fechado' && anterior.versaoAbertura+1 == a.versao
+        && anterior.ultimoNumeroPedido is int && anterior.ultimoNumeroPedido >= 0
+        && anterior.fechadoEm is timestamp && anterior.abertoEm is timestamp
+        && anterior.fechadoEm >= anterior.abertoEm
+        && h.estabelecimentoId == id && h.sessaoId == a.sessaoId
+        && h.versaoAbertura == anterior.versaoAbertura
+        && h.totalPedidos == anterior.ultimoNumeroPedido;
+    }
+    function caixaCFAtualizaResumo(id,a,z) {
+      return request.auth != null && caixaPilotoTenant(id)
+        && z.totais.novo == 0 && caixaCFResumo(id,a,z)
+        && caixaCFTransicao(get(caixaControlePath(id)).data,getAfter(caixaControlePath(id)).data);
+    }
+
+    // CF ciclo completo: fechamento operacional atômico. Valores somente Worker.
+    function caixaCFFechaTransicao(a,z) {
+      return caixaControleValido(z) && caixaIdValido(a.sessaoId)
+        && a.situacao == 'aberto' && a.versao is int && a.versao >= 1
+        && z.situacao == 'fechado' && z.sessaoId == a.sessaoId
+        && z.versao == a.versao+1;
+    }
+    function caixaCFFechaSessaoDados(id,sid,a,z,c) {
+      return a.estabelecimentoId == id && a.sessaoId == sid && c.sessaoId == sid
+        && a.situacao == 'aberto' && a.versaoAbertura == c.versao-1
+        && a.fechadoEm == null && a.fechadoPorUid == null
+        && a.ultimoNumeroPedido is int && a.ultimoNumeroPedido >= 0 && a.ultimoNumeroPedido <= 2000
+        && z.diff(a).affectedKeys().hasOnly(['situacao','fechadoEm','fechadoPorUid'])
+        && z.situacao == 'fechado' && z.fechadoPorUid == request.auth.uid
+        && z.fechadoEm == request.time && z.fechadoEm >= a.abertoEm;
+    }
+    function caixaCFFechaResumo(id,a,z) {
+      let t = a.totais;
+      return a.revisao is int && a.revisao >= 0 && a.revisao < 9007199254740991
+        && a == {'estabelecimentoId':id,'esquema':1,'escopo':'piloto-3cd','revisao':a.revisao,'totais':t}
+        && t == {'novo':0,'confirmado':0,'finalizado':t.finalizado,'cancelado':t.cancelado}
+        && t.finalizado is int && t.finalizado >= 0 && t.cancelado is int && t.cancelado >= 0
+        && z == {'estabelecimentoId':id,'esquema':1,'escopo':'piloto-3cd','revisao':a.revisao+1,
+          'totais':{'novo':0,'confirmado':0,'finalizado':0,'cancelado':0}};
+    }
+    function caixaCFFechaControle(id,a,z) {
+      let sp = caixaSessaoPath(id,z.sessaoId);
+      let rp = contCPath(id,'pedidosResumo','contadores');
+      return caixaCFFechaTransicao(a,z) && caixaGestor(id)
+        && get(acessoPath()).data.get('revogado',false) != true
+        && get(acessoPath()).data.get('gestaoWeb',false) != true
+        && caixaCFModoAtivo()
+        && caixaCFFechaSessaoDados(id,z.sessaoId,get(sp).data,getAfter(sp).data,z)
+        && caixaCFFechaResumo(id,get(rp).data,getAfter(rp).data);
+    }
+    function caixaCFFechaSessao(id,sid,a,z) {
+      let c = get(caixaControlePath(id)).data;
+      let d = getAfter(caixaControlePath(id)).data;
+      let hp = contCPath(id,'caixaFechamentos',sid);
+      return request.auth != null && caixaPilotoTenant(id) && caixaCFFechaTransicao(c,d)
+        && caixaCFFechaSessaoDados(id,sid,a,z,d) && !exists(hp)
+        && getAfter(hp).data.fechadoEm == request.time;
+    }
+    function caixaCFFechaMarca(id,sid,h) {
+      let c = get(caixaControlePath(id)).data;
+      let z = getAfter(caixaControlePath(id)).data;
+      let s = get(caixaSessaoPath(id,sid)).data;
+      let r = get(contCPath(id,'pedidosResumo','contadores')).data;
+      let p = get(projecaoContingenciaPath()).data;
+      return request.auth != null && caixaPilotoTenant(id) && caixaCFFechaTransicao(c,z)
+        && c.sessaoId == sid && s.sessaoId == sid && s.estabelecimentoId == id
+        && r.totais.novo == 0 && r.totais.confirmado == 0
+        && r.totais.finalizado+r.totais.cancelado == s.ultimoNumeroPedido
+        && h == {'estabelecimentoId':id,'sessaoId':sid,'versaoAbertura':c.versao,
+          'fechadoPorUid':request.auth.uid,'fechadoEm':request.time,'revisao':r.revisao,
+          'totalPedidos':s.ultimoNumeroPedido,'totais':r.totais,'versaoPolitica':p.versao,'estadoConciliacao':'pendente'};
+    }
+    function caixaCFFechaAtualizaResumo(id,a,z) {
+      return request.auth != null && caixaPilotoTenant(id) && z.totais.novo == 0 && caixaCFFechaResumo(id,a,z)
+        && caixaCFFechaTransicao(get(caixaControlePath(id)).data,getAfter(caixaControlePath(id)).data);
+    }
+
+    match /estabelecimentos/{id}/caixaControle/atual {
+      // Controle e sessões somente para o responsável exato do piloto.
+      allow get: if caixaGestor(id);
+      allow list, delete: if false;
+      // Ciclo CF: abertura e fechamento operacional atômicos; apuração pelo Worker.
+      allow create: if false;
+      allow update: if caixaCFControle(id,resource.data,request.resource.data)
+        || caixaCFFechaControle(id,resource.data,request.resource.data);
+    }
+    match /estabelecimentos/{id}/caixas/{sid} {
+      allow get: if caixaGestor(id);
+      allow list: if caixaGestor(id) && request.query.limit != null && request.query.limit <= 15;
+      allow create: if caixaCFSessao(id,sid,request.resource.data);
+      allow update: if request.resource.data.situacao == 'fechado' && caixaCFFechaSessao(id,sid,resource.data,request.resource.data);
+      allow delete: if false;
+    }
+
+    // 3H.2C — proposta integrada: projeções provisórias compactas, sem autoridade financeira.
+    // PROPOSTA: não publicar sem homologação integral e autorização explícita.
+    function contCPath(id,col,key) {
+      return /databases/$(database)/documents/estabelecimentos/$(id)/$(col)/$(key);
+    }
+    function contCVinculo(id,pid) {
+      let c = get(caixaControlePath(id)).data;
+      let a = get(caixaSessaoPath(id,c.sessaoId)).data;
+      let z = getAfter(caixaSessaoPath(id,c.sessaoId)).data;
+      // A única regra que permite incrementar ultimoNumeroPedido é contCSessaoAtual
+      // + contCLote no mesmo commit. Aqui, exige seu incremento efetivo e o ID.
+      return caixaPilotoTenant(id) && z.ultimoNumeroPedido == a.ultimoNumeroPedido + 1
+        && z.ultimoPedidoId == pid;
+    }
+    // A sessão valida o conjunto completo; as escritas auxiliares exigem
+    // o envelope novo da mesma transação, que por sua vez exige a sessão.
+    function contCEnvelopeNovo(id,pid) {
+      // A única criação permitida no tenant piloto confere identidade, instante
+      // e vínculo com a sessão. Auxiliares só aceitam envelope realmente novo.
+      let p = provisorioPedidoPath(id,pid);
+      return caixaPilotoTenant(id) && !exists(p) && existsAfter(p);
+    }
+    function contCAtendimento(a) {
+      return a.keys().hasOnly(['tipo','referencia','previsao','observacoesCozinha'])
+        && a.tipo in ['local','retirada','entrega']
+        && a.referencia is string && a.referencia.size() <= 120
+        && a.previsao is string && a.previsao.size() <= 5
+        && a.observacoesCozinha is string && a.observacoesCozinha.size() <= 400
+        && (a.tipo == 'local' || a.referencia == '')
+        && (a.tipo == 'retirada' || a.previsao == '');
+    }
+    function contCOperacional(id,sid,n,d,p) {
+      return d.itensTexto is string && d.itensTexto.size() >= 2 && d.itensTexto.size() <= 240000
+        && contCAtendimento(d.atendimento) && d.atendimento.tipo == p.solicitacao.atendimento.tipo
+        && d == {'esquemaProjecao':2,'origem':'local','estabelecimentoId':id,'situacao':'novo','versao':1,
+        'criadoEm':request.time,'atualizadoEm':request.time,'numeroPedido':n,'caixaSessaoId':sid,
+        'atendimento':d.atendimento,'itensTexto':d.itensTexto,'estadoConciliacao':'pendente'};
+    }
+    function contCParcela(a,b) {
+      return a.metodo in ['dinheiro','debito_presencial','credito_presencial','pix_online','pix_presencial','credito_online']
+        && a.valorCentavos is int && a.valorCentavos > 0 && a.valorCentavos <= 99999999
+        && a == {'metodo':b.metodo,'valorCentavos':b.valorCentavos};
+    }
+    function contCParcelas(e,p) {
+      return e.parcelas is list && (e.momento == 'depois' ? e.parcelas.size() == 0 :
+        (e.parcelas.size() in [1,2] && p.parcelas is list && p.parcelas.size() == e.parcelas.size()
+        && contCParcela(e.parcelas[0],p.parcelas[0])
+        && (e.parcelas.size() == 1 ? e.parcelas[0].valorCentavos == e.totalCentavos :
+          (contCParcela(e.parcelas[1],p.parcelas[1]) && e.parcelas[0].metodo != e.parcelas[1].metodo
+          && e.parcelas[0].valorCentavos + e.parcelas[1].valorCentavos == e.totalCentavos))));
+    }
+    function contCFinanceira(d,o,p) {
+      let e = d.estimativa;
+      let s = p.solicitacao;
+      return d.diff(o).affectedKeys().hasOnly(['estimativa'])
+        && e.keys().hasOnly(['totalCentavos','unitariosCentavos','momento','parcelas','frete'])
+        && e.get('frete',null) == s.conferencia.get('frete',null)
+        && e.totalCentavos == s.conferencia.totalEsperadoCentavos
+        && e.unitariosCentavos == s.conferencia.unitariosEsperadosCentavos
+        && e.momento == s.pagamento.momento && contCParcelas(e,s.pagamento);
+    }
+    function contTicket(n) { return 'Pedido nº ' + (n < 10 ? '00' : (n < 100 ? '0' : '')) + string(n); }
+    function contCAviso(pid,sid,n,d) {
+      return d == {'pedidoId':pid,'cicloVida':{'natureza':'por-ciclo','caixaSessaoId':sid},'tipo':'novo',
+        'codigo':'MOB-NOT-0001','referencia':contTicket(n),
+        'descricao':'Pedido registrado em contingência','versao':1,'perfil':'atendimento','criadoEm':request.time};
+    }
+    function contCResumo(id,n) {
+      let a = get(contCPath(id,'pedidosResumo','contadores')).data;
+      let z = getAfter(contCPath(id,'pedidosResumo','contadores')).data;
+      let t = a.totais;
+      return a.estabelecimentoId == id && a.esquema == 1 && a.escopo == 'piloto-3cd'
+        && a.revisao is int && a.revisao >= 0 && a.revisao < 9007199254740991
+        && t.novo is int && t.confirmado is int && t.finalizado is int && t.cancelado is int
+        && t.novo >= 0 && t.confirmado >= 0 && t.finalizado >= 0 && t.cancelado >= 0
+        && t.novo + t.confirmado + t.finalizado + t.cancelado == n - 1
+        && z == {'estabelecimentoId':id,'esquema':1,'escopo':'piloto-3cd','revisao':a.revisao+1,
+          'totais':{'novo':t.novo+1,'confirmado':t.confirmado,'finalizado':t.finalizado,'cancelado':t.cancelado}};
+    }
+    function contCLote(id,sid,pid,n) {
+      let p = getAfter(provisorioPedidoPath(id,pid)).data;
+      let r = getAfter(reservaPedidoPath(id,pid)).data;
+      let o = getAfter(contCPath(id,'pedidosOperacionais',pid)).data;
+      let f = getAfter(contCPath(id,'pedidosOperacionaisValores',pid)).data;
+      let a = getAfter(contCPath(id,'notificacoesNovosPedidos',pid + '-1')).data;
+      return p.criadoEm == request.time && p.caixaSessaoId == sid && p.numeroPedido == n
+        && p.criadoPorUid == request.auth.uid && r == {'rota':'contingencia','atorUid':request.auth.uid}
+        && contCOperacional(id,sid,n,o,p) && contCFinanceira(f,o,p) && contCAviso(pid,sid,n,a)
+        && contCResumo(id,n)
+        && (p.solicitacao.atendimento.tipo != 'entrega' || contDOrigem(id,pid,getAfter(contDPath(id,pid)).data,p));
+    }
+    function contCIntencao(id,pid,d) {
+      let s = d.solicitacao;
+      return d.keys().hasOnly(['tipoRegistro','estabelecimentoId','criadoPorUid','versaoPolitica','solicitacao','criadoEm','estadoConciliacao','caixaSessaoId','numeroPedido'])
+        && d.tipoRegistro == 'contingencia_provisoria' && d.estabelecimentoId == id
+        && d.criadoPorUid == request.auth.uid && d.criadoEm == request.time && d.estadoConciliacao == 'pendente'
+        && intencaoProvisoriaValida(id,pid,s);
+    }
+    function fonteFreteAtual(id,f) {
+      let tabela = contCPath(id,'deliveryFretes','atual');
+      let loja = contCPath(id,'configuracoes','loja');
+      return f.tabela == (exists(tabela) ? get(tabela).data : null)
+        && f.loja == get(loja).data;
+    }
+    function contCSessaoAtual(id,sid,a,z) {
+      let c = get(caixaControlePath(id)).data;
+      return c.situacao == 'aberto' && c.sessaoId == sid && a.situacao == 'aberto'
+        && a.versaoAbertura == c.versao && z.ultimoNumeroPedido == a.ultimoNumeroPedido + 1
+        && z.ultimoNumeroPedido is int && z.ultimoNumeroPedido >= 1 && z.ultimoNumeroPedido <= 2147483647
+        && z.diff(a).affectedKeys().hasOnly(['ultimoNumeroPedido','ultimoPedidoId']);
+    }
+    match /estabelecimentos/{id}/caixas/{sid} {
+      allow update: if request.auth != null && caixaPilotoTenant(id)
+        && resource.data.estabelecimentoId == id && resource.data.sessaoId == sid
+        && resource.data.fechadoEm == null && resource.data.fechadoPorUid == null
+        && request.resource.data.ultimoPedidoId.matches('^p_[a-f0-9]{48}$')
+        && contCSessaoAtual(id,sid,resource.data,request.resource.data)
+        && !exists(provisorioPedidoPath(id,request.resource.data.ultimoPedidoId))
+        && contCLote(id,sid,request.resource.data.ultimoPedidoId,request.resource.data.ultimoNumeroPedido);
+    }
+    match /estabelecimentos/{id}/pedidosContingencia/{pid} {
+      allow create: if caixaGestor(id) && get(acessoPath()).data.get('revogado',false) != true
+        && get(acessoPath()).data.get('gestaoWeb',false) != true
+        && contingenciaNaVersao(request.resource.data.versaoPolitica)
+        && contCIntencao(id,pid,request.resource.data)
+        && !exists(contCPath(id,'pedidos',pid)) && !exists(reservaPedidoPath(id,pid))
+        && contCVinculo(id,pid);
+    }
+    match /estabelecimentos/{id}/reservasPedidos/{pid} {
+      allow create: if request.auth != null && contCEnvelopeNovo(id,pid);
+    }
+    match /estabelecimentos/{id}/pedidosOperacionais/{pid} {
+      allow create: if request.auth != null && contCEnvelopeNovo(id,pid);
+    }
+    match /estabelecimentos/{id}/pedidosOperacionaisValores/{pid} {
+      allow create: if request.auth != null && contCEnvelopeNovo(id,pid);
+    }
+    match /estabelecimentos/{id}/notificacoesNovosPedidos/{aviso} {
+      allow create: if request.auth != null && aviso == request.resource.data.pedidoId + '-1'
+        && contCEnvelopeNovo(id,request.resource.data.pedidoId);
+    }
+    match /estabelecimentos/{id}/pedidosResumo/contadores {
+      // contCLote valida integralmente o novo resumo ligado ao envelope e à sessão.
+      allow update: if request.auth != null && request.resource.data.totais.novo == resource.data.totais.novo + 1
+        && contCEnvelopeNovo(id,getAfter(caixaSessaoPath(id,get(caixaControlePath(id)).data.sessaoId)).data.ultimoPedidoId);
+    }
+    // 3H.2C — âncora monotônica da transação; nasce no primeiro commit válido.
+    function contTAnchor(id) { return contCPath(id,'contingenciaTransicoes','atual'); }
+    function contTEvent(id,pid,v) {
+      let key = v == 4 ? 'operacao-4' : (v == 2 ? 'operacao-2' : 'operacao-3');
+      let col = getAfter(contCPath(id,'pedidosOperacionais',pid)).data.esquemaProjecao == 2 ? 'pedidosContingencia' : 'pedidos';
+      return /databases/$(database)/documents/estabelecimentos/$(id)/$(col)/$(pid)/eventos/$(key);
+    }
+    function contTNotice(pid,v) { return pid + (v == 4 ? '-4' : (v == 2 ? '-2' : '-3')); }
+    function contTTerminal(s) { return s in ['finalizado','cancelado']; }
+    function contTState(a,z) {
+      return (a.esquemaProjecao == 1 || (a.esquemaProjecao == 2 && a.estadoConciliacao == 'pendente'))
+        && a.numeroPedido is int && a.numeroPedido >= 1 && a.numeroPedido <= 2147483647 && z.versao == a.versao + 1 && z.versao in [2,3]
+        && z.atualizadoEm == request.time && z.atualizadoEm >= a.atualizadoEm
+        && z.diff(a).affectedKeys().hasOnly(a.esquemaProjecao == 1 && z.situacao == 'cancelado' ? ['situacao','versao','atualizadoEm','motivoCancelamento','comentarioCancelamento'] : ['situacao','versao','atualizadoEm'])
+        && ((a.situacao == 'novo' && a.versao == 1 && z.situacao in ['confirmado','cancelado'])
+        || (a.situacao == 'confirmado' && a.versao == 2 && contTTerminal(z.situacao)));
+    }
+    function contTDelta(id,a,z,anterior,proxima) {
+      let t = a.totais;
+      return a.estabelecimentoId == id && a.esquema == 1 && a.escopo == 'piloto-3cd'
+        && a.revisao is int && a.revisao >= 0 && a.revisao < 9007199254740991 && t[anterior] > 0
+        && z == {'estabelecimentoId':id,'esquema':1,'escopo':'piloto-3cd','revisao':a.revisao+1,
+        'totais':{'novo':t.novo-(anterior=='novo'?1:0),
+          'confirmado':t.confirmado-(anterior=='confirmado'?1:0)+(proxima=='confirmado'?1:0),
+          'finalizado':t.finalizado-(anterior=='finalizado'?1:0)+(proxima=='finalizado'?1:0),
+          'cancelado':t.cancelado+(proxima=='cancelado'?1:0)}};
+    }
+    function contTFresh(id,pid,v) {
+      let a = getAfter(contTAnchor(id)).data;
+      return request.auth != null && caixaPilotoTenant(id) && a.pedidoId == pid
+        && a.versao == v && a.atorUid == request.auth.uid && a.atualizadoEm == request.time
+        && (!exists(contTAnchor(id)) || get(contTAnchor(id)).data.revisao < a.revisao);
+    }
+    function contTSession(id,o,r) {
+      let c = get(caixaControlePath(id)).data;
+      let s = get(caixaSessaoPath(id,o.caixaSessaoId)).data;
+      return c.situacao == 'aberto' && c.sessaoId == o.caixaSessaoId
+        && s.situacao == 'aberto' && s.versaoAbertura == c.versao && s.ultimoNumeroPedido >= o.numeroPedido && s.ultimoNumeroPedido <= 2147483647
+        && s.estabelecimentoId == id && s.fechadoEm == null && s.fechadoPorUid == null
+        && r.totais.novo + r.totais.confirmado + r.totais.finalizado + r.totais.cancelado == s.ultimoNumeroPedido;
+    }
+    function contTBundle(id,z) {
+      let o = get(contCPath(id,'pedidosOperacionais',z.pedidoId)).data;
+      let p = getAfter(contCPath(id,'pedidosOperacionais',z.pedidoId)).data;
+      let f = getAfter(contCPath(id,'pedidosOperacionaisValores',z.pedidoId)).data;
+      let r = get(contCPath(id,'pedidosResumo','contadores')).data;
+      let q = getAfter(contCPath(id,'pedidosResumo','contadores')).data;
+      let e = getAfter(contTEvent(id,z.pedidoId,z.versao)).data;
+      return z == {'pedidoId':z.pedidoId,'versao':p.versao,'revisao':r.revisao+1,
+        'atorUid':request.auth.uid,'atualizadoEm':request.time,'politicaVersao':z.politicaVersao}
+        && o.estabelecimentoId == id && contTState(o,p) && contTSession(id,o,r)
+        && (o.atendimento.tipo != 'entrega' || !contTTerminal(p.situacao)
+          || (o.esquemaProjecao == 1 ? (p.situacao == 'finalizado'
+          ? getAfter(entregaBrutaPath(id,z.pedidoId)).data.status == 'disponivel'
+          : (!exists(preparoAntigoPath(id,z.pedidoId)) || getAfter(entregaBrutaPath(id,z.pedidoId)).data.status == 'anulado'))
+          : getAfter(contDPath(id,z.pedidoId)).data.estado.status == (p.situacao == 'finalizado' ? 'disponivel' : 'anulado')))
+        && f.situacao == p.situacao && f.versao == p.versao && f.atualizadoEm == request.time
+        && (o.esquemaProjecao == 2 ? (f.diff(p).affectedKeys().hasOnly(['estimativa']) && f.estimativa is map)
+           : contTOficialVinculado(id,z.pedidoId,o,p))
+        && e.criadoEm == request.time && e.atorUid == request.auth.uid
+        && e.versao == p.versao && e.anterior == o.situacao && e.proxima == p.situacao
+        && contTDelta(id,r,q,o.situacao,p.situacao);
+    }
+    // Pedidos canônicos anteriores: somente preparo/auditoria, sem alterar valores.
+    function contTOficialVinculado(id,pid,o,p) {
+      let a = get(contCPath(id,'pedidos',pid)).data;
+      let z = getAfter(contCPath(id,'pedidos',pid)).data;
+      return a.estabelecimentoId == id && a.versaoContrato == 2 && a.esquema == 1
+        && a.caixaSessaoId == o.caixaSessaoId && a.numeroPedido == o.numeroPedido
+        && a.situacao == o.situacao && a.versao == o.versao && a.atualizadoEm == o.atualizadoEm
+        && z.situacao == p.situacao && z.versao == p.versao && z.atualizadoEm == request.time;
+    }
+    function contTMotivoOperacional(e) {
+      return e.motivo in ['Falta de insumos ou item indisponível','Imprevisto operacional da loja','Outro motivo'] ? e.motivo : 'Cancelado pelo atendimento';
+    }
+    function contTPatchProjecao(id,pid,a,z,financeiro) {
+      let e = getAfter(contTEvent(id,pid,z.versao)).data;
+      return contTState(a,z) && (a.esquemaProjecao == 2 || (z.situacao != 'cancelado'
+        ? z.diff(a).affectedKeys().hasOnly(['situacao','versao','atualizadoEm'])
+        : financeiro ? (z.motivoCancelamento == e.motivo && z.comentarioCancelamento == e.comentario)
+          : (z.motivoCancelamento == contTMotivoOperacional(e) && !z.keys().hasAny(['comentarioCancelamento']))));
+    }
+    function contTPatchOficial(id,pid,a,z) {
+      let o = getAfter(contCPath(id,'pedidosOperacionais',pid)).data;
+      let e = getAfter(contTEvent(id,pid,z.versao)).data;
+      return o.esquemaProjecao == 1 && a.estabelecimentoId == id && a.versaoContrato == 2
+        && a.caixaSessaoId == o.caixaSessaoId && a.numeroPedido == o.numeroPedido
+        && (a.pagamento.situacao == 'a_confirmar' || (a.pagamento.situacao == 'confirmado' && a.pagamento.revisaoFinanceira == 1)) && a.versao + 1 == z.versao
+        && z.versao == o.versao && z.situacao == o.situacao && z.atualizadoEm == request.time
+        && z.diff(a).affectedKeys().hasOnly(z.situacao == 'cancelado' ? ['situacao','versao','atualizadoEm','motivoCancelamento','comentarioCancelamento'] : ['situacao','versao','atualizadoEm'])
+        && (z.situacao != 'cancelado' || (z.motivoCancelamento == e.motivo && z.comentarioCancelamento == e.comentario));
+    }
+    function contTActor(id,acao,perfil) {
+      let a = get(acessoPath()).data;
+      let dono = caixaGestor(id) && a.get('gestaoWeb',false) != true;
+      return a.get('revogado',false) != true && ((dono && perfil == 'atendimento')
+        || (colaboradorFila3B(id) && get(convitePath()).data.permissoesPropostas.hasAny(['pedidos.'+acao])
+          && perfil == (get(convitePath()).data.permissoesPropostas.hasAny(['pedidos.valores'])?'atendimento':'cozinha')));
+    }
+    function contTReason(e) {
+      return e.comentario is string && e.comentario.size() <= 300
+        && (e.acao != 'cancelar' ? (e.motivo == '' && e.comentario == '') :
+          (e.motivo in ['Falta de insumos ou item indisponível','Imprevisto operacional da loja','Outro motivo']
+           || (e.perfil == 'atendimento' && e.motivo in ['Cliente cancelou o pedido','Pedido fora do horário da loja','Pedido duplicado ou aberto por engano','Problema ou não confirmação do pagamento','Endereço fora da área atendida']))
+           && (e.motivo != 'Outro motivo' || e.comentario.matches('^\\S[\\s\\S]+\\S$')));
+    }
+    function contTNoticeData(id,pid,e,financeiro) {
+      let o = getAfter(contCPath(id,'pedidosOperacionais',pid)).data;
+      return {'pedidoId':pid,'cicloVida':{'natureza':'por-ciclo','caixaSessaoId':o.caixaSessaoId},
+        'tipo':e.proxima,'codigo':(e.proxima=='confirmado'?'MOB-NOT-0004':(e.proxima=='finalizado'?'MOB-NOT-0002':'MOB-NOT-0003')),
+        'referencia':contTicket(o.numeroPedido),
+        'descricao':(e.proxima=='confirmado'?'Pedido aceito':(e.proxima=='finalizado'?'Pedido finalizado':'Pedido cancelado')),
+        'versao':e.versao,'perfil':(financeiro?e.perfil:'atendimento'),'criadoEm':request.time};
+    }
+    function contTEventValid(id,pid,key,e) {
+      let a = getAfter(contTAnchor(id)).data;
+      let n = getAfter(contCPath(id,'notificacoesNovosPedidos',contTNotice(pid,e.versao))).data;
+      return e.keys().hasOnly(['tipo','acao','atorUid','perfil','versao','anterior','proxima','motivo','comentario','criadoEm'])
+        && e.tipo == 'operacao' && e.atorUid == request.auth.uid && e.criadoEm == request.time
+        && e.versao in [2,3] && key == (e.versao==2?'operacao-2':'operacao-3')
+        && contTFresh(id,pid,e.versao) && contingenciaNaVersao(a.politicaVersao)
+        && ((e.acao=='aceitar' && e.anterior=='novo' && e.proxima=='confirmado')
+          || (e.acao=='finalizar' && e.anterior=='confirmado' && e.proxima=='finalizado')
+          || (e.acao=='cancelar' && e.anterior in ['novo','confirmado'] && e.proxima=='cancelado'))
+        && contTActor(id,e.acao,e.perfil) && contTReason(e)
+        && n.criadoEm == request.time
+        && (!contTTerminal(e.proxima) || getAfter(contCPath(id,'notificacoesPedidos',contTNotice(pid,e.versao))).data.criadoEm == request.time);
+    }
+    function contTNoticeValid(id,key,d,financeiro) {
+      let e = getAfter(contTEvent(id,d.pedidoId,d.versao)).data;
+      let esperado = contTNoticeData(id,d.pedidoId,e,financeiro);
+      return d.versao in [2,3] && key == contTNotice(d.pedidoId,d.versao)
+        && contTFresh(id,d.pedidoId,d.versao) && e.criadoEm == request.time
+        && (!financeiro || contTTerminal(e.proxima))
+        && ((!financeiro && e.proxima == 'cancelado')
+          ? (d.diff(esperado).affectedKeys().hasOnly(['perfilAutor']) && d.perfilAutor == e.perfil)
+          : d == esperado);
+    }
+    match /estabelecimentos/{id}/contingenciaTransicoes/atual {
+      allow create, update: if request.auth != null && caixaPilotoTenant(id)
+        && (resource == null || resource.data.revisao < request.resource.data.revisao)
+        && request.resource.data.pedidoId.matches('^p_[a-f0-9]{48}$')
+        && (request.resource.data.versao == 4 ? cancelamentoEntregaAncoraValida(id,request.resource.data)
+          : request.resource.data.versao in [2,3] && contTBundle(id,request.resource.data));
+    }
+    match /estabelecimentos/{id}/pedidosOperacionais/{pid} {
+      allow update: if request.resource.data.versao in [2,3] && contTFresh(id,pid,request.resource.data.versao) && contTPatchProjecao(id,pid,resource.data,request.resource.data,false);
+    }
+    match /estabelecimentos/{id}/pedidosOperacionaisValores/{pid} {
+      allow update: if request.resource.data.versao in [2,3] && contTFresh(id,pid,request.resource.data.versao) && contTPatchProjecao(id,pid,resource.data,request.resource.data,true);
+    }
+    match /estabelecimentos/{id}/pedidosResumo/contadores {
+      allow update: if request.auth != null && request.resource.data.totais.novo <= resource.data.totais.novo
+        && getAfter(contTAnchor(id)).data.revisao == request.resource.data.revisao
+        && (getAfter(contTAnchor(id)).data.versao == 4
+          ? getAfter(contTAnchor(id)).data.atualizadoEm == request.time
+            && cancelamentoEntregaAtual(id,getAfter(contTAnchor(id)).data.pedidoId)
+          : contTFresh(id,getAfter(contTAnchor(id)).data.pedidoId,getAfter(contTAnchor(id)).data.versao));
+    }
+    match /estabelecimentos/{id}/pedidosContingencia/{pid}/eventos/{key} {
+      allow create: if request.auth != null && getAfter(contCPath(id,'pedidosOperacionais',pid)).data.esquemaProjecao == 2
+        && (key == 'operacao-4' ? cancelamentoEntregaEventoValido(id,pid,key,request.resource.data,true)
+          : contTEventValid(id,pid,key,request.resource.data));
+    }
+    match /estabelecimentos/{id}/pedidos/{pid} {
+      allow update: if contTFresh(id,pid,request.resource.data.versao) && contTPatchOficial(id,pid,resource.data,request.resource.data);
+      match /eventos/{key} {
+        allow create: if request.auth != null && getAfter(contCPath(id,'pedidosOperacionais',pid)).data.esquemaProjecao == 1 && contTEventValid(id,pid,key,request.resource.data);
+      }
+    }
+    // Somente a projeção pública mínima da política; sem cadastro/motivo/histórico.
+    match /infraestruturaWeb/pedidosContingencia {
+      allow get: if webEmailAutenticado() && colaboradorFila3B(get(acessoPath()).data.estabelecimentoId);
+    }
+    match /estabelecimentos/{id}/notificacoesNovosPedidos/{key} {
+      allow create: if request.resource.data.versao in [2,3] && contTNoticeValid(id,key,request.resource.data,false);
+    }
+    match /estabelecimentos/{id}/notificacoesPedidos/{key} {
+      allow create: if request.resource.data.versao in [2,3] && contTNoticeValid(id,key,request.resource.data,true);
+    }
+    // Expediente: somente a projeção mínima do controle (sem valores) à fila autorizada.
+    match /estabelecimentos/{id}/caixaControle/atual {
+      allow get: if caixaPilotoTenant(id) && (colaboradorFila3B(id) || colaboradorFinanceiroAvisos(id));
+    }
+    match /estabelecimentos/{id}/caixaFechamentos/{sid} {
+      allow get: if caixaGestor(id) || (caixaPilotoTenant(id) && coreAutorizado());
+      allow list: if caixaPilotoTenant(id) && coreAutorizado() && request.query.limit != null && request.query.limit <= 16;
+      allow create: if caixaCFFechaMarca(id,sid,request.resource.data);
+      allow update, delete: if false;
+    }
+    // Cadastros e auditoria: exclusivamente Worker autenticado, nunca SDK cliente.
+    match /estabelecimentos/{id}/financeiroCadastros/{secao} { allow read, write: if false; }
+    match /estabelecimentos/{id}/financeiroCadastrosAuditoria/{evento} { allow read, write: if false; }
+    // Contas a pagar: gravação exclusivamente no Worker autorizado.
+    match /estabelecimentos/{id}/financeiroPagarOrigens/{origem} { allow read, write: if false; }
+    match /estabelecimentos/{id}/financeiroPagarObrigacoes/{obrigacao} { allow read, write: if false; }
+    match /estabelecimentos/{id}/financeiroPagarAuditoria/{evento} { allow read, write: if false; }
+    match /estabelecimentos/{id}/financeiroPagarMovimentos/{movimento} { allow read, write: if false; }
+    match /estabelecimentos/{id}/financeiroCemMovimentos/{movimento} { allow read, write: if false; }
+    match /estabelecimentos/{id}/financeiroCemControle/{controle} { allow read, write: if false; }
+    match /estabelecimentos/{id}/financeiroCemIndice/{documento} { allow read, write: if false; }
+    match /estabelecimentos/{id}/financeiroCemMeses/{documento} { allow read, write: if false; }
+    match /estabelecimentos/{id}/financeiroCemPaginas/{documento} { allow read, write: if false; }
+    match /estabelecimentos/{id}/financeiroCemEstornos/{documento} { allow read, write: if false; }
+
+    match /estabelecimentos/{id}/financeiroPagarControle/{controle} { allow read, write: if false; }
+    match /estabelecimentos/{id}/financeiroPagarNfe/{chave} { allow read, write: if false; }
+    // CAR: somente Worker autenticado.
+    match /estabelecimentos/{id}/financeiroCarReceitas/{documento} { allow read, write: if false; }
+    match /estabelecimentos/{id}/financeiroCarPedidos/{documento} { allow read, write: if false; }
+    match /estabelecimentos/{id}/financeiroCarControle/{documento} { allow read, write: if false; }
+    match /estabelecimentos/{id}/financeiroCarAuditoria/{documento} { allow read, write: if false; }
+    match /estabelecimentos/{id}/financeiroCarPedidoAuditoria/{documento} { allow read, write: if false; }
+    // Contingência financeira — somente gestor do piloto. Sem novas permissões de escrita.
+    function financeiroContingenciaLeituraPiloto(id) {
+      return id == '0MDFf7OZb2iDZSBPABP5' && webEmailAutenticado()
+        && request.auth.uid == 'dXdk0aTQopP3mq1HSq9L8D5Q8R23' && responsavelContingencia(id)
+        && get(acessoPath()).data.get('revogado', false) != true
+        && get(acessoPath()).data.get('gestaoWeb', false) != true
+        && get(controleContingenciaPath()).data.ativa == true
+        && get(controleContingenciaPath()).data.versao >= 2
+        && get(projecaoContingenciaPath()).data == {'ativa': true, 'versao': get(controleContingenciaPath()).data.versao};
+    }
+    match /estabelecimentos/{id}/{col}/{doc} {
+      allow get: if financeiroContingenciaLeituraPiloto(id) && col in ['financeiroCadastros','financeiroPagarOrigens','financeiroPagarObrigacoes','financeiroPagarAuditoria','financeiroPagarMovimentos','financeiroPagarControle','financeiroCemMovimentos','financeiroCemControle','financeiroCemIndice','financeiroCemMeses','financeiroCemPaginas','financeiroCemEstornos','financeiroCarReceitas','financeiroCarPedidos','financeiroCarControle','financeiroConciliacaoRegistros','financeiroConciliacaoAuditoria','financeiroConciliacaoControle','pedidos'];
+      allow list: if financeiroContingenciaLeituraPiloto(id) && col in ['financeiroPagarOrigens','financeiroPagarObrigacoes','financeiroPagarMovimentos','financeiroCemMovimentos','financeiroCarReceitas','financeiroCarPedidos','financeiroConciliacaoRegistros','financeiroConciliacaoAuditoria','pedidos']
+        && request.query.limit != null && request.query.limit > 0 && request.query.limit <= 2001;
+    }
+    // Diário provisório. Nenhuma autorização de escrita no razão financeiro.
+    function gestorDiarioFinanceiroPiloto(id) {
+      return id == '0MDFf7OZb2iDZSBPABP5' && webEmailAutenticado()
+        && request.auth.uid == 'dXdk0aTQopP3mq1HSq9L8D5Q8R23' && responsavelContingencia(id)
+        && get(acessoPath()).data.get('revogado', false) != true
+        && get(acessoPath()).data.get('gestaoWeb', false) != true;
+    }
+    function intencaoFinanceiraPilotoValida(id, chave, d) {
+      return d.keys().hasAll(['esquema','estabelecimentoId','atorUid','versaoPolitica','modulo','acao','operacaoId','payload','estado','criadoEm'])
+        && d.keys().hasOnly(['esquema','estabelecimentoId','atorUid','versaoPolitica','modulo','acao','operacaoId','payload','estado','criadoEm'])
+        && d.esquema == 1 && d.estabelecimentoId == id && d.atorUid == request.auth.uid
+        && d.estado == 'provisoria' && d.criadoEm == request.time
+        && d.versaoPolitica is int && d.versaoPolitica >= 2 && d.versaoPolitica <= 2147483647
+        && d.operacaoId is string && d.operacaoId.matches('^[A-Za-z0-9_-]{1,80}$')
+        && d.modulo is string && d.acao is string && ((d.modulo == 'car' && d.acao in ['criar','receber','solicitar-estorno','cancelar-solicitacao-estorno','estornar','liquidar-parcela','devolver-parcela']) || (d.modulo == 'cap' && d.acao in ['criar','baixar','editar','cancelar','reverter','gerar','previsao','encerrar']) || (d.modulo == 'cem' && d.acao in ['registrar','estornar']) || (d.modulo == 'cf' && d.acao in ['conferir']) || (d.modulo == 'cadastros' && d.acao in ['criar','editar','status','excluir']))
+        && chave == d.modulo + '_' + d.operacaoId
+        && d.payload is string && d.payload.size() > 0 && d.payload.size() <= 30000
+        && financeiroContingenciaLeituraPiloto(id)
+        && get(controleContingenciaPath()).data.versao == d.versaoPolitica;
+    }
+    match /estabelecimentos/{id}/financeiroContingenciaIntencoes/{chave} {
+      allow get: if gestorDiarioFinanceiroPiloto(id);
+      allow list: if gestorDiarioFinanceiroPiloto(id) && request.query.limit != null && request.query.limit > 0 && request.query.limit <= 100;
+      allow create: if gestorDiarioFinanceiroPiloto(id) && intencaoFinanceiraPilotoValida(id, chave, request.resource.data);
+      allow update, delete: if false;
+    }
+    match /estabelecimentos/{id}/financeiroContingenciaRecibos/{chave} {
+      allow get: if gestorDiarioFinanceiroPiloto(id);
+      allow list: if gestorDiarioFinanceiroPiloto(id) && request.query.limit != null && request.query.limit > 0 && request.query.limit <= 100;
+      allow create, update, delete: if false;
+    }
+    // Delivery CF: diário de operação sem valores; documento canônico continua exclusivo do Worker.
+    function contDPath(id,pid) { return contCPath(id,'deliveryContingencia',pid); }
+    function contDAtiva() { return get(controleContingenciaPath()).data.ativa == true; }
+    function contDDono(id) {
+      return caixaGestor(id) && get(acessoPath()).data.get('revogado',false) != true
+        && get(acessoPath()).data.get('gestaoWeb',false) != true;
+    }
+    function contDPerm(id,sec,acao) {
+      let a = get(acessoPath()).data;
+      let c = get(convitePath()).data;
+      let est = get(estabelecimentoPath(id)).data;
+      let pl = get(/databases/$(database)/documents/planosWeb/$(id)).data;
+      return caixaPilotoTenant(id) && webEmailAutenticado()
+        && a.uid == request.auth.uid && a.estabelecimentoId == id && a.email == emailDoUsuario() && a.ativo == true
+        && est.situacao == 'ativo' && est.plano in ['essencial','plus','pro'] && pl.plano == est.plano && pl.estabelecimentoId == id
+        && a.papel == 'colaborador' && a.gestaoWeb == true && a.get('revogado',false) != true
+        && c.gestaoWeb == true && c.papel == 'colaborador' && c.situacao == 'aceito'
+        && c.email == emailDoUsuario() && c.estabelecimentoId == id && c.aceitoPorUid == request.auth.uid
+        && c.permissoesPropostas is list
+        && c.permissoesPropostas.hasAll(['delivery.acessar','delivery.'+sec+'.consultar','delivery.'+sec+'.'+acao]);
+    }
+    function colaboradorPoliticaOperacional(id) {
+      let a = get(acessoPath()).data;
+      let c = get(convitePath()).data;
+      let ps = c.permissoesPropostas;
+      return caixaPilotoTenant(id) && vinculoWebAtivo(id) && a.uid == request.auth.uid
+        && a.papel == 'colaborador' && a.gestaoWeb == true && a.get('revogado',false) != true
+        && c.gestaoWeb == true && c.papel == 'colaborador' && c.situacao == 'aceito'
+        && c.email == emailDoUsuario() && c.estabelecimentoId == id && c.aceitoPorUid == request.auth.uid
+        && ps is list && ((ps.hasAny(['delivery.acessar']) && ps.hasAny(['delivery.corridas.consultar','delivery.entregas.consultar','delivery.fretes.consultar']))
+          || ps.hasAll(['configuracoes.acessar','configuracoes.dados.consultar']));
+    }
+    function contDNome() {
+      let a = get(acessoPath()).data;
+      return a.get('nome',emailDoUsuario());
+    }
+    function contDFrete(f) {
+      return f is map && f.valorCentavos is int && f.valorCentavos >= 0 && f.valorCentavos <= 99999999
+        && f.tempoMin is int && f.tempoMax is int && f.tempoMin >= 0 && f.tempoMax >= f.tempoMin && f.tempoMax <= 1440
+        && (f.get('tipo','') == 'avulso' ?
+          (f.keys().hasOnly(['tipo','revisao','revisaoOrigem','valorCentavos','distanciaKm','tempoMin','tempoMax','autorUid'])
+            && f.autorUid == request.auth.uid && f.distanciaKm == null && f.revisao is int && f.revisao >= 0
+            && f.revisaoOrigem is int && f.revisaoOrigem >= 1 && f.tempoMin > 0)
+          : (f.keys().hasOnly(['bairroId','revisao','valorCentavos','distanciaKm','tempoMin','tempoMax'])
+        && f.keys().hasAll(['bairroId','revisao','valorCentavos','distanciaKm','tempoMin','tempoMax'])
+        && f.bairroId is string && f.bairroId.matches('^[A-Za-z0-9_-]{1,128}$')
+        && f.revisao is int && f.revisao >= 1
+        && f.distanciaKm is number && f.distanciaKm >= 0 && f.distanciaKm <= 100));
+    }
+    function contDEstadoInicial(status) {
+      return {'status':status,'entregadorId':'','entregador':'','saida':'','ordemSaida':null,'grupo':false,
+        'aceitoEm':null,'entregueEm':null,'cancelamento':null};
+    }
+    function contDOrigem(id,pid,d,p) {
+      let a = p.solicitacao.atendimento;
+      let f = p.solicitacao.conferencia.frete;
+      // contCIntencao valida integralmente f; a sessão confere a projeção exata.
+      return a.tipo == 'entrega'
+        && d == {'esquema':1,'id':pid,'estabelecimentoId':id,'caixaId':p.caixaSessaoId,'numeroPedido':p.numeroPedido,
+          'versaoPolitica':p.versaoPolitica,
+          'destino':{'cliente':a.nomeCliente,'bairro':a.bairro,'logradouro':a.endereco,'numero':a.numero,
+            'complemento':a.get('complementoEndereco',''),'cidade':a.cidade,'uf':a.uf,'cep':a.cep,'referencia':a.get('observacoesEntrega','')},
+          'distanciaKm':f.distanciaKm,'prazoMin':f.tempoMax,'estado':contDEstadoInicial('preparo'),'prontoEm':null,'revisao':0,'ultimoEm':null};
+    }
+    function contDTempo(ms) {
+      return ms is int && ms >= request.time.toMillis()-120000 && ms <= request.time.toMillis()+120000;
+    }
+    function contDPreparo(id,pid,a,z) {
+      let o = getAfter(contCPath(id,'pedidosOperacionais',pid)).data;
+      return a.estado.status == 'preparo' && o.esquemaProjecao == 2 && o.atendimento.tipo == 'entrega'
+        && contTFresh(id,pid,o.versao) && contDAtiva()
+        && z.diff(a).affectedKeys().hasOnly(['estado','prontoEm'])
+        && ((o.situacao == 'finalizado' && z.estado == contDEstadoInicial('disponivel') && contDTempo(z.prontoEm))
+          || (o.situacao == 'cancelado' && z.estado == contDEstadoInicial('anulado') && z.prontoEm == null));
+    }
+    function contDLeitura(id,d) {
+      return contDAtiva() && (contDDono(id) || contDPerm(id,'entregas','consultar')
+        || (contDPerm(id,'corridas','consultar') && (d.estado.status == 'disponivel' || d.estado.entregadorId == request.auth.uid)));
+    }
+    function contDSaida(e) {
+      return e.uid.matches('^[A-Za-z0-9_-]{1,64}$') && e.saida.matches('^CF-'+e.uid+'-[a-f0-9-]{36}$');
+    }
+    function contDGrupoProva(e) {
+      return e.membros is list && e.membros.size() >= 2 && e.membros.size() <= 4
+        && e.membros.toSet().size() == e.membros.size()
+        && e.saidasAnteriores is list && e.saidasAnteriores.size() == e.membros.size()
+        && e.saidasAnteriores.toSet().size() >= 2;
+    }
+    function grupoMistoSaida(s) {
+      return s.matches('^CF-'+request.auth.uid+'-[a-f0-9-]{36}-M$');
+    }
+    function grupoMistoPath(id,s) { return contCPath(id,'deliveryGrupos',s); }
+    function grupoMistoVinculo(id,pid,saida,ordem,membros,anteriores,tipo) {
+      let p = grupoMistoPath(id,saida);
+      let g = getAfter(p).data;
+      return !exists(p) && g.uid == request.auth.uid && g.membros == membros && g.saidasAnteriores == anteriores
+        && ordem <= membros.size() && membros[ordem-1] == pid && g.tipos[ordem-1] == tipo;
+    }
+    function grupoMistoMembro(id,g,i) {
+      let p = g.tipos[i] == 'canonico' ? entregaBrutaPath(id,g.membros[i]) : contDPath(id,g.membros[i]);
+      let a = get(p).data;
+      let z = getAfter(p).data;
+      let anterior = g.tipos[i] == 'canonico' ? a : a.estado;
+      let novo = g.tipos[i] == 'canonico' ? z : z.estado;
+      return anterior.status == 'rota' && anterior.entregadorId == request.auth.uid && anterior.saida == g.saidasAnteriores[i]
+        && anterior.saida != g.saida && novo.status == 'rota' && novo.entregadorId == request.auth.uid
+        && novo.saida == g.saida && novo.ordemSaida == i+1 && novo.grupo == true;
+    }
+    match /estabelecimentos/{id}/deliveryGrupos/{saida} {
+      allow create: if contDAtiva() && (contDDono(id) || contDPerm(id,'corridas','agrupar'))
+        && grupoMistoSaida(saida) && request.resource.data.saida == saida
+        && request.resource.data == {'esquema':1,'estabelecimentoId':id,'uid':request.auth.uid,'saida':saida,
+          'membros':request.resource.data.membros,'tipos':request.resource.data.tipos,'saidasAnteriores':request.resource.data.saidasAnteriores,'em':request.resource.data.em}
+        && contDTempo(request.resource.data.em) && contDGrupoProva(request.resource.data)
+        && request.resource.data.tipos is list && request.resource.data.tipos.size() == request.resource.data.membros.size()
+        && request.resource.data.tipos.toSet().hasOnly(['canonico','diario'])
+        && grupoMistoMembro(id,request.resource.data,0) && grupoMistoMembro(id,request.resource.data,1)
+        && (request.resource.data.membros.size() < 3 || grupoMistoMembro(id,request.resource.data,2))
+        && (request.resource.data.membros.size() < 4 || grupoMistoMembro(id,request.resource.data,3));
+      allow get, list, update, delete: if false;
+    }
+    function contDGrupoProvMembro(id,e,i) {
+      let m = e.membros[i];
+      let d = getAfter(contDPath(id,m)).data;
+      return d.estado.saida == e.saida && d.estado.ordemSaida == i+1
+        && d.estado.provaGrupo == {'membros':e.membros,'saidasAnteriores':e.saidasAnteriores};
+    }
+    function contDGrupoProv(id,pid,a,e) {
+      return e.ordem >= 1 && e.ordem <= e.membros.size()
+        && e.membros[e.ordem-1] == pid && e.saidasAnteriores[e.ordem-1] == a.saida
+        && (e.ordem == 1
+          ? (contDGrupoProva(e) && (contDDono(id) || contDPerm(id,'corridas','agrupar'))
+            && contDGrupoProvMembro(id,e,1)
+            && (e.membros.size() < 3 || contDGrupoProvMembro(id,e,2))
+            && (e.membros.size() < 4 || contDGrupoProvMembro(id,e,3)))
+          : (contDGrupoProvMembro(id,e,0) && get(contDPath(id,e.membros[0])).data.estado.saida != e.saida));
+    }
+    function contDEventoValido(e) {
+      return e is map && e.keys().hasOnly(['acao','em','motivo','nome','observacao','ordem','retornar','saida','uid','membros','saidasAnteriores'])
+        && (e.acao == 'agrupar' ? e.keys().hasAll(['membros','saidasAnteriores']) : !e.keys().hasAny(['membros','saidasAnteriores']))
+        && e.uid == request.auth.uid && e.nome == contDNome() && e.nome is string && e.nome.size() > 0 && e.nome.size() <= 160
+        && contDTempo(e.em) && e.motivo is string && e.motivo.size() <= 300 && e.observacao is string && e.observacao.size() <= 300
+        && e.ordem is int && e.retornar is bool && e.saida is string;
+    }
+    function contDAlteracaoEstado(id,a,z,e) {
+      let propria = a.status == 'rota' && a.entregadorId == request.auth.uid;
+      let neutro = e.motivo == '' && e.observacao == '' && !e.retornar;
+      let semSaida = e.saida == '' && e.ordem == 0;
+      return (e.acao == 'aceitar' && (contDDono(id) || contDPerm(id,'corridas','aceitar'))
+        && a.status == 'disponivel' && neutro && contDSaida(e) && e.ordem == 1
+        && z == {'status':'rota','entregadorId':e.uid,'entregador':e.nome,'saida':e.saida,'ordemSaida':1,'grupo':false,
+          'aceitoEm':e.em,'entregueEm':null,'cancelamento':null})
+        || (e.acao in ['agrupar','desagrupar'] && (e.acao == 'agrupar' || contDDono(id) || contDPerm(id,'corridas','agrupar'))
+          && propria && neutro && contDSaida(e) && e.saida != a.saida && e.ordem >= 1 && e.ordem <= 30
+          && (e.acao != 'desagrupar' || (a.grupo == true && e.ordem == 1))
+          && z.diff(a).affectedKeys().hasOnly(['saida','ordemSaida','grupo','provaGrupo'])
+          && z.saida == e.saida && z.ordemSaida == e.ordem && z.grupo == (e.acao == 'agrupar')
+          && (e.acao == 'agrupar' ? z.provaGrupo == {'membros':e.membros,'saidasAnteriores':e.saidasAnteriores} : !z.keys().hasAny(['provaGrupo'])))
+        || (e.acao == 'entregar' && (contDDono(id) || contDPerm(id,'corridas','finalizar'))
+          && propria && neutro && semSaida && z.diff(a).affectedKeys().hasOnly(['status','entregueEm'])
+          && z.status == 'entregue' && z.entregueEm == e.em)
+        || (e.acao == 'ocorrencia' && (contDDono(id) || contDPerm(id,'corridas','ocorrencias'))
+          && propria && semSaida && e.motivo.size() > 0
+          && (e.retornar ? z == contDEstadoInicial('disponivel') : z == a))
+        || (e.acao == 'cancelar' && (contDDono(id) || contDPerm(id,'entregas','cancelar'))
+          && a.status in ['disponivel','rota'] && semSaida && e.motivo.size() > 0 && e.observacao == '' && !e.retornar
+          && z.diff(a).affectedKeys().hasOnly(['status','cancelamento']) && z.status == 'cancelado'
+          && z.cancelamento == {'em':e.em,'motivo':e.motivo,'usuarioId':e.uid,'usuarioNome':e.nome});
+    }
+    function contDHistorico(id,pid) {
+      return contDAtiva() && (contDDono(id) || contDPerm(id,'entregas','consultar')
+        || (contDPerm(id,'corridas','consultar') && get(contDPath(id,pid)).data.estado.entregadorId == request.auth.uid));
+    }
+    function contDEventoPath(id,pid,key) {
+      return /databases/$(database)/documents/estabelecimentos/$(id)/deliveryContingencia/$(pid)/eventos/$(key);
+    }
+    // Caminho curto para agrupamento: a prova comum e autorização são
+    // verificadas na primeira parada, as demais validam a própria transição.
+    function contDOperacaoGrupo(id,pid,a,z,e) {
+      return a.status == 'rota' && a.entregadorId == request.auth.uid
+        && e == {'acao':'agrupar','em':e.em,'motivo':'','nome':contDNome(),'observacao':'',
+          'ordem':e.ordem,'retornar':false,'saida':e.saida,'uid':request.auth.uid,
+          'membros':e.membros,'saidasAnteriores':e.saidasAnteriores}
+        && contDTempo(e.em) && (contDSaida(e) || grupoMistoSaida(e.saida)) && e.saida != a.saida
+        && e.ordem is int && e.ordem >= 1 && e.ordem <= 4
+        && z.diff(a).affectedKeys().hasOnly(['saida','ordemSaida','grupo','provaGrupo'])
+        && z.saida == e.saida && z.ordemSaida == e.ordem && z.grupo == true
+        && z.provaGrupo == {'membros':e.membros,'saidasAnteriores':e.saidasAnteriores}
+        && (grupoMistoSaida(e.saida)
+          ? grupoMistoVinculo(id,pid,e.saida,e.ordem,e.membros,e.saidasAnteriores,'diario')
+          : contDGrupoProv(id,pid,a,e));
+    }
+    function contDOperacao(id,pid,a,z) {
+      let key = string(z.revisao);
+      let e = getAfter(contDEventoPath(id,pid,key)).data;
+      return a.estado.status in ['disponivel','rota'] && contDAtiva()
+        && z.diff(a).affectedKeys().hasOnly(['estado','revisao','ultimoEm'])
+        && a.revisao is int && a.revisao >= 0 && a.revisao < 100 && z.revisao == a.revisao+1
+        && !exists(contDEventoPath(id,pid,key))
+        && z.ultimoEm == e.em && e.em >= (a.revisao == 0 ? a.prontoEm : a.ultimoEm)
+        && (e.acao == 'agrupar' ? contDOperacaoGrupo(id,pid,a.estado,z.estado,e)
+          : (contDEventoValido(e) && contDAlteracaoEstado(id,a.estado,z.estado,e)));
+    }
+    function contDEventoVinculado(id,pid,key) {
+      let a = get(contDPath(id,pid)).data;
+      let z = getAfter(contDPath(id,pid)).data;
+      return z.revisao == a.revisao+1 && key == string(z.revisao)
+        && z.ultimoEm == request.resource.data.em
+        && request.resource.data.uid == request.auth.uid;
+    }
+    match /infraestruturaWeb/pedidosContingencia {
+      allow get: if webEmailAutenticado() && colaboradorPoliticaOperacional(get(acessoPath()).data.estabelecimentoId);
+    }
+    match /estabelecimentos/{id}/caixaControle/atual {
+      allow get: if contDAtiva() && (contDPerm(id,'corridas','consultar') || contDPerm(id,'entregas','consultar'));
+    }
+    function tabelaFretePath(id) { return contCPath(id,'deliveryFretes','atual'); }
+    function lojaFretePath(id) { return contCPath(id,'configuracoes','loja'); }
+    function tabelaAntes(id) {
+      let p = tabelaFretePath(id);
+      return exists(p) ? get(p).data : {'esquema':1,'estabelecimentoId':id,'revisao':0,
+        'config':{'raio':5,'base':500,'incluidos':2,'adicional':200,'gratisAte':0,'maximo':null,'tempoMin':25,'tempoMax':40,'minutosKm':3},'bairros':[]};
+    }
+    function arquivoFretePath(id,rev) { return contCPath(id,'deliveryFretesHistorico',string(rev)); }
+    function arquivoFreteNovo(id,a) {
+      let p = arquivoFretePath(id,a.revisao);
+      return !exists(p) && existsAfter(p);
+    }
+    function configFreteValida(c) {
+      return c.keys().hasOnly(['raio','base','incluidos','adicional','gratisAte','maximo','tempoMin','tempoMax','minutosKm'])
+        && c.raio is number && c.raio > 0 && c.raio <= 30
+        && c.incluidos is number && c.incluidos >= 0 && c.incluidos <= c.raio
+        && c.gratisAte is number && c.gratisAte >= 0 && c.gratisAte <= c.raio
+        && c.base is int && c.base >= 0 && c.base <= 99999999
+        && c.adicional is int && c.adicional >= 0 && c.adicional <= 99999999
+        && (c.maximo == null || (c.maximo is int && c.maximo >= c.base && c.maximo <= 99999999))
+        && c.tempoMin is int && c.tempoMin > 0 && c.tempoMax is int && c.tempoMax >= c.tempoMin && c.tempoMax <= 1440
+        && c.minutosKm is number && c.minutosKm >= 0 && c.minutosKm <= 120;
+    }
+    function bairroFreteValido(b) {
+      return b.keys().hasOnly(['id','nome','distancia','valor','tempoMin','tempoMax','ativo','minimo','gratisAcima','origem'])
+        && b.id is string && b.id.matches('^[A-Za-z0-9_-]{1,128}$') && b.nome is string && b.nome.size() >= 2 && b.nome.size() <= 80
+        && b.distancia is number && b.distancia >= 0 && b.distancia <= 100
+        && b.ativo is bool && b.origem is string && b.origem.size() <= 80
+        && b.valor is int && b.valor >= 0 && b.valor <= 99999999 && b.minimo is int && b.minimo >= 0 && b.minimo <= 99999999
+        && b.gratisAcima is int && b.gratisAcima >= 0 && b.gratisAcima <= 99999999
+        && b.tempoMin is int && b.tempoMin > 0 && b.tempoMax is int && b.tempoMax >= b.tempoMin && b.tempoMax <= 1440;
+    }
+    function freteTabelaValida(id,a,z) {
+      return z.keys().hasOnly(['esquema','estabelecimentoId','revisao','config','bairros','origemBairros','atualizadoPorUid','atualizadoEm'])
+        && z.esquema == 1 && z.estabelecimentoId == id && z.revisao == a.revisao + 1
+        && z.revisao is int && z.revisao <= 2147483647 && z.bairros is list && z.bairros.size() <= 200
+        && z.bairros.toSet().size() == z.bairros.size()
+        && z.get('origemBairros',{}) is map && z.get('origemBairros',{}).size() <= 200 && configFreteValida(z.config)
+        && z.atualizadoPorUid == request.auth.uid && contDTempo(z.atualizadoEm);
+    }
+    function freteBairroEdicao(id,a,z) {
+      let adicionados = z.bairros.removeAll(a.bairros);
+      let removidos = a.bairros.removeAll(z.bairros);
+      let b = adicionados[0];
+      let orig = z.get('origemBairros',{});
+      let l = get(lojaFretePath(id)).data;
+      return z.config == a.config && adicionados.size() == 1 && removidos.size() <= 1
+        && z.bairros.size() == a.bairros.size()+1-removidos.size()
+        && bairroFreteValido(b) && (removidos.size() == 0 || removidos[0].id == b.id)
+        && orig.diff(a.get('origemBairros',{})).affectedKeys().hasOnly([b.id])
+        && (b.origem == 'OpenStreetMap' ? l.localizacao != null && orig[b.id] == l.revisaoOrigem : orig == a.get('origemBairros',{}));
+    }
+    function freteRevisaoGeografica(id,a,z) {
+      let l = get(lojaFretePath(id)).data;
+      let n = getAfter(lojaFretePath(id)).data;
+      return n.revisaoOrigem == l.revisaoOrigem+1
+        && z.bairros == a.bairros && z.config == a.config && z.get('origemBairros',{}) == a.get('origemBairros',{});
+    }
+    function podeArquivarFrete(id) {
+      return contDDono(id) || contDPerm(id,'fretes','gerenciar') || contDPerm(id,'fretes','mapear')
+        || (dadosLojaPerm(id,'editar') && contDPerm(id,'fretes','consultar'));
+    }
+    function freteTabelaEscrita(id,z) {
+      let a = tabelaAntes(id);
+      return contDAtiva() && freteTabelaValida(id,a,z) && arquivoFreteNovo(id,a)
+        && (contDDono(id) || (contDPerm(id,'fretes','gerenciar') && freteBairroEdicao(id,a,z))
+          || ((contDPerm(id,'fretes','mapear') || (dadosLojaPerm(id,'editar') && contDPerm(id,'fretes','consultar'))) && freteRevisaoGeografica(id,a,z)));
+    }
+    match /estabelecimentos/{id}/deliveryFretesHistorico/{rev} {
+      allow get: if contDAtiva() && podeArquivarFrete(id);
+      allow create: if contDAtiva() && podeArquivarFrete(id)
+        && rev == string(tabelaAntes(id).revisao)
+        && request.resource.data.keys().hasOnly(['tabela','loja','encerradoEm'])
+        && request.resource.data.encerradoEm == request.time
+        && fonteFreteAtual(id,request.resource.data)
+        && getAfter(tabelaFretePath(id)).data.revisao == tabelaAntes(id).revisao+1;
+      allow list, update, delete: if false;
+    }
+    match /estabelecimentos/{id}/deliveryFretes/atual {
+      allow get: if contDAtiva() && (contDDono(id) || contDPerm(id,'fretes','consultar'));
+      allow create, update: if freteTabelaEscrita(id,request.resource.data);
+    }
+    match /estabelecimentos/{id}/deliveryContingencia/{pid} {
+      allow get: if contDLeitura(id,resource.data);
+      allow list: if request.query.limit != null && request.query.limit <= 201 && contDLeitura(id,resource.data);
+      // contCLote exige origem e igualdade de todos os campos para pedidos de entrega.
+      // Um pedido que não seja de entrega jamais pode criar uma corrida.
+      allow create: if request.auth != null && contCEnvelopeNovo(id,pid)
+        && getAfter(provisorioPedidoPath(id,pid)).data.solicitacao.atendimento.tipo == 'entrega';
+      allow update: if request.auth != null && caixaPilotoTenant(id)
+        && (resource.data.estado.status == 'preparo' ? contDPreparo(id,pid,resource.data,request.resource.data) : contDOperacao(id,pid,resource.data,request.resource.data))
+        && (!(resource.data.estado.status in ['disponivel','rota'] && request.resource.data.estado.status == 'cancelado')
+          || cancelamentoEntregaAtual(id,pid));
+      allow delete: if false;
+      match /eventos/{key} {
+        allow create: if request.auth != null && caixaPilotoTenant(id) && contDEventoVinculado(id,pid,key);
+        allow get: if contDHistorico(id,pid);
+        allow list: if request.query.limit != null && request.query.limit <= 101 && contDHistorico(id,pid);
+        allow update, delete: if false;
+      }
+    }
+    // Paridade operacional: projeção específica, não abre o cadastro administrativo.
+    function dadosLojaPerm(id,acao) {
+      let a = get(acessoPath()).data;
+      let c = get(convitePath()).data;
+      return contDDono(id) || (caixaPilotoTenant(id) && vinculoWebAtivo(id)
+        && a.uid == request.auth.uid && a.papel == 'colaborador' && a.gestaoWeb == true
+        && a.get('revogado',false) != true && c.gestaoWeb == true && c.papel == 'colaborador'
+        && c.situacao == 'aceito' && c.email == emailDoUsuario() && c.estabelecimentoId == id
+        && c.aceitoPorUid == request.auth.uid
+        && c.permissoesPropostas.hasAll(['configuracoes.acessar','configuracoes.dados.consultar','configuracoes.dados.'+acao]));
+    }
+    function oficialLojaValido(id,d) {
+      let e = get(estabelecimentoPath(id)).data;
+      let a = e.endereco;
+      return d == {'estabelecimentoId':id,'nome':e.nomeFantasia,'responsavel':e.responsavel,
+        'email':e.contatoEmail,'plano':e.plano,'endereco':{'logradouro':a.logradouro,'numero':a.numero,
+        'complemento':a.complemento,'bairro':a.bairro,'cidade':a.cidade,'uf':a.uf,'cep':a.cep},
+        'atualizadoEm':request.time};
+    }
+    match /estabelecimentos/{id}/configuracoes/oficialWeb {
+      allow get: if coreAutorizado() || (contDAtiva() && dadosLojaPerm(id,'consultar'));
+      allow create, update: if coreAutorizado() && oficialLojaValido(id,request.resource.data);
+      allow list, delete: if false;
+    }
+    function enderecoLojaCF(a) {
+      return a is map && a.keys().hasOnly(['logradouro','numero','complemento','bairro','cidade','uf','cep'])
+        && a.logradouro is string && a.logradouro.size() > 0 && a.logradouro.size() <= 120
+        && a.numero is string && a.numero.size() > 0 && a.numero.size() <= 20
+        && a.complemento is string && a.complemento.size() <= 120
+        && a.bairro is string && a.bairro.size() > 0 && a.bairro.size() <= 120
+        && a.cidade is string && a.cidade.size() > 0 && a.cidade.size() <= 120
+        && a.uf in ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO']
+        && a.cep is string && a.cep.matches('^[0-9]{8}$');
+    }
+    function localizacaoLojaCF(p) {
+      return p == null || (p is map && p.keys().hasOnly(['lat','lon','label'])
+        && p.lat is number && p.lat >= -90 && p.lat <= 90
+        && p.lon is number && p.lon >= -180 && p.lon <= 180
+        && p.label is string && p.label.size() > 0 && p.label.size() <= 600);
+    }
+    function dadosLojaCFValido(id,d) {
+      return d.keys().hasOnly(['esquema','estabelecimentoId','nome','endereco','localizacao','revisao','revisaoOrigem','atualizadoPorUid','atualizadoEm'])
+        && d.esquema == 1 && d.estabelecimentoId == id && d.nome is string && d.nome.size() >= 2 && d.nome.size() <= 120
+        && enderecoLojaCF(d.endereco) && localizacaoLojaCF(d.localizacao)
+        && d.revisao is int && d.revisao >= 1 && d.revisaoOrigem is int && d.revisaoOrigem >= 1
+        && d.atualizadoPorUid == request.auth.uid && contDTempo(d.atualizadoEm);
+    }
+    match /estabelecimentos/{id}/configuracoes/loja {
+      allow get: if contDAtiva() && (contDDono(id) || dadosLojaPerm(id,'consultar') || contDPerm(id,'fretes','consultar') || expedicaoPerm(id));
+      allow create: if contDAtiva() && dadosLojaPerm(id,'editar') && dadosLojaCFValido(id,request.resource.data)
+        && request.resource.data.revisao == 1 && request.resource.data.revisaoOrigem == 1;
+      allow update: if contDAtiva() && dadosLojaCFValido(id,request.resource.data)
+        && request.resource.data.revisao == resource.data.revisao+1
+        && ((dadosLojaPerm(id,'editar')
+          && request.resource.data.endereco == resource.data.endereco
+          && request.resource.data.localizacao == resource.data.localizacao
+          && request.resource.data.revisaoOrigem == resource.data.revisaoOrigem)
+          || (request.resource.data.revisaoOrigem == resource.data.revisaoOrigem+1
+            && (request.resource.data.endereco != resource.data.endereco || request.resource.data.localizacao != resource.data.localizacao)
+            && arquivoFreteNovo(id,tabelaAntes(id))
+            && getAfter(tabelaFretePath(id)).data.revisao == tabelaAntes(id).revisao+1
+            && (dadosLojaPerm(id,'editar') || (contDPerm(id,'fretes','mapear')
+              && resource.data.localizacao == null && request.resource.data.localizacao != null
+              && request.resource.data.nome == resource.data.nome && request.resource.data.endereco == resource.data.endereco))));
+    }
+    // Delivery: acesso exclusivamente por Worker autenticado.
+    // Corridas canônicas já publicadas: somente responsável exato pode ler o
+    // documento que contém valores. Não reutilizar este caminho para motoboys.
+    // Somente a primeira parada valida todos os participantes. Cada outra
+    // parada exige que a primeira tenha sido alterada neste mesmo commit.
+    // Os demais campos e a autorização são verificados nas regras de cada corrida.
+    function contDGrupoCanonMembro(id,z,h,i) {
+      let m = h.membros[i];
+      let d = getAfter(entregaBrutaPath(id,m)).data;
+      let ev = d.historico[d.historico.size()-1];
+      return get(entregaBrutaPath(id,m)).data.saida != z.saida
+        && d.saida == z.saida && d.ordemSaida == i+1
+        && ev.acao == 'Agrupamento' && ev.membros == h.membros && ev.saidasAnteriores == h.saidasAnteriores;
+    }
+    function contDGrupoCanon(id,a,z,h) {
+      return z.ordemSaida <= h.membros.size() && h.membros[z.ordemSaida-1] == a.id
+        && h.saidasAnteriores[z.ordemSaida-1] == a.saida
+        && (z.ordemSaida == 1
+          ? (contDGrupoProva(h) && (contDDono(id) || contDPerm(id,'corridas','agrupar'))
+            && contDGrupoCanonMembro(id,z,h,1)
+            && (h.membros.size() < 3 || contDGrupoCanonMembro(id,z,h,2))
+            && (h.membros.size() < 4 || contDGrupoCanonMembro(id,z,h,3)))
+          : contDGrupoCanonMembro(id,z,h,0));
+    }
+    function entregaCanonicaCF(id,a,z) {
+      let h = z.historico[a.historico.size()];
+      let alteradas = z.diff(a).affectedKeys();
+      let propria = a.status == 'rota' && a.entregadorId == request.auth.uid;
+      return a.historico is list && a.historico.size() < 100
+        && z.historico == a.historico.concat([h])
+        && h.keys().hasOnly(['em','acao','detalhe','atorUid','membros','saidasAnteriores'])
+        && (h.acao == 'Agrupamento' ? h.keys().hasAll(['membros','saidasAnteriores']) : !h.keys().hasAny(['membros','saidasAnteriores']))
+        && h.atorUid == request.auth.uid && contDTempo(h.em)
+        && h.detalhe is string && h.detalhe.size() <= 700
+        && ((h.acao == 'Aceite' && (contDDono(id) || contDPerm(id,'corridas','aceitar')) && a.status == 'disponivel' && z.status == 'rota'
+            && z.entregadorId == request.auth.uid && z.entregador == contDNome() && z.modalidade == 'Própria'
+            && z.aceitoEm == h.em && z.saida.matches('^S-[a-f0-9-]{36}-[0-9]+$') && z.ordemSaida == 1 && z.grupo == false && h.detalhe == z.saida
+            && alteradas.hasOnly(['status','saida','grupo','ordemSaida','modalidade','entregador','entregadorId','aceitoEm','historico']))
+          || (h.acao in ['Agrupamento','Desagrupamento'] && propria && z.saida != a.saida
+            && (z.saida.matches('^S-[a-f0-9-]{36}-[0-9]+$') || (h.acao == 'Agrupamento' && grupoMistoSaida(z.saida))) && z.ordemSaida is int && z.ordemSaida >= 1 && z.ordemSaida <= 4
+            && z.grupo == (h.acao == 'Agrupamento')
+            && (h.acao == 'Agrupamento' ? (grupoMistoSaida(z.saida)
+              ? grupoMistoVinculo(id,a.id,z.saida,z.ordemSaida,h.membros,h.saidasAnteriores,'canonico') : contDGrupoCanon(id,a,z,h)) : ((contDDono(id) || contDPerm(id,'corridas','agrupar')) && a.get('grupo',false) == true && z.ordemSaida == 1))
+            && alteradas.hasOnly(['saida','grupo','ordemSaida','historico']))
+          || (h.acao == 'Entrega confirmada' && (contDDono(id) || contDPerm(id,'corridas','finalizar')) && propria && z.status == 'entregue'
+            && z.entregueEm == h.em && h.detalhe == a.saida && alteradas.hasOnly(['status','entregueEm','historico']))
+          || (h.acao == 'Ocorrência' && (contDDono(id) || contDPerm(id,'corridas','ocorrencias')) && propria && h.detalhe.size() > 0 && alteradas.hasOnly(['historico']))
+          || (h.acao == 'Corrida encerrada; nova tentativa' && (contDDono(id) || contDPerm(id,'corridas','ocorrencias')) && propria && h.detalhe.size() > 0
+            && z.status == 'disponivel' && z.saida == '' && z.ordemSaida == null && z.entregador == ''
+            && z.entregadorId == '' && z.modalidade == '' && z.aceitoEm == null && z.grupo == false
+            && alteradas.hasOnly(['status','saida','ordemSaida','entregador','entregadorId','modalidade','aceitoEm','historico','grupo']))
+          || (h.acao == 'Cancelamento da entrega' && (contDDono(id) || contDPerm(id,'entregas','cancelar')) && a.status in ['disponivel','rota'] && z.status == 'cancelado'
+            && h.detalhe.size() > 0 && h.detalhe.size() <= 300
+            && z.cancelamento == {'em':h.em,'motivo':h.detalhe,'usuarioId':request.auth.uid,'usuarioNome':contDNome()}
+            && alteradas.hasOnly(['status','cancelamento','historico'])));
+    }
+    // Projeção de expedição por ticket; nunca abre o registro comercial.
+    function expedicaoPerm(id) {
+      return contDDono(id) || (colaboradorFila3B(id)
+        && get(convitePath()).data.permissoesPropostas.hasAll(['pedidos.valores','pedidos.imprimir']));
+    }
+
+    function cancelamentoEntregaPath(id,pid) {
+      return contCPath(id,'cancelamentosEntrega',pid);
+    }
+    function cancelamentoEntregaAtual(id,pid) {
+      let m = getAfter(cancelamentoEntregaPath(id,pid)).data;
+      return request.auth != null && m.pedidoId == pid && m.versao == 4
+        && m.atorUid == request.auth.uid && m.atualizadoEm == request.time;
+    }
+    function cancelamentoEntregaPedidoValido(id,pid,a,z) {
+      let e = getAfter(contTEvent(id,pid,4)).data;
+      return cancelamentoEntregaAtual(id,pid)
+        && a.estabelecimentoId == id && a.versaoContrato == 2
+        && a.pagamento.situacao in ['a_confirmar','confirmado']
+        && a.situacao == 'finalizado' && a.versao == 3
+        && z.situacao == 'cancelado' && z.versao == 4 && z.atualizadoEm == request.time
+        && z.motivoCancelamento == e.motivo && z.comentarioCancelamento == e.comentario
+        && z.diff(a).affectedKeys().hasOnly(['situacao','versao','atualizadoEm','motivoCancelamento','comentarioCancelamento']);
+    }
+    function cancelamentoEntregaProjecaoValida(id,pid,a,z,financeiro) {
+      return cancelamentoEntregaAtual(id,pid)
+        && a.estabelecimentoId == id && a.situacao == 'finalizado' && a.versao == 3
+        && z.situacao == 'cancelado' && z.versao == 4 && z.atualizadoEm == request.time
+        && (a.esquemaProjecao == 2
+          ? a.estadoConciliacao == 'pendente' && z.diff(a).affectedKeys().hasOnly(['situacao','versao','atualizadoEm'])
+          : a.esquemaProjecao == 1 && z.motivoCancelamento == 'Imprevisto operacional da loja'
+            && z.diff(a).affectedKeys().hasOnly(financeiro
+              ? ['situacao','versao','atualizadoEm','motivoCancelamento','comentarioCancelamento']
+              : ['situacao','versao','atualizadoEm','motivoCancelamento'])
+            && (!financeiro || z.comentarioCancelamento == getAfter(contTEvent(id,pid,4)).data.comentario));
+    }
+    function cancelamentoEntregaEventoValido(id,pid,key,e,provisoria) {
+      return cancelamentoEntregaAtual(id,pid) && key == 'operacao-4'
+        && getAfter(cancelamentoEntregaPath(id,pid)).data.provisoria == provisoria
+        && e == {'tipo':'operacao','acao':'cancelar','anterior':'finalizado','proxima':'cancelado',
+          'atorUid':request.auth.uid,'perfil':e.perfil,'versao':4,'criadoEm':request.time,
+          'motivo':'Imprevisto operacional da loja','comentario':e.comentario}
+        && e.perfil in ['atendimento','cozinha'] && e.comentario is string
+        && e.comentario.size() >= 1 && e.comentario.size() <= 300
+        && getAfter(contCPath(id,'notificacoesNovosPedidos',pid+'-4')).data.criadoEm == request.time
+        && getAfter(contCPath(id,'notificacoesPedidos',pid+'-4')).data.criadoEm == request.time;
+    }
+    function cancelamentoEntregaAvisoValido(id,key,d,financeiro) {
+      let e = getAfter(contTEvent(id,d.pedidoId,4)).data;
+      let esperado = contTNoticeData(id,d.pedidoId,e,financeiro);
+      return d.pedidoId is string && d.versao == 4 && key == d.pedidoId+'-4'
+        && cancelamentoEntregaAtual(id,d.pedidoId) && e.criadoEm == request.time
+        && (financeiro ? d == esperado : (d.diff(esperado).affectedKeys().hasOnly(['perfilAutor']) && d.perfilAutor == e.perfil));
+    }
+    function cancelamentoEntregaOrigemValida(id,m,o) {
+      let s = get(caixaSessaoPath(id,o.caixaSessaoId)).data;
+      return s.sessaoId == o.caixaSessaoId && s.estabelecimentoId == id
+        && o.numeroPedido is int && o.numeroPedido >= 1 && s.ultimoNumeroPedido >= o.numeroPedido
+        && (m.origemFechada
+          ? s.situacao == 'fechado' && s.fechadoEm is timestamp
+          : s.situacao == 'aberto' && getAfter(contTAnchor(id)).data.pedidoId == m.pedidoId
+            && getAfter(contTAnchor(id)).data.atualizadoEm == request.time
+            && getAfter(contTAnchor(id)).data.versao == 4);
+    }
+    function cancelamentoEntregaLogisticaValida(id,pid,m,e) {
+      let p = m.provisoria ? contDPath(id,pid) : entregaBrutaPath(id,pid);
+      let a = get(p).data;
+      let z = getAfter(p).data;
+      let anterior = m.provisoria ? a.estado : a;
+      let posterior = m.provisoria ? z.estado : z;
+      return a.estabelecimentoId == id && a.id == pid && a.caixaId == m.caixaSessaoId
+        && anterior.status in ['disponivel','rota'] && posterior.status == 'cancelado'
+        && posterior.cancelamento.usuarioId == m.atorUid && posterior.cancelamento.motivo == e.comentario;
+    }
+    function cancelamentoEntregaBundle(id,pid,m) {
+      let antes = get(contCPath(id,'pedidosOperacionais',pid)).data;
+      let depois = getAfter(contCPath(id,'pedidosOperacionais',pid)).data;
+      let fin = getAfter(contCPath(id,'pedidosOperacionaisValores',pid)).data;
+      let e = getAfter(contTEvent(id,pid,4)).data;
+      let esperado = {'pedidoId':pid,'caixaSessaoId':antes.caixaSessaoId,'versao':4,'atorUid':request.auth.uid,
+        'origemFechada':m.origemFechada,'provisoria':antes.esquemaProjecao == 2,
+        'politicaVersao':m.politicaVersao,'atualizadoEm':request.time};
+      return (m.keys().hasAny(['comandoId'])
+        ? m.diff(esperado).affectedKeys().hasOnly(['comandoId']) && m.comandoId.matches('^cmd_[a-f0-9]{48}$')
+          && getAfter(contCPath(id,'fundacaoComandos',m.comandoId)).data.dados.pedidoId == pid
+          && getAfter(contCPath(id,'fundacaoComandos',m.comandoId)).data.dados.operacao == 'delivery.cancelar'
+        : m == esperado)
+        && m.origemFechada is bool && contingenciaNaVersao(m.politicaVersao)
+        && antes.estabelecimentoId == id && antes.atendimento.tipo == 'entrega'
+        && antes.situacao == 'finalizado' && antes.versao == 3
+        && depois.situacao == 'cancelado' && depois.versao == 4 && depois.atualizadoEm == request.time
+        && fin.situacao == 'cancelado' && fin.versao == 4 && fin.atualizadoEm == request.time
+        && e.atorUid == m.atorUid && e.criadoEm == request.time && e.versao == 4
+        && (m.provisoria || getAfter(contCPath(id,'pedidos',pid)).data.atualizadoEm == request.time)
+        && cancelamentoEntregaLogisticaValida(id,pid,m,e) && cancelamentoEntregaOrigemValida(id,m,antes);
+    }
+    function cancelamentoEntregaAncoraValida(id,z) {
+      let m = getAfter(cancelamentoEntregaPath(id,z.pedidoId)).data;
+      let o = get(contCPath(id,'pedidosOperacionais',z.pedidoId)).data;
+      let r = get(contCPath(id,'pedidosResumo','contadores')).data;
+      let q = getAfter(contCPath(id,'pedidosResumo','contadores')).data;
+      return cancelamentoEntregaAtual(id,z.pedidoId) && !m.origemFechada
+        && z == {'pedidoId':m.pedidoId,'versao':4,'revisao':r.revisao+1,'atorUid':m.atorUid,
+          'politicaVersao':m.politicaVersao,'atualizadoEm':request.time}
+        && contTSession(id,o,r) && contTDelta(id,r,q,'finalizado','cancelado');
+    }
+    match /estabelecimentos/{id}/cancelamentosEntrega/{pid} {
+      allow create: if request.auth != null && caixaPilotoTenant(id) && cancelamentoEntregaBundle(id,pid,request.resource.data);
+    }
+    match /estabelecimentos/{id}/pedidosOperacionais/{pid} {
+      // Proje??o operacional sem valores, necess?ria para a a??o autorizada.
+      allow get: if contDAtiva() && contDPerm(id,'entregas','cancelar');
+    }
+    match /estabelecimentos/{id}/pedidosResumo/contadores {
+      allow get: if contDAtiva() && contDPerm(id,'entregas','cancelar');
+    }
+    match /estabelecimentos/{id}/caixas/{sid} {
+      allow get: if contDAtiva() && contDPerm(id,'entregas','cancelar');
+    }
+    function apoioRegistro(id,pid,prov) {
+      return get(contCPath(id,prov ? 'pedidosContingencia' : 'pedidos',pid)).data;
+    }
+    function apoioAtendimento(a) {
+      return a.tipo == 'entrega' ?
+        {'tipo':a.tipo,'nomeCliente':a.nomeCliente,'telefone':a.telefone,'cep':a.cep,'endereco':a.endereco,
+        'numero':a.numero,'bairro':a.bairro,'cidade':a.cidade,'uf':a.uf,'complementoEndereco':a.get('complementoEndereco',''),'observacoesEntrega':a.get('observacoesEntrega','')}
+        : (a.tipo == 'retirada' ? {'tipo':a.tipo,'nomeCliente':a.nomeCliente,'previsao':a.get('previsao','')} : {'tipo':a.tipo,'referencia':a.get('referencia','')});
+    }
+    function apoioTroco(p,prov) {
+      return prov && p.metodo == 'dinheiro' ? {'trocoPrevistoCentavos':p.recebidoInformadoCentavos-p.valorCentavos}
+        : (p.get('trocoPrevistoCentavos',null) is int && p.trocoPrevistoCentavos >= 0 ? {'trocoPrevistoCentavos':p.trocoPrevistoCentavos} : {});
+    }
+    function apoioParcelas(r,prov) {
+      let ps = r.pagamento.get('parcelas',[]);
+      return ps.size() == 0 ? [] : (ps.size() == 1 ? [apoioTroco(ps[0],prov)] : [apoioTroco(ps[0],prov),apoioTroco(ps[1],prov)]);
+    }
+    function expedicaoValida(id,pid,d) {
+      let o = get(contCPath(id,'pedidosOperacionais',pid)).data;
+      let prov = o.esquemaProjecao == 2;
+      let r = apoioRegistro(id,pid,prov);
+      let a = prov ? r.solicitacao : r;
+      return r.estabelecimentoId == id && r.caixaSessaoId == o.caixaSessaoId && r.numeroPedido == o.numeroPedido
+        && d == {'esquema':1,'estabelecimentoId':id,'pedidoId':pid,'caixaSessaoId':r.caixaSessaoId,'numeroPedido':r.numeroPedido,
+          'provisorio':prov,'revisaoFinanceira':prov ? 0 : r.pagamento.get('revisaoFinanceira',0),
+          'atendimento':apoioAtendimento(a.atendimento),'pagamento':{'parcelas':apoioParcelas(a,prov)}};
+    }
+    function expedicaoLeitura(id,pid) {
+      let o = get(contCPath(id,'pedidosOperacionais',pid)).data;
+      let c = get(caixaControlePath(id)).data;
+      return o.situacao == 'finalizado' && c.situacao == 'aberto' && c.sessaoId == o.caixaSessaoId;
+    }
+    match /estabelecimentos/{id}/pedidosExpedicao/{pid} {
+      allow get: if contDAtiva() && (contDDono(id) || (expedicaoPerm(id) && expedicaoLeitura(id,pid)
+        && expedicaoValida(id,pid,resource.data)));
+      allow create, update: if contDAtiva() && contDDono(id) && expedicaoValida(id,pid,request.resource.data);
+      allow list, delete: if false;
+    }
+    // Só a duração é visível à cozinha. O endereço e valores permanecem no
+    // documento de entrega, e nunca são lidos para concluir o preparo.
+    function preparoAntigoPath(id,pid) { return contCPath(id,'deliveryPreparos',pid); }
+    function entregaAntigaValida(id,pid,d) {
+      let r = get(contCPath(id,'pedidos',pid)).data;
+      let a = r.atendimento;
+      let f = r.get('frete',null);
+      let ticket = (r.numeroPedido < 10 ? '00' : (r.numeroPedido < 100 ? '0' : '')) + string(r.numeroPedido);
+      let comp = a.get('complementoEndereco','');
+      let endereco = a.endereco+', '+a.numero+(comp == '' ? '' : ', '+comp)+', '+a.bairro+', '+a.cidade+', '+a.uf+', '+a.cep;
+      return r.estabelecimentoId == id && r.esquema == 1 && r.versaoContrato == 2 && r.situacao in ['novo','confirmado']
+        && a.tipo == 'entrega' && d == {'esquema':1,'estabelecimentoId':id,'id':pid,'ticket':ticket,'caixaId':r.caixaSessaoId,
+          'cliente':a.nomeCliente,'bairro':a.bairro,'endereco':endereco,'referencia':a.get('observacoesEntrega',''),
+          'distanciaKm':f == null ? null : f.distanciaKm,'total':r.totalCentavos,'frete':f == null ? null : f.valorCentavos,
+          'pagamento':null,'troco':null,'prontoEm':null,'prazoEm':null,'status':'preparo','saida':'','ordemSaida':null,
+          'entregador':'','entregadorId':'','modalidade':'','aceitoEm':null,'entregueEm':null,'cancelamento':null,'historico':[]};
+    }
+    function preparoInfoValida(id,pid,d) {
+      let r = get(contCPath(id,'pedidos',pid)).data;
+      return r.estabelecimentoId == id && r.atendimento.tipo == 'entrega' && r.situacao in ['novo','confirmado']
+        && d == {'esquema':1,'estabelecimentoId':id,'pedidoId':pid,'caixaSessaoId':r.caixaSessaoId,
+          'prazoMin':r.get('frete',null) == null ? 40 : r.frete.tempoMax};
+    }
+    match /estabelecimentos/{id}/deliveryPreparos/{pid} {
+      allow get: if contDAtiva() && (contDDono(id) || colaboradorFila3B(id));
+      allow create: if contDAtiva() && contDDono(id) && preparoInfoValida(id,pid,request.resource.data)
+        && getAfter(entregaBrutaPath(id,pid)).data.status == 'preparo';
+      allow update, list, delete: if false;
+    }
+    function publicarPreparoAntigo(id,pid,a,z) {
+      let o = getAfter(contCPath(id,'pedidosOperacionais',pid)).data;
+      let m = get(preparoAntigoPath(id,pid)).data;
+      return a.status == 'preparo' && o.esquemaProjecao == 1 && o.atendimento.tipo == 'entrega'
+        && contTFresh(id,pid,o.versao)
+        && ((o.situacao == 'finalizado' && z.status == 'disponivel' && contDTempo(z.prontoEm)
+          && z.prazoEm == z.prontoEm + m.prazoMin * 60000 && z.diff(a).affectedKeys().hasOnly(['status','prontoEm','prazoEm']))
+        || (o.situacao == 'cancelado' && z.status == 'anulado' && z.diff(a).affectedKeys().hasOnly(['status'])));
+    }
+    function valoresApoioValido(id,pid,d) {
+      let o = get(contCPath(id,'pedidosOperacionais',pid)).data;
+      let prov = o.esquemaProjecao == 2;
+      let r = apoioRegistro(id,pid,prov);
+      let a = prov ? r.solicitacao : r;
+      let f = prov ? a.conferencia.get('frete',null) : r.get('frete',null);
+      return r.estabelecimentoId == id && r.caixaSessaoId == o.caixaSessaoId && a.atendimento.tipo == 'entrega'
+        && d == {'esquema':1,'estabelecimentoId':id,'pedidoId':pid,'caixaId':r.caixaSessaoId,'provisorio':prov,
+          'revisaoFinanceira':prov ? 0 : r.pagamento.get('revisaoFinanceira',0),
+          'total':prov ? a.conferencia.totalEsperadoCentavos : r.totalCentavos,
+          'frete':f == null ? null : f.valorCentavos,
+          'pagamento':!prov && r.pagamento.situacao in ['confirmado','pago'] ? 'Já pago' : 'Pagamento a conferir'};
+    }
+    function valoresApoioPerm(id,pid,d) {
+      let entregador = d.provisorio ? get(contDPath(id,pid)).data.estado.entregadorId : get(entregaBrutaPath(id,pid)).data.entregadorId;
+      let status = d.provisorio ? get(contDPath(id,pid)).data.estado.status : get(entregaBrutaPath(id,pid)).data.status;
+      return status in ['disponivel','rota','entregue','cancelado']
+        && (contDPerm(id,'entregas','valores') || (contDPerm(id,'corridas','valores') && entregador == request.auth.uid));
+    }
+    match /estabelecimentos/{id}/deliveryValores/{pid} {
+      allow get: if contDAtiva() && (contDDono(id) || (valoresApoioPerm(id,pid,resource.data) && valoresApoioValido(id,pid,resource.data)));
+      allow create, update: if contDAtiva() && contDDono(id) && valoresApoioValido(id,pid,request.resource.data);
+      allow list, delete: if false;
+    }
+    function historicoEntregaValido(id,pid,d,c) {
+      return d == {'esquema':1,'estabelecimentoId':id,'id':pid,'historico':c.historico};
+    }
+    function historicoEntregaLeitura(id,pid,d) {
+      let c = get(entregaBrutaPath(id,pid)).data;
+      return historicoEntregaValido(id,pid,d,c)
+        && (contDPerm(id,'entregas','consultar') || (contDPerm(id,'corridas','consultar') && c.entregadorId == request.auth.uid));
+    }
+    function historicoEntregaEscrita(id,pid,d) {
+      let c = getAfter(entregaBrutaPath(id,pid)).data;
+      return historicoEntregaValido(id,pid,d,c) && (contDDono(id) || (request.auth != null
+        && (contDPerm(id,'corridas','consultar') || contDPerm(id,'entregas','consultar'))
+        && c.historico.size() > 0 && c.historico[c.historico.size()-1].atorUid == request.auth.uid));
+    }
+    match /estabelecimentos/{id}/deliveryHistorico/{pid} {
+      allow get: if contDAtiva() && (contDDono(id) || historicoEntregaLeitura(id,pid,resource.data));
+      allow create, update: if contDAtiva() && historicoEntregaEscrita(id,pid,request.resource.data);
+      allow list, delete: if false;
+    }
+    function entregaBrutaPath(id,pedido) { return contCPath(id,'deliveryEntregas',pedido); }
+    function entregaOperacionalPath(id,pedido) { return contCPath(id,'deliveryOperacional',pedido); }
+    function entregaEspelhoValido(v,c) {
+      return v.keys().hasOnly(['esquema','estabelecimentoId','id','ticket','caixaId','cliente','bairro','endereco','referencia','distanciaKm','prontoEm','prazoEm','status','saida','ordemSaida','entregador','entregadorId','modalidade','aceitoEm','entregueEm','cancelamento','grupo'])
+        && v.diff(c).affectedKeys().hasOnly(['total','frete','pagamento','troco','historico'])
+        && !v.keys().hasAny(['total','frete','pagamento','troco','historico']);
+    }
+    function entregaOperacionalLeitura(id,d) {
+      return contDAtiva() && (contDDono(id) || contDPerm(id,'entregas','consultar')
+        || (contDPerm(id,'corridas','consultar') && (d.status == 'disponivel' || d.entregadorId == request.auth.uid)));
+    }
+    match /estabelecimentos/{id}/deliveryEntregas/{pedido} {
+      allow get: if contDAtiva() && contDDono(id);
+      allow list: if contDAtiva() && contDDono(id) && request.query.limit != null && request.query.limit <= 201;
+      allow update: if contDAtiva() && resource.data.estabelecimentoId == id
+        && resource.data.id == pedido && resource.data.esquema == 1
+        && (resource.data.status == 'preparo' ? publicarPreparoAntigo(id,pedido,resource.data,request.resource.data)
+          : entregaCanonicaCF(id,resource.data,request.resource.data))
+        && entregaEspelhoValido(getAfter(entregaOperacionalPath(id,pedido)).data,request.resource.data)
+        && (!(resource.data.status in ['disponivel','rota'] && request.resource.data.status == 'cancelado')
+          || (cancelamentoEntregaAtual(id,pedido) && historicoEntregaValido(id,pedido,getAfter(contCPath(id,'deliveryHistorico',pedido)).data,request.resource.data)));
+      allow create: if contDAtiva() && contDDono(id) && entregaAntigaValida(id,pedido,request.resource.data)
+        && preparoInfoValida(id,pedido,getAfter(preparoAntigoPath(id,pedido)).data)
+        && entregaEspelhoValido(getAfter(entregaOperacionalPath(id,pedido)).data,request.resource.data);
+      allow delete: if false;
+    }
+    function entregaEspelhoEscrita(id,pedido,v) {
+      let c = getAfter(entregaBrutaPath(id,pedido)).data;
+      let a = get(entregaBrutaPath(id,pedido)).data;
+      return contDAtiva() && v.id == pedido && v.estabelecimentoId == id && entregaEspelhoValido(v,c)
+        && (contDDono(id) || (request.auth != null && a.status == 'preparo' && publicarPreparoAntigo(id,pedido,a,c))
+          || (request.auth != null && c.historico.size() == a.historico.size()+1
+          && c.historico[c.historico.size()-1].atorUid == request.auth.uid));
+    }
+    match /estabelecimentos/{id}/deliveryOperacional/{pedido} {
+      allow get: if entregaOperacionalLeitura(id,resource.data);
+      allow list: if request.query.limit != null && request.query.limit <= 201 && entregaOperacionalLeitura(id,resource.data);
+      allow create, update: if entregaEspelhoEscrita(id,pedido,request.resource.data);
+      allow delete: if false;
+    }
+    // Marcador da migração do expediente, emitido pelo responsável autenticado
+    // somente depois de confirmar a gravação de todos os espelhos elegíveis.
+    match /estabelecimentos/{id}/deliveryOperacionalControle/atual {
+      allow get: if contDAtiva() && (contDDono(id) || contDPerm(id,'corridas','consultar') || contDPerm(id,'entregas','consultar'));
+      allow create, update: if contDAtiva() && contDDono(id)
+        && request.resource.data.keys().hasOnly(['esquema','estabelecimentoId','versaoPolitica','atualizadoPorUid','atualizadoEm'])
+        && request.resource.data.esquema == 3 && request.resource.data.estabelecimentoId == id
+        && request.resource.data.versaoPolitica == get(controleContingenciaPath()).data.versao
+        && request.resource.data.atualizadoPorUid == request.auth.uid && contDTempo(request.resource.data.atualizadoEm);
+      allow list, delete: if false;
+    }
+    match /estabelecimentos/{id}/deliveryFretes/{doc} { allow read, write: if false; }
+    match /estabelecimentos/{id}/configuracoes/{doc} { allow read, write: if false; }
+    // Fase 5 — fundação: política de modo e recibo idempotente de comando.
+    function politicaModoPath() {
+      return /databases/$(database)/documents/infraestruturaWeb/politicaModo;
+    }
+    function dadosPoliticaModoValidos(d) {
+      return d.keys().hasAll(['esquema','modo','versao','atorUid','eventoId','motivo','atualizadoEm'])
+        && d.keys().hasOnly(['esquema','modo','versao','atorUid','eventoId','motivo','atualizadoEm'])
+        && d.esquema == 1
+        && d.modo in ['PADRAO','CONTINGENCIA','RECUPERANDO']
+        && d.versao is int && d.versao >= 1 && d.versao <= 2147483647
+        && d.atorUid == request.auth.uid
+        && d.eventoId is string && d.eventoId.matches('^[A-Za-z0-9_-]{1,128}$')
+        && d.motivo is string && d.motivo.size() >= 1 && d.motivo.size() <= 500
+        && d.motivo.matches('(?s)^\\S(?:.*\\S)?$')
+        && d.atualizadoEm == request.time;
+    }
+    function transicaoPoliticaModoValida(d) {
+      return (!exists(politicaModoPath()) && d.modo == 'PADRAO' && d.versao == 1)
+        || (exists(politicaModoPath()) && d.versao == get(politicaModoPath()).data.versao + 1
+          && ((get(politicaModoPath()).data.modo == 'PADRAO' && d.modo == 'CONTINGENCIA')
+            || (get(politicaModoPath()).data.modo == 'CONTINGENCIA' && d.modo == 'RECUPERANDO')
+            || (get(politicaModoPath()).data.modo == 'RECUPERANDO' && d.modo == 'PADRAO')));
+    }
+    match /infraestruturaWeb/politicaModo {
+      allow read: if webEmailAutenticado();
+      allow create, update: if coreAutorizado()
+        && dadosPoliticaModoValidos(request.resource.data)
+        && transicaoPoliticaModoValida(request.resource.data);
+      allow delete: if false;
+    }
+    match /estabelecimentos/{id}/fundacaoComandos/{comandoId} {
+      allow read: if vinculoWebAtivo(id);
+      allow create: if request.auth != null
+        && (request.resource.data.dados is map && request.resource.data.dados.get('operacao','') == 'delivery.cancelar' && request.resource.data.versao == 4
+          ? cancelamentoEntregaAtual(id,request.resource.data.dados.pedidoId)
+            && getAfter(cancelamentoEntregaPath(id,request.resource.data.dados.pedidoId)).data.comandoId == comandoId
+          : vinculoWebAtivo(id))
+        && request.resource.data.esquema == 1
+        && request.resource.data.comandoId == comandoId
+        && request.resource.data.atorUid == request.auth.uid
+        && request.resource.data.impressao is string
+        && request.resource.data.impressao.matches('^[a-f0-9]{64}$')
+        && request.resource.data.versao is int
+        && request.resource.data.versao >= 0;
+      allow update, delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

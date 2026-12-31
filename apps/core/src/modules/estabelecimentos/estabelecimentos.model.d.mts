@@ -1,0 +1,28 @@
+export const STATUS_CADASTRO: 'aguardando_ativacao';
+export const TAMANHO_PAGINA: 15;
+export const ABAS_ESTABELECIMENTO: ReadonlyArray<{slug:string;label:string}>;
+export const PLANOS_MOBBI: ReadonlyArray<{value:'essencial'|'plus'|'pro';label:string}>;
+export function planoMobbiValido(value:unknown):boolean;
+export const CATEGORIAS_ESTABELECIMENTO: ReadonlyArray<{value:string;label:string}>;
+export const FUSOS_BRASIL: ReadonlyArray<{value:string;label:string}>;
+export function fusoHorarioValido(value:unknown):boolean;
+export const CAMPOS_CADASTRO: ReadonlyArray<string>;
+export function cadastroVazio(): Record<string,string>;
+export function somenteDigitos(value: unknown): string;
+export function somenteAlfanumericos(value: unknown): string;
+export function nomeParaBusca(value: unknown): string;
+export function mascararCpf(value:unknown):string;
+export function mascararCnpj(value:unknown):string;
+export function mascararCep(value:unknown):string;
+export function mascararTelefone(value:unknown):string;
+export function validarCpf(value:unknown):boolean;
+export function validarCnpj(value:unknown):boolean;
+export function sugerirFusoPorUf(value:unknown):string;
+export function normalizarCadastro(raw: Record<string,string>): Record<string,string>;
+export function validarCadastro(raw: Record<string,string>): Record<string,string>;
+export function cadastroParaFirestore(raw: Record<string,string>): {
+  nomeFantasia:string;nomeBusca:string;razaoSocial:string;tipoDocumento:string;cpf:string;cnpj:string;categoria:string;
+  responsavel:string;contatoEmail:string;contatoTelefone:string;contatoWhatsapp:boolean;fusoHorario:string;observacoes:string;
+  endereco:Record<'cep'|'logradouro'|'numero'|'complemento'|'bairro'|'cidade'|'uf',string>;
+};
+export function firestoreParaCadastro(data:Record<string,unknown>):Record<string,string>;

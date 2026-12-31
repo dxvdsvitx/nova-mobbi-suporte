@@ -1,0 +1,11 @@
+export type MetodoFormacao='margem'|'acrescimo';
+export type SimplificacaoPreco='nenhuma'|'inteiro'|'final90'|'final99';
+export type FormacaoPreco={custoCentavos:number;freteCentavos:number;outrosCentavos:number;impostosBps:number;taxasBps:number;metodo:MetodoFormacao;percentualBps:number;simplificacao?:SimplificacaoPreco};
+export function simplificarPrecoCentavos(precoCentavos:number,modo?:SimplificacaoPreco):number;
+export const FORMACAO_PRECO_VAZIA:Readonly<FormacaoPreco>;
+export function validarFormacaoPreco(dados:FormacaoPreco):string;
+export function calcularFormacaoPreco(dados:FormacaoPreco):{precoCentavos:number;custoTotalCentavos:number;impostoCentavos:number;taxaCentavos:number;lucroCentavos:number};
+export function percentualParaBps(texto:string,maximo?:number):number|null;
+export function bpsParaPercentual(bps:number):string;
+export type VariacaoComPreco={precoCentavos:number;combinacaoAtiva?:boolean;maximoCombinacao?:number;itens?:{opcaoId:string;modo:string;valorCentavos?:number}[]};
+export function calcularPrecoCombinacao(variacao:VariacaoComPreco,idsEscolhidos:string[],acrescimosCentavos?:number[]):number;

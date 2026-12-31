@@ -1,0 +1,32 @@
+{
+  "name": "mobbi2",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev:web",
+    "dev:web": "npm run dev --workspace @mobbi/web",
+    "dev:lan": "npm run dev:lan --workspace @mobbi/web",
+    "build": "npm run build:web && npm run build:core",
+    "typecheck": "npm run typecheck --workspace @mobbi/web && npm run typecheck:core",
+    "test": "node --test tests/*.test.mjs",
+    "check": "npm run check:ui && npm run test && npm run typecheck && npm run build",
+    "dev:core": "npm run dev --workspace @mobbi/core",
+    "build:web": "npm run build --workspace @mobbi/web",
+    "build:core": "npm run build --workspace @mobbi/core",
+    "typecheck:core": "npm run typecheck --workspace @mobbi/core",
+    "limpar:arquivos": "node scripts/limpar-arquivos-locais.mjs",
+    "check:ui": "node scripts/check-ui-standards.mjs",
+    "homologar:usuarios": "node scripts/homologar-local.mjs usuarios",
+    "homologar:categorias": "node scripts/homologar-local.mjs categorias",
+    "conferir:rules": "node scripts/conferir-rules-remotas.mjs"
+  },
+  "devDependencies": {},
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}

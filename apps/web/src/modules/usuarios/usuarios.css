@@ -1,0 +1,178 @@
+.web-usuarios{display:flex;flex-direction:column;gap:16px;min-width:0;color:var(--mobbi-text-primary)}
+.web-usuarios h1,.web-usuarios h2,.web-usuarios p,.web-usuarios__modal-body h3,.web-usuarios__modal-body p{margin:0}
+.web-usuarios h1{font-size:var(--mobbi-font-title-page);font-weight:650;line-height:1.3}
+.web-usuarios h2{font-size:16px;font-weight:650;line-height:1.35}
+.web-usuarios p,.web-usuarios__hint{font-size:13px;color:var(--mobbi-text-secondary);line-height:1.5}
+.web-usuarios__header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.web-usuarios__header p{margin-top:4px}
+.web-usuarios__preview{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #e3d5fa;background:#faf7ff;border-radius:8px;padding:4px 12px;color:#7046a9;font-size:12px}
+.web-usuarios__capacidade,.web-usuarios__lista{background:var(--mobbi-surface);border:1px solid var(--mobbi-border);border-radius:10px;padding:16px}
+.web-usuarios__capacidade{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.web-usuarios__eyebrow{display:flex;align-items:center;gap:6px;text-transform:uppercase;font-size:10px;letter-spacing:.075em;font-weight:650;color:var(--mobbi-brand-primary);margin-bottom:5px}
+.web-usuarios__eyebrow::before{content:'';width:14px;height:2px;background:var(--mobbi-brand-500);border-radius:2px}
+.web-usuarios__capacidade p{margin-top:5px}
+.web-usuarios__vagas{display:grid;gap:6px;width:min(240px,38%);font-size:12px;color:var(--mobbi-text-secondary)}
+.web-usuarios__vagas strong{font-size:21px;font-weight:650;color:var(--mobbi-text-primary);line-height:1.1}
+.web-usuarios__vagas small{font-size:13px;font-weight:500;color:var(--mobbi-text-secondary)}
+.web-usuarios__meter{height:6px;background:#eeeaf5;border-radius:8px;overflow:hidden}
+.web-usuarios__meter span{display:block;height:100%;background:var(--mobbi-brand-primary);border-radius:8px}
+.web-usuarios__toolbar{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px}
+.web-usuarios__filters{display:grid;grid-template-columns:minmax(160px,1.5fr) minmax(125px,1fr);gap:10px;width:min(450px,57%)}
+.web-usuarios__table-head,.web-usuarios__row{display:grid;grid-template-columns:minmax(0,2fr) minmax(110px,1fr) minmax(115px,.8fr) minmax(158px,.7fr);align-items:center;gap:12px;padding:10px 12px}
+.web-usuarios__table-head{background:var(--mobbi-surface-soft);border-radius:6px;color:var(--mobbi-text-secondary);font-size:11px;font-weight:600}
+.web-usuarios__row{min-height:68px;border-bottom:1px solid #ececf1;font-size:13px}
+.web-usuarios__row:last-child{border-bottom:0}
+.web-usuarios__identity{display:flex;align-items:center;gap:10px;min-width:0}
+.web-usuarios__identity>div{min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+.web-usuarios__identity strong{font-weight:600}
+.web-usuarios__identity small,.web-usuarios__principal{color:var(--mobbi-text-muted);font-size:12px}
+.web-usuarios__avatar{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:8px;background:var(--mobbi-brand-soft);color:var(--mobbi-brand-primary);font-weight:650;font-size:13px}
+.web-usuarios__funcao{color:var(--mobbi-text-secondary);overflow-wrap:anywhere}
+.web-usuarios__action{justify-self:end;min-width:0;display:flex;align-items:center;gap:8px}
+.web-usuarios__table-head>span:last-child{text-align:right}
+.web-usuarios__empty{text-align:center;padding:28px 12px;display:grid;justify-items:center;gap:8px}
+.web-usuarios__count{padding-top:10px;border-top:1px solid #ececf1;font-size:12px!important}
+.web-usuarios__aviso{color:var(--mobbi-success)!important;margin-bottom:10px!important}
+.web-usuarios__modal-body,.web-usuarios__form{display:grid;gap:14px;min-width:0}
+.web-usuarios__modal-body h3{font-size:14px;font-weight:650}
+.web-usuarios__steps{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;color:var(--mobbi-text-secondary)}
+.web-usuarios__steps span{padding:8px;border-bottom:2px solid var(--mobbi-border)}
+.web-usuarios__steps span[data-active=true]{color:var(--mobbi-brand-primary);font-weight:650;border-color:var(--mobbi-brand-primary)}
+.web-usuarios__perms{border:1px solid var(--mobbi-border);border-radius:8px;padding:12px;display:grid;gap:9px}
+.web-usuarios__perms>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:6px;border-bottom:1px solid var(--mobbi-border)}
+.web-usuarios__perms small{color:var(--mobbi-text-muted);font-size:12px}
+.web-usuarios__manage{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-top:1px solid var(--mobbi-border);padding-top:12px}
+@media(max-width:700px){
+ .web-usuarios{gap:12px}
+ .web-usuarios__header{align-items:stretch;flex-direction:column;gap:10px}
+ .web-usuarios__header h1{font-size:20px}
+ .web-usuarios__header p{font-size:12px}
+ .web-usuarios__capacidade,.web-usuarios__lista{padding:12px}
+ .web-usuarios__capacidade{gap:12px;align-items:flex-start}
+ .web-usuarios__capacidade p{font-size:11px}
+ .web-usuarios__vagas{width:42%;flex-shrink:0;padding-top:5px}
+ .web-usuarios__vagas strong{font-size:19px}
+ .web-usuarios__toolbar{align-items:stretch;flex-direction:column;gap:10px;margin-bottom:12px}
+ .web-usuarios__filters{width:100%;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}
+ .web-usuarios__table-head{display:none}
+ .web-usuarios__rows{display:grid;gap:8px}
+ .web-usuarios__row{grid-template-columns:minmax(0,1fr) auto;gap:7px 8px;padding:10px;border:1px solid var(--mobbi-border);border-radius:8px;min-height:0}
+ .web-usuarios__row:last-child{border-bottom:1px solid var(--mobbi-border)}
+ .web-usuarios__identity{grid-column:1/-1;gap:8px}
+ .web-usuarios__avatar{flex-basis:34px;height:34px}
+ .web-usuarios__funcao{grid-column:1;grid-row:2;font-size:12px}
+ .web-usuarios__status{grid-column:1;grid-row:3}
+ .web-usuarios__action{grid-column:2;grid-row:2/4;align-self:center}
+ .web-usuarios__count{border:0}
+ .web-usuarios__preview{font-size:11px;padding:4px 8px}
+}
+@media(max-width:360px){.web-usuarios__filters{grid-template-columns:1fr}.web-usuarios__capacidade{flex-direction:column}.web-usuarios__vagas{width:100%}}
+
+/* Atualização manual contextual no desktop; mobile mantém o controle original. */
+.web-usuarios .web-usuarios__refresh-desktop{display:none}
+@media(min-width:701px){
+ .web-usuarios .web-usuarios__refresh-mobile{display:none}
+ .web-usuarios__toolbar:has(.web-usuarios__filters--refresh){flex-wrap:wrap}
+ .web-usuarios__filters--refresh{width:min(620px,100%);flex:0 1 620px;margin-left:auto;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;align-items:end}
+ .web-usuarios .web-usuarios__refresh-desktop{display:inline-flex;white-space:nowrap;justify-content:center;min-width:144px}
+}
+
+/* Consulta e edição separadas; ações na listagem e edição direta no modal. */
+.web-usuarios__steps button{font:inherit;text-align:left;padding:8px 8px 10px;min-height:44px;border:0;border-bottom:2px solid var(--mobbi-border);background:transparent;color:var(--mobbi-text-secondary);cursor:pointer}
+.web-usuarios__steps button[data-active=true]{color:var(--mobbi-brand-primary);font-weight:650;border-color:var(--mobbi-brand-primary)}
+.web-usuarios__steps button:disabled{cursor:default}
+.web-usuarios__read{margin:0;display:grid;gap:14px;min-width:0}
+.web-usuarios__read>div{display:grid;gap:5px;padding-bottom:10px;border-bottom:1px solid var(--mobbi-border);min-width:0}
+.web-usuarios__read dt{font-size:12px;color:var(--mobbi-text-secondary)}
+.web-usuarios__read dd{margin:0;font-size:14px;font-weight:550;overflow-wrap:anywhere}
+.web-usuarios__menu{position:relative;display:flex;align-items:center}
+.web-usuarios__menu > .mb-icon-button{border:0;background:transparent;box-shadow:none}
+.web-usuarios__menu > .mb-icon-button:focus-visible{outline:2px solid var(--mobbi-brand-primary);outline-offset:2px}
+/* Mesmo tratamento visual do menu de itens do Cardápio; abertura para cima na listagem. */
+.web-usuarios__menu-panel{position:absolute;right:0;bottom:calc(100% + 6px);z-index:11;min-width:148px;display:grid;padding:5px;border:1px solid var(--mobbi-border);border-radius:7px;background:#fff;box-shadow:0 8px 22px rgb(42 27 63 / 12%)}
+.web-usuarios__menu-panel button{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:5px;background:transparent;color:var(--mobbi-text-primary);font:inherit;font-size:12px;font-weight:400;text-align:left;padding:10px;cursor:pointer;white-space:nowrap}
+.web-usuarios__menu-panel button:hover{background:#f5f1fc}
+.web-usuarios__menu-panel button:focus-visible{outline:2px solid var(--mobbi-brand-primary);outline-offset:2px}
+.web-usuarios__menu-panel .web-usuarios__menu-danger{color:#bc3030}
+.web-usuarios__menu-panel .web-usuarios__menu-danger:hover{background:#fff1f1}
+.web-usuarios__read dd.web-usuarios__status-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+@media(max-width:700px){.web-usuarios__menu-panel button{min-height:44px}}
+.web-usuarios__perms>.web-usuarios__perm-read{font-size:12px;border:0;padding:0;gap:8px}
+.web-usuarios__perm-read>span:last-child{color:var(--mobbi-text-muted);white-space:nowrap;font-size:11px}
+.web-usuarios__perm-read>span[data-granted=true]{color:var(--mobbi-success);font-weight:600}
+
+/* 4D: destaque de ação crítica sem alterar o botão global. */
+.web-usuarios__status-actions .web-usuarios__block-access{background:#fff5f5;color:var(--mobbi-delete-text);border-color:var(--mobbi-delete-border)}
+.web-usuarios__status-actions .web-usuarios__block-access:hover:not(:disabled){background:var(--mobbi-delete-hover);border-color:var(--mobbi-danger)}
+
+/* 4F: linhas de permissão compactas apenas no mobile de Usuários. */
+@media(max-width:700px){
+ .web-usuarios__perms{gap:2px;padding:10px}
+ .web-usuarios__perms>.mb-checkbox{min-height:34px;width:100%;line-height:1.35}
+ .web-usuarios__perms>.mb-checkbox .mb-checkbox__input{flex-shrink:0}
+ .web-usuarios__perms>div:first-child{margin-bottom:3px}
+}
+
+/* 3H.2B.1: terceira aba, sem alterar o grid dos modais antigos. */
+.web-usuarios__steps--tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+.web-usuarios__perms h4{margin:8px 0 2px;font-size:13px;font-weight:650}
+
+/* 3H.2B.1 — seleção compacta de módulos. Sem alterar os demais grupos de campos. */
+.web-usuarios__perms--modulo>.web-usuarios__modulo-header{position:relative;min-width:0;min-height:24px;padding-bottom:8px}
+.web-usuarios__perms--modulo[data-active=false]{gap:0}
+.web-usuarios__perms--modulo[data-active=false]>.web-usuarios__modulo-header{padding-bottom:0;border-bottom:0;margin-bottom:0}
+.web-usuarios__modulo-toggle{width:100%;min-width:0;padding-right:100px;color:var(--mobbi-text-primary);font-size:14px;font-weight:650;line-height:1.35;box-sizing:border-box}
+.web-usuarios__modulo-toggle>.mb-checkbox__input{flex-shrink:0}
+.web-usuarios__modulo-toggle>span{min-width:0;overflow-wrap:anywhere}
+.web-usuarios__modulo-meta{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:7px;color:var(--mobbi-text-muted);pointer-events:none;white-space:nowrap}
+.web-usuarios__perms--modulo[data-active=true] .web-usuarios__modulo-meta{margin-top:-4px}
+.web-usuarios__modulo-basica .mb-checkbox__input{cursor:not-allowed}
+@media(max-width:700px){
+ .web-usuarios__perms--modulo>.web-usuarios__modulo-header{min-height:34px}
+ .web-usuarios__modulo-toggle{min-height:34px}
+}
+
+/* Usuários — abas fora do corpo rolável do modal de altura fixa do DS. */
+.web-usuarios__modal-body{display:flex;flex-direction:column;flex:1 1 0;min-height:0;gap:0}
+.web-usuarios__steps{flex:none;margin:20px 20px 0}
+.web-usuarios__modal-conteudo{display:grid;align-content:start;gap:14px;flex:1 1 0;min-height:0;min-width:0;padding:14px 20px 20px;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-gutter:stable}
+.web-usuarios__modal-conteudo:first-child{padding-top:20px}
+@media(max-width:700px){
+ .web-usuarios__steps{margin:12px 12px 0;gap:4px}
+ .web-usuarios__steps button{padding:6px 4px 8px;min-height:40px;font-size:12px}
+ .web-usuarios__modal-conteudo{padding:10px 12px 14px;gap:12px}
+ .web-usuarios__read{gap:12px}
+ .web-usuarios__read>div{padding-bottom:8px}
+ .web-usuarios__perms{gap:2px;padding:8px}
+ .web-usuarios__perms h4{margin:6px 0 2px;font-size:12px}
+ .web-usuarios__modulo-toggle{min-height:30px;min-width:0;padding-right:86px;font-size:13px}
+ .web-usuarios__perms--modulo>.web-usuarios__modulo-header{min-height:30px;padding-bottom:6px}
+ .web-usuarios__modulo-meta{font-size:11px;gap:6px}
+}
+@media(max-height:420px){
+ .web-usuarios__steps{margin-top:6px}
+ .web-usuarios__modal-conteudo{padding-top:8px;padding-bottom:8px}
+}
+
+/* Usuários: a largura disponível, não apenas a viewport, determina a listagem. */
+.web-usuarios{container-type:inline-size;container-name:usuarios}
+@container usuarios (max-width:660px){
+ .web-usuarios__table-head{display:none}
+ .web-usuarios__rows{display:grid;gap:8px;min-width:0}
+ .web-usuarios__row{grid-template-columns:minmax(0,1fr) auto;gap:7px 8px;padding:10px;border:1px solid var(--mobbi-border);border-radius:8px;min-height:0}
+ .web-usuarios__row:last-child{border-bottom:1px solid var(--mobbi-border)}
+ .web-usuarios__identity{grid-column:1/-1;gap:8px}
+ .web-usuarios__avatar{flex-basis:34px;height:34px}
+ .web-usuarios__funcao{grid-column:1;grid-row:2;font-size:12px}
+ .web-usuarios__status{grid-column:1;grid-row:3}
+ .web-usuarios__action{grid-column:2;grid-row:2/4;align-self:center;max-width:100%}
+ .web-usuarios__count{border:0}
+ .web-usuarios__toolbar{align-items:stretch;flex-direction:column;gap:10px;margin-bottom:12px}
+ .web-usuarios__filters{width:100%;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px;min-width:0}
+ .web-usuarios__filters--refresh{flex:initial;margin-left:0;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+ .web-usuarios .web-usuarios__refresh-desktop{display:none}
+ .web-usuarios .web-usuarios__refresh-mobile{display:inline-flex;align-self:flex-end}
+}
+@container usuarios (max-width:340px){
+ .web-usuarios__filters{grid-template-columns:minmax(0,1fr)}
+}

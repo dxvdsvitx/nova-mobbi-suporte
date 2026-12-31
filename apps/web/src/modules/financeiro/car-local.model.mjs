@@ -1,0 +1,32 @@
+/** Projeção de receitas persistidas para os componentes de consulta já homologados.
+ * Laboratório somente: não inventa pedidos nem soma páginas incompletas. */
+import {inicioDiaUtc,resolverPeriodo,PAGINA_FINANCEIRO} from './periodo.model.mjs';
+const fuso='America/Rio_Branco',abas=['pendentes','recebidos','estornos','estornados'];
+const metodo={Dinheiro:'dinheiro',Pix:'pix_online','Débito':'debito_presencial','Crédito':'credito_presencial'};
+export function projetarCarLocal(registros,opcoes,pedidos=[]){
+ const clientes=new Map(opcoes.clientes.map(c=>[c.id,{id:c.id,nome:c.nome,tipo:c.tipoPessoa==='PJ'?'juridica':'fisica'}]));
+ const itens=registros.map(r=>{
+  if(r.clienteId&&!clientes.has(r.clienteId))clientes.set(r.clienteId,{id:r.clienteId,nome:r.cliente||'Cliente vinculado'});
+  const data=r.estado==='estornados'?r.estorno.data:r.estado==='estornos'?r.solicitacaoEstorno.data:r.estado==='recebidos'?r.baixa.data:r.data;
+  return {id:r.id,manual:{descricao:r.descricao,categoria:r.categoria,data:r.data,vencimento:r.vencimento,clienteId:r.clienteId||null},estado:r.estado,situacao:['estornos','estornados'].includes(r.estado)?'cancelado':'finalizado',pagamento:r.estado==='estornados'?'estornado':r.baixa?'confirmado':'a_confirmar',momentoPagamento:'depois',versao:1,revisaoFinanceira:r.revisao,totalCentavos:r.totalCentavos,itens:[],parcelas:r.baixa?[{metodo:metodo[r.baixa.metodo]??r.baixa.metodo,valorCentavos:r.totalCentavos}]:[],contaNome:r.baixa?.contaNome,formaNome:r.baixa?.formaNome,criadoEmMs:Date.parse(inicioDiaUtc(r.data,fuso)),atualizadoEmMs:Date.parse(inicioDiaUtc(data,fuso)),financeiroDataMs:Date.parse(inicioDiaUtc(data,fuso)),motivoCancelamento:r.solicitacaoEstorno?.motivo,motivoEstorno:r.estorno?.motivo,ultimoCancelamentoEstorno:r.ultimoCancelamentoEstorno};
+ });
+ itens.push(...pedidos);
+ if(new Set(itens.map(r=>r.id)).size!==itens.length)throw Error('Consulta CAR inconsistente. Atualize.');
+ function selecionar(aba,periodo,filtros={}){const r=resolverPeriodo(aba,periodo,fuso,new Date(inicioDiaUtc(opcoes.hoje,fuso)));const q=filtros.busca?.trim().toLocaleLowerCase('pt-BR');return {...r,itens:itens.filter(p=>p.estado===aba&&(!filtros.origem||(filtros.origem==='manual')===Boolean(p.manual))&&(!filtros.clienteId||(p.manual?.clienteId??p.clienteId)===filtros.clienteId)&&(!filtros.forma||(filtros.forma==='dividido'?p.parcelas.length>1:p.parcelas.some(x=>x.metodo===filtros.forma)))&&(!q||[p.manual?.descricao,p.manual?.categoria,clientes.get(p.manual?.clienteId??p.clienteId)?.nome,p.numeroPedido,p.numeroPedido?'#'+String(p.numeroPedido).padStart(3,'0'):'',p.nomeClientePrevia,p.atendimento?.referencia,...p.itens.map(i=>i.nome)].join(' ').toLocaleLowerCase('pt-BR').includes(q))&&(!r.de||p.financeiroDataMs>=Date.parse(r.de))&&p.financeiroDataMs<Date.parse(r.ate)).sort((a,b)=>b.financeiroDataMs-a.financeiroDataMs||a.id.localeCompare(b.id))};}
+ return {listar(aba,cursor,periodo,filtros){const r=selecionar(aba,periodo,filtros),n=cursor===null?0:Number(cursor);if(!Number.isSafeInteger(n)||n<0||n%PAGINA_FINANCEIRO!==0)throw Error('Página inválida.');return {itens:r.itens.slice(n,n+PAGINA_FINANCEIRO),cursor:n+PAGINA_FINANCEIRO<r.itens.length?String(n+PAGINA_FINANCEIRO):null,janela:r.janela,periodo:r.periodo};},resumo(periodo,clienteId){return {...Object.fromEntries(abas.map(a=>{const r=selecionar(a,['pendentes','estornos'].includes(a)?{todas:true}:periodo,clienteId===undefined?{}:{clienteId:clienteId||'__sem_cliente__'});return [a,{quantidade:r.itens.length,totalCentavos:r.itens.reduce((s,p)=>s+p.totalCentavos,0)}];})),periodo:selecionar('recebidos',periodo).periodo};},clientes:()=>[...clientes.values()],lancamentos:()=>itens.filter(p=>p.manual),historico:id=>itens.filter(p=>(p.manual?.clienteId??p.clienteId)===id)};
+}
+/** A leitura percorre páginas da mesma revisão; limite explícito do laboratório. */
+export async function carregarCarLocal(chamar,integrado=false){
+ const opcoes=await chamar({acao:'opcoes'}),registros=[];let cursor=null,revisaoConsulta=null;
+ do {const r=await chamar({acao:'listar',estado:'',clienteId:'',cursor,revisaoConsulta});if(revisaoConsulta!==null&&r.revisaoConsulta!==revisaoConsulta)throw Error('Dados alterados. Atualize.');revisaoConsulta=r.revisaoConsulta;registros.push(...r.itens);if(r.cursor!==null&&(r.cursor===cursor||registros.length>=1000))throw Error('Limite de 1.000 receitas do laboratório.');cursor=r.cursor;}while(cursor!==null);
+ const pedidos=integrado?await chamar({acao:'pedidos-integrados',revisaoConsulta}):{itens:[]};if(integrado&&pedidos.revisaoConsulta!==revisaoConsulta)throw Error('Dados alterados. Atualize.');
+ return {opcoes,registros,pedidos:pedidos.itens};
+}
+/** Intenção de laboratório isolada por sessão/usuário/tenant. Nenhum token é persistido.
+ * Não há replay automático: recuperação exige ação explícita do operador. */
+export function criarExecutorCarLocal({storage,chave,chamar,gerarId}){
+ const ler=()=>{const s=storage.getItem(chave);if(s===null)return null;const p=JSON.parse(s);if(p?.esquema!==1||typeof p.intencao!=='string'||!p.corpo||typeof p.corpo.operacaoId!=='string'||!['criar','receber','solicitar-estorno','cancelar-solicitacao-estorno','estornar','liquidar-parcela','devolver-parcela','pedido-receber','pedido-estornar'].includes(p.corpo.acao))throw Error('Intenção CAR local inconsistente.');return p;};
+ let executando=false;
+ async function enviar(p,nova){if(executando)throw Error('Aguarde a operação em curso.');executando=true;try{const r=await chamar(p.corpo);if(r?.id!==(p.corpo.receitaId??p.corpo.pedidoId)||!Number.isSafeInteger(r?.revisao)||!(p.corpo.pedidoId&&!p.corpo.acao.startsWith('pedido-')?['liquidada','cancelada','devolvida']:abas).includes(r?.estado))throw Error('Resposta não confirmada. Recupere a operação.');storage.removeItem(chave);return r;}catch(e){if(e?.codigo==='contingencia_provisoria'||nova&&e?.definitiva===true)storage.removeItem(chave);throw e;}finally{executando=false;}}
+ return {pendente:()=>storage.getItem(chave)!==null,async executar(entrada){const intencao=JSON.stringify(entrada),anterior=ler();if(anterior&&anterior.intencao!==intencao)throw Error('Recupere a operação anterior antes de registrar outra.');const p=anterior??{esquema:1,intencao,corpo:{...entrada,...(entrada.acao==='criar'?{receitaId:gerarId()}:{}),operacaoId:gerarId()}};if(!anterior)storage.setItem(chave,JSON.stringify(p));return enviar(p,!anterior);},recuperar(){const p=ler();if(!p)throw Error('Nenhuma operação pendente.');return enviar(p,false);}};
+}

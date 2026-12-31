@@ -1,0 +1,11 @@
+{
+  "name": "@mobbi/dominio-delivery",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./modelo": "./src/delivery.model.mjs",
+    "./comandos": "./src/comandos.mjs"
+  }
+}

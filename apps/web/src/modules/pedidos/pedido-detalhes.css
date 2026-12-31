@@ -1,0 +1,45 @@
+/* Mesma composição para Gestão de pedidos e Financeiro. Sem estilos globais. */
+.web-pedido-detalhe,.web-pedido-detalhe__identidade,.web-pedido-detalhe__itens{display:grid;min-width:0;gap:14px}
+.web-pedido-detalhe__cabecalho{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.web-pedido-detalhe__ticket,.web-pedido-detalhe__quantidade{display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--mobbi-brand-soft);color:var(--mobbi-brand-primary-hover);border-radius:var(--mobbi-radius-md);font-weight:650;font-variant-numeric:tabular-nums}
+.web-pedido-detalhe__ticket{min-width:48px;min-height:42px;padding:6px;font-size:15px}
+.web-pedido-detalhe__identidade{gap:4px;flex:1;overflow-wrap:anywhere}
+.web-pedido-detalhe__nome{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.web-pedido-detalhe__nome>strong{font-size:17px;line-height:1.25;margin-right:3px}
+.web-pedido-detalhe__identidade>small,.web-pedido-detalhe__nota{font-size:12px;color:var(--mobbi-text-secondary);line-height:1.35}
+.web-pedido-detalhe__faixa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 0;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md)}
+.web-pedido-detalhe__faixa--operacional{grid-template-columns:minmax(0,1fr)}
+.web-pedido-detalhe__faixa>div{display:grid;align-content:start;gap:3px;padding:0 12px;min-width:0;overflow-wrap:anywhere;font-size:13px}
+
+.web-pedido-detalhe__faixa small,.web-pedido-detalhe__secao h3,.web-pedido-detalhe__extra h3{font-size:11px;color:var(--mobbi-text-secondary);font-weight:500;margin:0}
+.web-pedido-detalhe__faixa strong{font-weight:550;line-height:1.35}.web-pedido-detalhe__faixa span{font-size:12px;color:var(--mobbi-text-secondary)}
+.web-pedido-detalhe__secao{display:flex;align-items:center;justify-content:space-between;gap:8px}.web-pedido-detalhe__secao h3{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:650;color:var(--mobbi-text-primary)}.web-pedido-detalhe__secao h3 svg{color:var(--mobbi-brand-primary);flex:none}.web-pedido-detalhe__secao>small{font-size:12px;color:var(--mobbi-text-secondary)}
+.web-pedido-detalhe__itens{gap:0}.web-pedido-detalhe__secao{padding:4px 0 6px}
+.web-pedido-detalhe__item{display:flex;align-items:flex-start;gap:9px;min-width:0;padding:10px 0;font-size:13px}
+.web-pedido-detalhe__item+.web-pedido-detalhe__item{border-top:1px solid var(--mobbi-border)}
+.web-pedido-detalhe__quantidade{min-width:28px;min-height:26px;padding:3px 5px;font-size:12px}
+.web-pedido-detalhe__item>div{display:grid;gap:3px;min-width:0;flex:1;overflow-wrap:anywhere;line-height:1.45;padding-top:3px}
+.web-pedido-detalhe__item>div>strong{font-weight:550}.web-pedido-detalhe__item small{font-size:12px;color:var(--mobbi-text-secondary)}.web-pedido-detalhe__item>span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;padding-top:3px}
+.web-pedido-detalhe__extra{display:grid;gap:5px;border-top:1px solid var(--mobbi-border);padding-top:10px;font-size:13px;overflow-wrap:anywhere}.web-pedido-detalhe__extra p{margin:0;white-space:pre-wrap}
+.web-pedido-detalhe__pagamento{display:grid;gap:7px;border-top:1px solid var(--mobbi-border);padding-top:10px;min-width:0}
+.web-pedido-detalhe__total,.web-pedido-detalhe__total>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.web-pedido-detalhe__total{justify-content:space-between;align-items:center}.web-pedido-detalhe__total>div{display:grid;gap:0;justify-items:start;min-width:0}.web-pedido-detalhe__total>div>strong{font-size:14px;font-weight:600}.web-pedido-detalhe__total>strong{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.web-pedido-detalhe__ver-pagamento{font-size:12px;text-decoration:underline;min-height:28px;padding:0;font-weight:500}
+.web-pedido-detalhe__parcelas{display:grid;gap:6px;background:var(--mobbi-surface-soft);border-radius:var(--mobbi-radius-md);padding:10px 12px;font-size:13px}.web-pedido-detalhe__parcelas>div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.web-pedido-detalhe__parcelas>small{font-size:11px;color:var(--mobbi-text-secondary)}
+@media(max-width:700px){.web-pedido-detalhe{gap:10px}.web-pedido-detalhe__cabecalho{gap:8px}.web-pedido-detalhe__ticket{min-width:38px;min-height:36px;font-size:13px}.web-pedido-detalhe__nome>strong{font-size:15px}.web-pedido-detalhe__identidade>small{font-size:11px}.web-pedido-detalhe__faixa>div{font-size:12px;padding:0 7px}.web-pedido-detalhe__faixa small{font-size:10px;letter-spacing:0}.web-pedido-detalhe__total>strong{font-size:18px}.web-pedido-detalhe__ver-pagamento{min-height:var(--mobbi-hit-area-min)}.web-pedido-detalhe__item{gap:7px;padding:8px 0}}
+@media(max-width:350px){.web-pedido-detalhe__faixa:not(.web-pedido-detalhe__faixa--operacional){grid-template-columns:1fr;gap:8px}.web-pedido-detalhe__faixa>div+div{padding-top:4px}}
+
+/* Identificação e situação ficam no corpo, sem repetir o ticket. */
+.web-pedido-detalhe__situacoes{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.web-pedido-detalhe__cabecalho{align-items:flex-start}
+.web-pedido-detalhe__ticket{margin-top:2px}
+
+/* Botão de impressão compacto no bloco de identidade do modal. */
+.web-pedido-detalhe__cabecalho{position:relative;}
+.web-pedido-detalhe__impressao{display:flex;align-items:flex-start;justify-content:flex-end;flex:none;margin-left:auto;}
+.web-pedido-detalhe__impressao .web-pedidos__acao-impressao{width:var(--mobbi-hit-area-min);height:var(--mobbi-hit-area-min);min-width:var(--mobbi-hit-area-min);min-height:var(--mobbi-hit-area-min);border-radius:50%;background:var(--mobbi-surface);border:1px solid var(--mobbi-border);color:var(--mobbi-text-secondary);display:inline-flex;align-items:center;justify-content:center;}
+
+@media (max-width: 700px) {
+  .web-pedido-detalhe__cabecalho { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: flex-start; gap: 8px; }
+  .web-pedido-detalhe__identidade { flex: 1 1 auto; min-width: 0; }
+  .web-pedido-detalhe__impressao { flex: 0 0 auto; align-self: flex-start; margin-left: auto; }
+}

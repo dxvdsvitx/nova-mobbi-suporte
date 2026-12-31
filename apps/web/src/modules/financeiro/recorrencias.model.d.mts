@@ -1,0 +1,14 @@
+import type {Obrigacao} from './contas-pagar.model.mjs';
+import type {BaseCadastros} from './cadastros.model.mjs';
+export type Serie={origem:string;alvo:Obrigacao;ocorrencias:Obrigacao[];tipo:'parcelada'|'fixa'|'variavel';situacao:'ativa'|'encerrada'|'concluida'|'cancelada';total:number;liquidado:number;pago:number;saldo:number;pagas:number;restantes:number;canceladas:number;proximo:string;valorAtual:number};
+export function agruparSeries(registros:Obrigacao[],hoje:string):Serie[];
+export function filtrarSeries(series:Serie[],busca:string,tipo:string,situacao:string):Serie[];
+export function periodoSerieValido(inicio:string,fim:string):boolean;
+export function janelaSerie(mes:string,quantidade:1|3):{inicio:string;fim:string};
+export function consultarSerie(serie:Serie,inicio:string,fim:string):Obrigacao[];
+export function encerrarSerie(registros:Obrigacao[],origem:string,motivo:string,hoje:string):Obrigacao[];
+export function simularSeries(registros:Obrigacao[],base:BaseCadastros,hoje:string,atraso?:boolean):Obrigacao[];
+export function resumoAtrasosSerie(serie:Serie,hoje:string):{quantidade:number;valor:number;previstas:number;primeiro:string};
+export type ModalidadeSerie='parcelamentos'|'mensais';
+export function resumoModalidadesSeries(series:Serie[]):Record<ModalidadeSerie,{valor:number;quantidade:number}>;
+export function filtrarModalidadeSeries(series:Serie[],modalidade:ModalidadeSerie,busca?:string,tipo?:string,situacao?:string):Serie[];

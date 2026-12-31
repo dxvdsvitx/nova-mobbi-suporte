@@ -1,0 +1,1 @@
+export function estadoFreteCep(flags:{habilitado:boolean;cepResolvido:boolean;cepFalhou:boolean;manual:boolean;regiaoCompleta:boolean;estadoConsulta?:'consultando'|'cadastrado'|'ausente'|'erro'}):{semBairro:boolean;ausente:boolean;cadastrado:boolean;mostrarEndereco:boolean;mostrarAvulso:boolean;oferecerManual:boolean;podeContinuar:boolean};

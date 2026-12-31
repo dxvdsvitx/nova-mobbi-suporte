@@ -1,0 +1,22 @@
+export type TipoMov='entrada'|'saida'|'transferencia'|'ajuste'|'estorno';
+export type OrigemMov='manual'|'pagar'|'receber'|'transferencia'|'ajuste'|'estorno';
+export type ContaMov={id:string;nome:string;tipo:string;instituicao:string;ativo:boolean;saldoInicialCentavos:number;dataReferencia:string};
+export type Movimento={id:string;tipo:TipoMov;origem:OrigemMov;descricao:string;data:string;entradas:{contaId:string;centavos:number}[];registradoPor:string;estornoDe:string|null;ordem?:string;estornado?:boolean};
+export type BaseMov={contas:ContaMov[];movimentos:Movimento[];hoje:string;sequencia:number;saldosAtuais?:Record<string,number>;versao?:string;abertura?:{inicio:string;fim:string;valores:Record<string,number>};saldosNaData?:{data:string;valores:Record<string,number>}};
+export type RascunhoMov={tipo:Exclude<TipoMov,'estorno'>;data:string;contaId:string;destinoId:string;valor:string;descricao:string;direcao:'entrada'|'saida'};
+export const PERMISSOES_MOVIMENTACOES_PREVISTAS:readonly (readonly [string,string])[];
+export const TIPOS:Record<TipoMov,string>,ORIGENS:Record<OrigemMov,string>;
+export function diaLocal():string;
+export function deslocarDia(d:string,n:number):string;
+export function criarSimulacaoMovimentacoes(hoje?:string):BaseMov;
+export function saldoConta(base:BaseMov,id:string,ate?:string):number;
+export function estornado(base:BaseMov,id:string):boolean;
+export function podeEstornar(base:BaseMov,m:Movimento|undefined):boolean;
+export function registrarMovimentacao(base:BaseMov,d:RascunhoMov):BaseMov;
+export function estornarMovimentacao(base:BaseMov,id:string,motivo:string):BaseMov;
+export function filtrarMovimentacoes(base:BaseMov,f?:{contaId?:string;tipo?:string;origem?:string;inicio?:string;fim?:string;busca?:string;transferencias?:boolean}):Movimento[];
+export function extratoConta(base:BaseMov,id:string):{id:string;valorCentavos:number;saldoCentavos:number}[];
+export function resumoMovimentacoes(base:BaseMov,movimentos:Movimento[],contaId?:string):{entradas:number;saidas:number;liquido:number};
+export function resumoTransferencias(movimentos:Movimento[]):{quantidade:number;liquido:number;contas:number};
+
+export function tipoInicialOperacao(operacao:'movimentacao'|'transferencia',podeTipo:(tipo:RascunhoMov['tipo'])=>boolean):RascunhoMov['tipo']|null;

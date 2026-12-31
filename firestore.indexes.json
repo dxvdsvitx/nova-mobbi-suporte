@@ -1,0 +1,425 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "notificacoesNovosPedidos",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "cicloVida.caixaSessaoId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "criadoEm",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "notificacoesPedidos",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "cicloVida.caixaSessaoId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "criadoEm",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "pedidos",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "situacao",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "atualizadoEm",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "pedidos",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "situacao",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "criadoEm",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "pedidosOperacionais",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "caixaSessaoId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "situacao",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "atualizadoEm",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "pedidosOperacionais",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "caixaSessaoId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "situacao",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "criadoEm",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "pedidosOperacionais",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "situacao",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "atualizadoEm",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "pedidosOperacionais",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "situacao",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "criadoEm",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "pedidosOperacionaisValores",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "caixaSessaoId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "situacao",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "atualizadoEm",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "pedidosOperacionaisValores",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "caixaSessaoId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "situacao",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "criadoEm",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "pedidosOperacionaisValores",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "situacao",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "atualizadoEm",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "pedidosOperacionaisValores",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "situacao",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "criadoEm",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "pedidosOperacionaisValores",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "esquemaProjecao",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "situacao",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "pagamento.situacao",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "atualizadoEm",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "pedidosOperacionaisValores",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "esquemaProjecao",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "situacao",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "pagamento.situacao",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "caixaSessaoId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "atualizadoEm",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ]
+    }
+  ],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "financeiroCadastros",
+      "fieldPath": "registros",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "financeiroCadastrosAuditoria",
+      "fieldPath": "anterior",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "financeiroCadastrosAuditoria",
+      "fieldPath": "intencao",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "financeiroCadastrosAuditoria",
+      "fieldPath": "posterior",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "financeiroCemIndice",
+      "fieldPath": "meses",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "financeiroCemIndice",
+      "fieldPath": "totais",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "financeiroCemMeses",
+      "fieldPath": "dias",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "financeiroCemPaginas",
+      "fieldPath": "registros",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "financeiroPagarAuditoria",
+      "fieldPath": "anterior",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "financeiroPagarAuditoria",
+      "fieldPath": "intencao",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "financeiroPagarAuditoria",
+      "fieldPath": "posterior",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "financeiroPagarAuditoria",
+      "fieldPath": "resultado",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "financeiroPagarObrigacoes",
+      "fieldPath": "registro.pagamentos",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "financeiroPagarOrigens",
+      "fieldPath": "consultaSnapshot",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "financeiroPagarOrigens",
+      "fieldPath": "itens",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "financeiroPagarOrigens",
+      "fieldPath": "modelo.pagamentos",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "pedidosContingencia",
+      "fieldPath": "estadoConciliacao",
+      "ttl": false,
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION"
+        },
+        {
+          "order": "DESCENDING",
+          "queryScope": "COLLECTION"
+        },
+        {
+          "arrayConfig": "CONTAINS",
+          "queryScope": "COLLECTION"
+        },
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION_GROUP"
+        }
+      ]
+    }
+  ]
+}

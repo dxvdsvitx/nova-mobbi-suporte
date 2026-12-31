@@ -1,0 +1,78 @@
+/* Três resumos no desktop: não depender da ordem de importação do CSS do CAR.
+   Abaixo de 780px o carrossel amplo compartilhado mantém a geometria aprovada. */
+@container(width >= 780px){
+ .web-financeiro--recebimentos.web-conciliacao .web-financeiro__resumos{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* O botão de atualização real não deve criar uma linha solta no cabeçalho. */
+.web-conciliacao .web-financeiro__panel-titulo:has(>button){grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}
+.web-conciliacao .web-financeiro__panel-titulo:has(>button)>:is(h2,p){grid-column:1}
+.web-conciliacao .web-financeiro__panel-titulo>button{grid-column:2;grid-row:1/3;justify-self:end;white-space:nowrap}
+.web-conciliacao__demo,.web-conciliacao__aviso{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.web-conciliacao__demo small{color:var(--mobbi-text-secondary);font-size:12px}
+.web-conciliacao__filtros{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;align-items:end;min-width:0}
+.web-conciliacao__filtros-extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;min-width:0}
+.web-conciliacao__filtro-mobile{display:none!important}
+.web-conciliacao .web-financeiro__lista{--car-colunas:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.85fr) minmax(0,.85fr) 184px;--car-espaco:16px}
+.web-conciliacao .web-financeiro__valor .web-conciliacao__diferenca{display:block;color:var(--mobbi-danger)}
+.web-conciliacao__modal{display:grid;gap:12px;min-width:0}
+.web-conciliacao__comparacao{display:grid;gap:10px;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);padding:12px;min-width:0;overflow-wrap:anywhere}
+.web-conciliacao__comparacao>div:not(.web-financeiro__identidade){display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.web-conciliacao__comparacao>div:has(input){display:block}
+.web-conciliacao__comparacao>small,.web-conciliacao__comparacao>div>span{font-size:13px;color:var(--mobbi-text-secondary)}
+.web-conciliacao__delta{border-top:1px solid var(--mobbi-border);padding-top:10px}
+.web-conciliacao__delta strong[data-diferenca=true]{color:var(--mobbi-danger)}
+@container(width < 780px){.web-conciliacao .web-financeiro__resumos[data-mobbi-carrossel=amplo]{display:flex;grid-template-columns:none;gap:9px;overflow-x:auto;overflow-y:hidden}.web-conciliacao__filtros{grid-template-columns:1fr}.web-conciliacao__filtros-extra{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}}
+@container(width < 650px){.web-conciliacao__filtros{grid-template-columns:minmax(0,1fr) auto;align-items:end}.web-conciliacao__filtro-mobile{display:inline-flex!important}.web-conciliacao__filtros-extra{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}.web-conciliacao__filtros-extra[data-aberto=false]{display:none}.web-conciliacao__filtros-extra>*:first-child{grid-column:1/-1}}
+@container(width < 390px){.web-conciliacao__filtros-extra{grid-template-columns:1fr}}
+/* Mobile: como no CAR, contexto acima da divisória; um único valor e ações no rodapé. */
+.web-conciliacao .web-conciliacao__separador-conta,
+.web-conciliacao .web-financeiro__linha .web-conciliacao__aguardando,
+.web-conciliacao .web-financeiro__linha .web-financeiro__metodo>.web-conciliacao__diferenca-mobile{display:none}
+@container(max-width:650px){
+ .web-conciliacao .web-financeiro__linha{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"identidade identidade" "conteudo conteudo" "metodo metodo" "separador separador" "valor acoes";gap:8px 10px;align-items:center;min-height:0}
+ .web-conciliacao .web-financeiro__linha[data-pendente=true]{grid-template-areas:"identidade identidade" "conteudo conteudo" "separador separador" "metodo acoes"}
+ .web-conciliacao .web-financeiro__linha .web-financeiro__conteudo-pedido{display:block;line-height:1.45}
+ .web-conciliacao .web-financeiro__linha .web-financeiro__itens{display:inline;overflow-wrap:anywhere}
+ .web-conciliacao .web-financeiro__conteudo-pedido .web-conciliacao__separador-conta{display:inline}
+ .web-conciliacao .web-financeiro__linha .web-conciliacao__aguardando{display:block;margin-top:4px}
+ .web-conciliacao .web-financeiro__linha .web-financeiro__metodo,
+ .web-conciliacao .web-financeiro__linha .web-financeiro__valor{gap:2px;min-width:0;justify-items:start}
+ .web-conciliacao .web-financeiro__linha .web-financeiro__valor>small{display:block}
+ .web-conciliacao .web-financeiro__linha:not([data-pendente=true]):not([data-historico=true]) .web-financeiro__metodo{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 8px}
+ .web-conciliacao .web-financeiro__linha[data-historico=true] .web-financeiro__metodo>strong{font-weight:400}
+ .web-conciliacao .web-financeiro__linha .web-financeiro__metodo>.web-conciliacao__diferenca-mobile{display:block;flex-basis:100%;color:var(--mobbi-danger);font-weight:500}
+ .web-conciliacao .web-financeiro__linha .web-financeiro__valor>.web-conciliacao__diferenca{display:none}
+ .web-conciliacao .web-financeiro__linha[data-pendente=true] .web-financeiro__valor{display:none}
+ .web-conciliacao .web-financeiro__linha[data-pendente=true] .web-financeiro__metodo>strong{font-weight:700;font-variant-numeric:tabular-nums;color:var(--mobbi-text-primary)}
+ .web-conciliacao .web-financeiro__linha .web-financeiro__acoes{align-self:center;flex-wrap:nowrap;gap:4px}
+ .web-conciliacao .web-financeiro__linha .web-financeiro__acoes>button{white-space:nowrap;min-width:0}
+}
+/* Em área excepcionalmente estreita, preservar a leitura e os alvos de toque. */
+@container(max-width:270px){
+ .web-conciliacao .web-financeiro__linha{grid-template-columns:minmax(0,1fr);grid-template-areas:"identidade" "conteudo" "metodo" "separador" "valor" "acoes"}
+ .web-conciliacao .web-financeiro__linha[data-pendente=true]{grid-template-areas:"identidade" "conteudo" "separador" "metodo" "acoes"}
+ .web-conciliacao .web-financeiro__linha .web-financeiro__acoes{flex-wrap:wrap}
+}
+
+/* Tipografia dos detalhes de pedido (pedido-detalhes.css), no portal do modal.
+   A data da listagem depende de .web-financeiro__linha small, ausente no portal. */
+.web-conciliacao__modal{font-family:var(--mobbi-font);font-size:13px;line-height:1.45;letter-spacing:normal;color:var(--mobbi-text-primary)}
+.web-conciliacao__modal .web-financeiro__identidade-texto>small{font-size:12px;font-weight:400;color:var(--mobbi-text-secondary);line-height:1.35;font-variant-numeric:normal}
+.web-conciliacao__modal .web-conciliacao__comparacao>small{line-height:1.45}
+.web-conciliacao__modal .web-conciliacao__comparacao>div>span:not(.web-financeiro__ticket){font-size:13px;line-height:1.45;font-weight:400}
+.web-conciliacao__modal .web-conciliacao__comparacao>div>strong{font-size:13px;font-weight:400;font-variant-numeric:tabular-nums;line-height:1.45;color:var(--mobbi-text-primary);letter-spacing:normal}
+.web-conciliacao__modal .web-conciliacao__comparacao>.web-conciliacao__valor-chave>strong{font-weight:600}
+.web-conciliacao__modal .web-conciliacao__comparacao>.web-conciliacao__responsavel>strong{font-weight:550;font-variant-numeric:normal;line-height:1.35}
+.web-conciliacao__modal .web-conciliacao__comparacao>.web-conciliacao__data-conferencia>strong{color:var(--mobbi-text-secondary);font-variant-numeric:normal;line-height:1.35}
+.web-conciliacao__modal .web-conciliacao__comparacao>.web-conciliacao__delta>span{font-size:14px;font-weight:500;color:var(--mobbi-text-primary)}
+.web-conciliacao__modal .web-conciliacao__comparacao>.web-conciliacao__delta>strong{font-size:14px;font-weight:600}
+.web-conciliacao__modal .web-conciliacao__comparacao>.web-conciliacao__delta>strong[data-diferenca=true]{color:var(--mobbi-danger)}
+@media(max-width:700px){.web-conciliacao__modal .web-financeiro__identidade-texto>small{font-size:11px}}
+
+/* Hierarquia aprovada: somente a moldura financeira, sem alterar identidade, data ou auditoria. */
+.web-conciliacao__modal .web-conciliacao__comparacao.web-conciliacao__valores>div>span{font-size:14px}
+.web-conciliacao__modal .web-conciliacao__comparacao.web-conciliacao__valores>div>strong{font-size:14px;font-weight:600}
+.web-conciliacao__modal .web-conciliacao__comparacao.web-conciliacao__valores>.web-conciliacao__valor-chave>span{font-size:14px;font-weight:500;color:var(--mobbi-text-primary)}
+.web-conciliacao__modal .web-conciliacao__comparacao.web-conciliacao__valores>.web-conciliacao__valor-chave>strong{font-size:16px;font-weight:700}
+.web-conciliacao__modal .web-conciliacao__comparacao.web-conciliacao__valores>.web-conciliacao__repasse-esperado{border-top:1px solid var(--mobbi-border);padding-top:10px}
+.web-conciliacao__modal .web-conciliacao__comparacao.web-conciliacao__valores>.web-conciliacao__delta>strong{font-size:16px;font-weight:700}

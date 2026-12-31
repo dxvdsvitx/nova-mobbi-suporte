@@ -1,0 +1,1422 @@
+/* Somente layout da seção — controles, modais, pills e tabelas vêm de packages/ui. */
+.web-card {display:grid;gap:17px;max-width:1260px;margin:0 auto;width:100%;min-width:0;color:var(--mobbi-text-primary);}
+.web-card__header {display:flex;justify-content:space-between;align-items:flex-start;gap:15px;min-width:0;}
+.web-card__header h1 {font-size:21px;margin:0 0 6px;}
+.web-card__header p {font-size:13px;color:var(--mobbi-text-secondary);line-height:1.5;margin:0;}
+.web-card__header-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0;}
+.web-card__panel {display:grid;gap:16px;min-width:0;border:1px solid var(--mobbi-border);border-radius:8px;padding:18px;background:#fff;}
+.web-card__panel--form {gap:0;}
+/* Desktop mantém o filtro tradicional (busca, Tipo, Categoria e Filtrar).
+   O expansível existe apenas em mobile e reutiliza os mesmos campos/consulta. */
+.web-card__filters {display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;min-width:0;}
+.web-card__filter-bar,.web-card__filter-panel,.web-card__filter-actions {display:contents;}
+.web-card__search {flex:1 1 230px;min-width:190px;}
+.web-card__filter-panel > div:not(.web-card__filter-actions) {flex:0 1 180px;min-width:150px;}
+.web-card__filter-panel select {max-width:250px;}
+.web-card__filter-apply {flex:none;}
+.web-card__filter-toggle,.web-card__filter-clear,.web-card__filter-label--mobile,.web-card__search-submit {display:none;}
+.web-card__filter-count {display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:50%;padding:0 3px;background:var(--mobbi-brand-soft);color:var(--mobbi-brand-primary);font-size:11px;font-weight:700;}
+@media(max-width:600px){
+  .web-card__filters {display:grid;gap:10px;}
+  .web-card__filter-bar {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;min-width:0;}
+  .web-card__search {min-width:0;}
+  .web-card__search-submit {display:inline-grid;}
+  .web-card__filter-toggle {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:48px;padding:0 11px;border:1px solid #ddd3e8;border-radius:7px;background:#fff;color:var(--mobbi-brand-primary);font-size:12px;font-weight:650;white-space:nowrap;}
+  .web-card__filter-toggle:hover:not(:disabled),.web-card__filter-toggle[aria-expanded="true"] {background:var(--mobbi-brand-soft);border-color:#d5c2f0;}
+  .web-card__filter-panel {display:grid;grid-template-columns:minmax(0,1fr);gap:11px;min-width:0;padding:12px;border:1px solid var(--mobbi-border);border-radius:8px;background:#fbfaff;}
+  .web-card__filter-panel[data-mobile-open="false"] {display:none;}
+  .web-card__filter-panel > div:not(.web-card__filter-actions) {min-width:0;}
+  .web-card__filter-panel select {max-width:none;}
+  .web-card__filter-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .web-card__filter-actions > button {min-width:0;padding-inline:8px;}
+  .web-card__filter-clear,.web-card__filter-label--mobile {display:inline-flex;}
+  .web-card__filter-label--desktop {display:none;}
+}
+.web-card__table-desc {display:block;color:var(--mobbi-text-muted);font-size:11px;margin-top:3px;max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.web-card__price {white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:650;}
+.web-card__empty {text-align:center;padding:24px 12px;color:var(--mobbi-text-secondary);display:grid;gap:7px;}
+.web-card__empty strong {color:var(--mobbi-text-primary);}
+.web-card__empty p,.web-card__feedback {font-size:13px;color:var(--mobbi-text-secondary);line-height:1.5;margin:0;}
+.web-card__pagination {display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--mobbi-text-secondary);}
+.web-card__pagination > div {display:flex;gap:8px;}
+.web-card__form {display:grid;gap:17px;min-width:0;}
+.web-card__fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;min-width:0;}
+.web-card__category-field {display:flex;align-items:flex-end;gap:7px;min-width:0;}
+.web-card__category-field > div {flex:1;}
+.web-card__category-field > button {flex-shrink:0;}
+.web-card__help {font-size:12px;color:var(--mobbi-text-muted);line-height:1.5;margin:0;}
+.web-card__form-actions {display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--mobbi-border);padding-top:16px;}
+.web-card a:focus-visible {outline:2px solid var(--mobbi-brand-primary);outline-offset:2px;}
+@media(max-width:700px){
+ .web-card__header {flex-direction:column;align-items:stretch;gap:12px;}
+ .web-card__header-actions {justify-content:flex-start;}
+ .web-card__panel {padding:13px;}
+ .web-card__fields {grid-template-columns:minmax(0,1fr);}
+ .web-card__pagination {align-items:flex-start;flex-direction:column;}
+ .web-card__pagination > div,.web-card__pagination button {flex:1;}
+ .web-card__pagination > div {width:100%;}
+ .web-card__form-actions > button {flex:1;}
+}
+/* 3.2 UX — perguntas como resumos compactos; edição sempre no Modal compartilhado. */
+.web-card__questions {display:grid;gap:12px;min-width:0;}
+.web-card__question-empty {border:1px dashed var(--mobbi-border);border-radius:8px;padding:18px;color:var(--mobbi-text-secondary);font-size:13px;}
+.web-card__question-list {display:grid;gap:8px;}
+.web-card__question {border:1px solid var(--mobbi-border);border-radius:8px;min-width:0;background:#fff;}
+.web-card__question-head {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;}
+.web-card__question-identity {display:flex;align-items:center;gap:10px;min-width:0;}
+.web-card__question-index {background:var(--mobbi-brand-soft);color:var(--mobbi-brand-primary);font-size:12px;font-weight:700;display:grid;place-items:center;min-width:28px;height:28px;border-radius:6px;}
+.web-card__question-identity > div {min-width:0;}
+.web-card__question-identity h3 {margin:0 0 4px;font-size:14px;overflow-wrap:anywhere;}
+.web-card__question-meta {display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--mobbi-text-secondary);}
+.web-card__question-actions,.web-card__option-actions {display:flex;align-items:center;gap:4px;flex-shrink:0;}
+.web-card__question-error {padding:0 12px 12px;}
+.web-card__question-modal {width:min(100%,780px);max-height:min(92dvh,820px);}
+.web-card__question-editor {display:grid;gap:14px;min-width:0;}
+.web-card__question-settings {display:grid;grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,1fr));gap:12px;}
+.web-card__options-head {display:flex;justify-content:space-between;align-items:center;font-size:13px;padding-top:4px;}
+.web-card__options-head span {font-size:11px;color:var(--mobbi-text-secondary);}
+.web-card__option {display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;min-width:0;border-bottom:1px solid var(--mobbi-border);padding-bottom:12px;}
+.web-card__option-fields {display:grid;grid-template-columns:minmax(0,2fr) minmax(125px,1fr);gap:12px;flex:1;min-width:0;}
+.web-card__option-actions {padding-bottom:1px;}
+.web-card__option-confirm {display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;padding:8px;border:1px solid var(--mobbi-border);border-radius:6px;background:var(--mobbi-brand-soft);font-size:12px;}
+.web-card__option-confirm span {flex:1;min-width:170px;}
+.web-card__question-bottom {display:flex;justify-content:flex-start;gap:10px;flex-wrap:wrap;}
+@media(max-width:760px){
+  .web-card__question-head {flex-wrap:wrap;}
+  .web-card__question-actions {margin-left:auto;flex-wrap:wrap;justify-content:flex-end;}
+  .web-card__question-settings {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .web-card__question-settings > :first-child {grid-column:1/-1;}
+  .web-card__option {flex-direction:column;align-items:stretch;}
+  .web-card__option-actions {align-self:flex-end;}
+}
+@media(max-width:420px){
+  .web-card__option-fields,.web-card__question-settings {grid-template-columns:minmax(0,1fr);}
+  .web-card__question-settings > :first-child {grid-column:auto;}
+  .web-card__question-modal {max-height:calc(100dvh - 32px);}
+}
+/* 3.3 — lista compacta de variações e opções por tamanho; nenhuma regra global de UI. */
+.web-card__variations {display:grid;gap:12px;min-width:0;}
+.web-card__variation-list {display:grid;gap:8px;}
+.web-card__variation-row {display:grid;grid-template-columns:28px minmax(0,1.5fr) minmax(110px,1fr) auto;gap:10px;align-items:end;border:1px solid var(--mobbi-border);border-radius:8px;padding:10px;min-width:0;}
+.web-card__variation-row > .web-card__question-index {align-self:center;}
+.web-card__row-actions,.web-card__question-add-actions,.web-card__question-tabs,.web-card__variation-tools {display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.web-card__question-tabs {padding-bottom:10px;border-bottom:1px solid var(--mobbi-border);}
+.web-card__variation-options {display:grid;gap:6px;max-height:420px;overflow-y:auto;}
+.web-card__variation-option {display:grid;grid-template-columns:minmax(130px,1fr) minmax(150px,1.3fr) minmax(140px,1fr);align-items:end;gap:8px;padding:10px 4px;border-bottom:1px solid var(--mobbi-border);}
+.web-card__variation-option-name {font-weight:600;font-size:13px;overflow-wrap:anywhere;align-self:center;}
+.web-card__share-settings {display:grid;gap:9px;padding:12px;border:1px solid var(--mobbi-border);border-radius:8px;}
+@media(max-width:760px) {
+  .web-card__variation-row {grid-template-columns:28px minmax(0,1fr) minmax(110px,1fr);}
+  .web-card__variation-row > button {grid-column:2/-1;justify-self:end;}
+  .web-card__variation-option {grid-template-columns:1fr 1fr;}
+  .web-card__variation-option-name {grid-column:1/-1;}
+}
+@media(max-width:420px) {
+  .web-card__variation-row {grid-template-columns:28px 1fr;}
+  .web-card__variation-row > div:nth-child(3) {grid-column:2;}
+  .web-card__variation-row > button {grid-column:2;}
+  .web-card__variation-option {grid-template-columns:1fr;}
+}
+
+.web-card__variation-copy {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;border-bottom:1px solid var(--mobbi-border);padding:0 0 12px;}
+.web-card__variation-copy > .web-card__option-confirm {grid-column:1/-1;}
+@media(max-width:500px){.web-card__variation-copy {grid-template-columns:1fr;}}
+/* 3.3 UX — edição progressiva: lista compacta e modal, com suporte a dezenas de opções. */
+.web-card__variation-summary {display:flex;align-items:center;gap:12px;min-width:0;padding:10px 12px;border:1px solid var(--mobbi-border);border-radius:8px;background:#fff;}
+.web-card__variation-thumb {height:48px;width:48px;object-fit:cover;flex-shrink:0;border-radius:6px;border:1px solid var(--mobbi-border);}
+.web-card__variation-thumb--empty {display:grid;place-items:center;background:var(--mobbi-brand-soft);color:var(--mobbi-brand-primary);font-size:12px;font-weight:700;}
+.web-card__variation-summary-main {display:grid;gap:3px;flex:1;min-width:0;font-size:13px;}
+.web-card__variation-summary-main strong {overflow-wrap:anywhere;}
+.web-card__variation-summary-main span {color:var(--mobbi-text-secondary);font-size:12px;overflow-wrap:anywhere;}
+.web-card__variation-summary-price {font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.web-card__variation-editor {display:grid;gap:13px;min-width:0;}
+.web-card__variation-modal {width:min(100%,600px);}
+.web-card__options-toolbar {display:grid;gap:10px;}
+.web-card__options-list {display:grid;gap:0;max-height:400px;overflow-y:auto;}
+.web-card__option {align-items:center;padding:10px 2px;}
+.web-card__option-summary {display:grid;gap:4px;flex:1;min-width:160px;font-size:13px;}
+.web-card__option-summary strong {overflow-wrap:anywhere;}
+.web-card__option-summary span {font-size:12px;color:var(--mobbi-text-secondary);}
+.web-card__bulk-add {display:grid;gap:10px;padding:12px;border:1px solid var(--mobbi-border);border-radius:8px;background:var(--mobbi-surface,#faf9fc);}
+.web-card__options-pagination {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mobbi-text-secondary);}
+.web-card__variation-batch {display:grid;gap:10px;border:1px solid var(--mobbi-border);border-radius:8px;padding:12px;}
+.web-card__variation-batch-actions {display:flex;flex-wrap:wrap;gap:8px;}
+.web-card__variation-option {grid-template-columns:minmax(135px,1fr) minmax(180px,1.1fr) minmax(120px,0.8fr);align-items:center;}
+@media(max-width:760px){
+ .web-card__variation-summary {flex-wrap:wrap;}
+ .web-card__variation-summary-main {flex:1 1 calc(100% - 75px);}
+ .web-card__variation-summary-price {margin-left:60px;}
+ .web-card__variation-summary > .web-card__row-actions {margin-left:auto;}
+ .web-card__variation-option {grid-template-columns:1fr 1fr;}
+ .web-card__option-actions {flex-wrap:wrap;justify-content:flex-end;}
+}
+@media(max-width:470px){
+ .web-card__variation-summary-price {margin-left:0;}
+ .web-card__variation-summary > .web-card__row-actions {width:100%;justify-content:flex-end;}
+ .web-card__variation-option {grid-template-columns:1fr;}
+ .web-card__options-pagination > .web-card__row-actions {width:100%;justify-content:flex-end;}
+}
+/* Etapa 3.3 — navegação por pastas de variações; complementos em modais canônicos. */
+.web-card__folder-anchor {scroll-margin-top:20px;}
+.web-card__variation-summary {padding:8px 10px;gap:8px;}
+.web-card__folder-open {display:flex;align-items:center;gap:12px;flex:1;min-width:0;padding:3px 4px!important;text-align:left;min-height:48px;justify-content:initial!important;}
+.web-card__folder-open-content {display:flex;align-items:center;gap:12px;min-width:0;flex:1;width:100%;}
+.web-card__folder-open .web-card__variation-summary-main {text-align:left;}
+.web-card__folder-chevron {font-size:25px;color:var(--mobbi-text-muted);font-weight:400;line-height:1;}
+.web-card__folder-menu {position:relative;flex:none;}
+.web-card__ellipsis {min-width:42px!important;min-height:42px!important;padding:4px!important;border:0!important;box-shadow:none!important;background:transparent!important;font-size:21px;line-height:1;}
+.web-card__folder-popover {position:absolute;z-index:6;right:0;top:100%;display:grid;gap:4px;background:#fff;border:1px solid var(--mobbi-border);border-radius:8px;padding:6px;box-shadow:0 8px 20px #24193414;min-width:148px;}
+.web-card__popover-action {justify-content:flex-start!important;width:100%;}
+.web-card__folder-detail {border:1px solid var(--mobbi-border);border-radius:8px;padding:14px;display:grid;gap:14px;min-width:0;}
+.web-card__folder-title {display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.web-card__folder-title-main {flex:1;min-width:170px;}
+.web-card__folder-title-main h3 {margin:0 0 3px;font-size:16px;}
+.web-card__folder-title-main p {margin:0;color:var(--mobbi-text-secondary);font-size:12px;}
+.web-card__folder-settings {display:grid;grid-template-columns:1.3fr 0.7fr 0.7fr 1.2fr;gap:10px;align-items:end;}
+.web-card__folder-toolbar {display:flex;align-items:end;flex-wrap:wrap;gap:8px;}
+.web-card__folder-toolbar .web-card__folder-search {flex:1 1 180px;min-width:170px;}
+.web-card__folder-aux {display:grid;gap:10px;padding:12px;background:#faf9fc;border:1px solid var(--mobbi-border);border-radius:8px;}
+.web-card__folder-reuse-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:230px;overflow:auto;}
+.web-card__folder-items {display:grid;gap:0;}
+.web-card__folder-item {display:flex;gap:12px;align-items:center;min-width:0;padding:10px 4px;border-bottom:1px solid var(--mobbi-border);}
+.web-card__folder-item-info {display:grid;gap:4px;flex:1;min-width:125px;font-size:13px;}
+.web-card__folder-item-info strong,.web-card__folder-item-info span {overflow-wrap:anywhere;}
+.web-card__folder-item-info span {color:var(--mobbi-text-secondary);font-size:12px;}
+.web-card__folder-item .web-card__row-actions {flex:none;}
+@media (max-width:980px) {
+  .web-card__folder-settings {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .web-card__folder-item {flex-wrap:wrap;}
+}
+@media (max-width:640px) {
+  .web-card__variation-summary {flex-wrap:wrap;}
+  .web-card__folder-open {flex-basis:100%;}
+  .web-card__variation-summary > button:not(.web-card__folder-open) {margin-left:auto;}
+  .web-card__folder-settings,.web-card__folder-reuse-list {grid-template-columns:1fr;}
+  .web-card__folder-item .web-card__row-actions {margin-left:auto;}
+  .web-card__folder-detail {padding:10px;}
+  .web-card__folder-toolbar > button {flex:1 1 140px;}
+}
+
+/* UX Cardápio — botões de complemento alinhados à base dos inputs na edição.
+   O estado resumido mantém alinhamento central; no celular, os campos ocupam a largura disponível. */
+.web-card__complement-option--editing {align-items:flex-end;}
+.web-card__complement-option--editing > .web-card__row-actions {align-self:flex-end;}
+@media (max-width:760px) {
+  .web-card__complement-option--editing {align-items:stretch;}
+}
+/* 3.3 — escolha inicial de modalidade e identificação compacta, sem estilos paralelos de botões. */
+.web-card__mode-select {display:grid;gap:16px;max-width:880px;width:100%;margin:0 auto;padding:5px 0 8px;}
+.web-card__mode-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.web-card__mode-choice {height:auto;min-height:152px;text-align:left;padding:18px;background:#fff;border:1px solid var(--mobbi-border);border-radius:8px;white-space:normal;}
+.web-card__mode-choice:hover {border-color:var(--mobbi-brand-primary);background:var(--mobbi-brand-soft);}
+.web-card__mode-choice > span {display:flex;align-items:flex-start;gap:13px;width:100%;min-width:0;}
+.web-card__mode-icon {height:36px;width:36px;flex:0 0 36px;border-radius:7px;background:var(--mobbi-brand-soft);color:var(--mobbi-brand-primary);display:grid;place-items:center;font-weight:700;font-size:17px;}
+.web-card__mode-copy {display:grid;gap:6px;min-width:0;flex:1;line-height:1.4;}
+.web-card__mode-copy strong {font-size:15px;color:var(--mobbi-text-primary);}
+.web-card__mode-copy small {font-size:12px;font-weight:400;color:var(--mobbi-text-secondary);white-space:normal;}
+.web-card__mode-arrow {font-size:24px;color:var(--mobbi-brand-primary);line-height:1;align-self:center;}
+.web-card__form-mode {display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+.web-card__form-mode-label {display:inline-flex;align-items:center;padding:5px 9px;background:var(--mobbi-brand-soft);border-radius:5px;font-size:12px;font-weight:650;color:var(--mobbi-brand-primary);}
+.web-card__form-mode-subtitle {font-size:12px;color:var(--mobbi-text-secondary);}
+@media(max-width:700px){.web-card__mode-options{grid-template-columns:minmax(0,1fr);}.web-card__mode-choice{min-height:116px;padding:15px;}}
+
+/* Etapa 3.3 — apresentação do cadastro: menos ruído, foto visível e campos agrupados.
+   Mantém os componentes e controles globais de packages/ui. */
+.web-card__panel--choose {padding:0;border:0;background:transparent;}
+.web-card__mode-select {max-width:860px;margin:12px auto 0;gap:17px;padding:0;}
+.web-card__mode-heading {display:grid;gap:8px;}
+.web-card__mode-heading > p {margin:0;color:var(--mobbi-text-secondary);font-size:13px;line-height:1.45;}
+.web-card__mode-options {gap:14px;}
+.web-card__mode-choice {min-height:166px;padding:22px 19px;border-radius:10px;transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease;}
+.web-card__mode-choice:hover,.web-card__mode-choice:focus-visible {box-shadow:0 0 0 1px var(--mobbi-brand-primary);}
+.web-card__mode-choice > span {align-items:center;gap:13px;}
+.web-card__mode-icon {width:46px;height:46px;flex:0 0 46px;border-radius:9px;}
+.web-card__mode-icon svg {width:25px;height:25px;}
+.web-card__mode-copy {gap:8px;}
+.web-card__mode-copy strong {font-size:16px;}
+.web-card__mode-example {display:block;font-size:12px;font-weight:500;color:var(--mobbi-brand-primary);line-height:1.3;}
+.web-card__mode-arrow {font-size:29px;}
+.web-card__identity-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,282px);gap:20px;align-items:stretch;min-width:0;}
+.web-card__identity-fields {display:grid;align-content:start;gap:14px;min-width:0;}
+.web-card__identity-description {min-width:0;}
+.web-card__identity-media {display:grid;align-content:start;gap:10px;padding:14px;border:1px solid var(--mobbi-border);border-radius:9px;background:#fbfaff;min-width:0;}
+.web-card__identity-media-title {display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;}
+.web-card__identity-media-title span {font-size:11px;font-weight:400;color:var(--mobbi-text-muted);}
+.web-card__media {display:grid;align-content:start;gap:10px;min-width:0;}
+.web-card__media-preview {height:170px;min-height:120px;width:100%;border:1px dashed #d6cee4;border-radius:8px;overflow:hidden;background:linear-gradient(150deg,#faf8ff 0%,#f3f0f9 100%);display:grid;place-items:center;}
+.web-card__media-preview--filled {border-style:solid;background:#fff;}
+.web-card__media-preview img {width:100%;height:100%;object-fit:cover;object-position:center;display:block;}
+.web-card__media-placeholder {display:grid;justify-items:center;align-content:center;gap:9px;padding:10px;color:#88799e;text-align:center;min-height:100%;}
+.web-card__media-placeholder span {font-size:12px;color:var(--mobbi-text-secondary);}
+.web-card__media-controls {display:grid;align-content:start;gap:5px;min-width:0;}
+.web-card__media-foot {display:flex;align-items:flex-start;justify-content:space-between;gap:6px;flex-wrap:wrap;}
+.web-card__media-foot p {margin:0;font-size:11px;color:var(--mobbi-text-muted);line-height:1.4;flex:1 1 120px;}
+.web-card__media-foot button {font-size:11px;padding:4px 7px;min-height:28px;}
+.web-card__media--compact {grid-template-columns:104px minmax(0,1fr);align-items:start;gap:14px;}
+.web-card__media--compact .web-card__media-preview {height:104px;min-height:104px;}
+.web-card__media--compact .web-card__media-controls {align-self:center;}
+@media(max-width:1010px){
+  .web-card__identity-layout {grid-template-columns:minmax(0,1fr) 245px;gap:14px;}
+  .web-card__identity-fields .web-card__fields {grid-template-columns:minmax(0,1fr);}
+}
+@media(max-width:740px){
+  .web-card__mode-select {margin-top:0;}
+  .web-card__mode-options {grid-template-columns:1fr;gap:9px;}
+  .web-card__mode-choice {min-height:115px;padding:15px;}
+  .web-card__identity-layout {grid-template-columns:minmax(0,1fr);}
+  .web-card__identity-fields .web-card__fields {grid-template-columns:minmax(0,1fr);}
+  .web-card__identity-media {grid-row:2;}
+  .web-card__identity-media .web-card__media {grid-template-columns:110px minmax(0,1fr);gap:12px;}
+  .web-card__identity-media .web-card__media-preview {height:110px;min-height:110px;}
+}
+@media(max-width:420px){
+  .web-card__media--compact,.web-card__identity-media .web-card__media {grid-template-columns:1fr;}
+  .web-card__media--compact .web-card__media-preview,.web-card__identity-media .web-card__media-preview {height:156px;}
+}
+
+/* Revisão 3.3 — composição mais clara, listas de opções fora dos modais de grupo. */
+@media(min-width:741px){
+  .web-card__identity-fields {display:flex;flex-direction:column;gap:14px;min-height:100%;}
+  .web-card__identity-description {margin-top:auto;}
+}
+.web-card__complements {margin-top:26px;}
+.web-card__folder-list-heading {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+.web-card__folder-list-heading > div {display:grid;gap:4px;}
+.web-card__folder-list-heading strong {font-size:14px;}
+.web-card__complement-count {font-size:12px;color:var(--mobbi-text-secondary);white-space:nowrap;}
+@media(max-width:640px){
+  .web-card__complement-count {display:none;}
+  .web-card__folder-list-heading button {width:100%;}
+}
+
+/* Revisão 3.3 — Item Único: identificação delimitada, descrição realmente ampla,
+   contagem clara de complementos e edição compacta por lápis. Sem afetar o Item Variável. */
+.web-card__identity-panel--unico {display:grid;gap:14px;padding:16px;border:1px solid var(--mobbi-border);border-radius:8px;min-width:0;}
+.web-card__identity-panel--unico .web-card__identity-fields {min-width:0;}
+.web-card__identity-panel--unico .web-card__identity-description {margin-top:0;flex:1;display:flex;flex-direction:column;min-width:0;}
+.web-card__identity-panel--unico .web-card__identity-description > div {display:grid;grid-template-rows:auto minmax(0,1fr);flex:1;}
+.web-card__identity-panel--unico .web-card__identity-description > div > div {min-height:150px;}
+.web-card__identity-panel--unico .web-card__identity-description textarea {min-height:160px;height:100%;}
+.web-card__identity-panel--unico + .web-card__complements {margin-top:34px;}
+.web-card__complements--unico .web-card__folder-open-content {gap:15px;}
+.web-card__complements--unico .web-card__variation-summary-main {display:grid;gap:4px;min-width:0;flex:1;}
+.web-card__complements--unico .web-card__complement-count {display:inline-flex;align-items:center;justify-content:center;padding:4px 9px;border-radius:5px;background:#f6f4fa;color:var(--mobbi-text-secondary);font-size:11px;font-weight:500;flex:none;white-space:nowrap;}
+.web-card__complements--unico .web-card__folder-chevron {margin-left:2px;flex:none;}
+.web-card__complements--unico .web-card__folder-title {gap:7px;}
+.web-card__complements--unico .web-card__folder-title-main {flex:0 1 auto;min-width:0;}
+.web-card__complement-pencil {width:36px;min-width:36px!important;min-height:36px!important;border:0!important;background:transparent!important;padding:7px!important;color:var(--mobbi-brand-primary)!important;}
+.web-card__complement-pencil:hover {background:var(--mobbi-brand-soft)!important;}
+.web-card__complement-pencil svg {display:block;}
+@media (max-width:740px) {
+  .web-card__identity-panel--unico {padding:12px;}
+  .web-card__identity-panel--unico .web-card__identity-description textarea {min-height:150px;}
+  .web-card__identity-panel--unico + .web-card__complements {margin-top:24px;}
+}
+@media (max-width:640px) {
+  .web-card__complements--unico .web-card__complement-count {display:none;}
+}
+
+/* Item único — Complementos têm delimitação própria, como Identificação.
+   Grupos continuam compactos e com navegação interna preservada. */
+.web-card__complements--unico {
+  border:1px solid var(--mobbi-border);
+  border-radius:8px;
+  background:#fff;
+  padding:16px;
+  min-width:0;
+}
+@media(max-width:740px){
+  .web-card__complements--unico {padding:12px;}
+}
+/* Prévia: preenchimento centralizado da moldura, com corte proporcional quando necessário.
+   Não remove margens que já estejam incorporadas aos pixels do arquivo original. */
+.web-card__media-preview {position:relative;}
+.web-card__media-preview img {
+  position:absolute;inset:0;display:block;
+  width:100%;height:100%;max-width:100%;max-height:100%;
+  object-fit:cover;object-position:center;
+}
+
+/* Etapa 3.3 — revisão visual exclusiva do Item variável.
+   Identificação espelha o Item único, preservando os componentes compartilhados. */
+.web-card__identity-panel--variavel {
+  display:grid;gap:14px;padding:16px;border:1px solid var(--mobbi-border);
+  border-radius:8px;min-width:0;background:#fff;
+}
+.web-card__identity-panel--variavel .web-card__identity-fields {min-width:0;}
+.web-card__identity-panel--variavel .web-card__identity-description {
+  margin-top:0;flex:1;display:flex;flex-direction:column;min-width:0;
+}
+.web-card__identity-panel--variavel .web-card__identity-description > div {
+  display:grid;grid-template-rows:auto minmax(0,1fr);flex:1;
+}
+.web-card__identity-panel--variavel .web-card__identity-description > div > div {min-height:150px;}
+.web-card__identity-panel--variavel .web-card__identity-description textarea {min-height:160px;height:100%;}
+.web-card__identity-panel--variavel + .web-card__variations {margin-top:26px;}
+
+/* A pasta mantém o título e a foto de um lado e o preço em texto, sem selo ou card aninhado. */
+.web-card__variation-price-inline {
+  display:grid;justify-items:end;gap:2px;flex:none;white-space:nowrap;
+  font-variant-numeric:tabular-nums;text-align:right;
+}
+.web-card__variation-price-inline strong {font-size:14px;font-weight:700;color:var(--mobbi-text-primary);}
+.web-card__variation-price-inline small {font-size:11px;font-weight:400;color:var(--mobbi-text-secondary);}
+.web-card__folder-open .web-card__variation-price-inline {margin-left:auto;}
+.web-card__variation-summary .web-card__folder-chevron {margin-left:0;}
+
+/* A configuração não disputa mais uma linha com a lista de sabores. */
+.web-card__folder-config {display:grid;gap:14px;padding:14px;border:1px solid var(--mobbi-border);border-radius:8px;background:#fff;min-width:0;}
+.web-card__folder-config-head {display:grid;gap:3px;}
+.web-card__folder-config-head strong {font-size:14px;}
+.web-card__folder-config-head span {font-size:12px;color:var(--mobbi-text-secondary);}
+.web-card__folder-config .web-card__folder-settings {grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,.7fr));gap:12px;}
+.web-card__folder-pricing {border-top:1px solid var(--mobbi-border);padding-top:12px;display:grid;grid-template-columns:minmax(210px,340px) minmax(0,1fr);gap:12px;align-items:end;}
+.web-card__folder-pricing .web-card__help {padding-bottom:9px;}
+
+/* Item interno: preço legível e ações alinhadas; configuração detalhada apenas no modal. */
+.web-card__folder-item--compact {gap:12px;}
+.web-card__folder-item--compact .web-card__folder-item-info {min-width:0;}
+.web-card__folder-item-price-summary {flex:0 1 180px;text-align:right;font-size:12px;color:var(--mobbi-text-secondary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.web-card__folder-item--compact .web-card__row-actions {display:flex;align-items:center;gap:6px;flex-wrap:nowrap;}
+.web-card__folder-price-editor {display:grid;gap:11px;}
+.web-card__folder-price-editor > strong {font-size:13px;}
+.web-card__folder-special-price {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;}
+
+@media(max-width:1000px){
+  .web-card__folder-pricing {grid-template-columns:1fr;}
+  .web-card__folder-pricing .web-card__help {padding-bottom:0;}
+  .web-card__folder-item-price-summary {flex-basis:130px;}
+}
+@media(max-width:740px){
+  .web-card__identity-panel--variavel {padding:12px;}
+  .web-card__identity-panel--variavel .web-card__identity-description textarea {min-height:150px;}
+  .web-card__identity-panel--variavel + .web-card__variations {margin-top:20px;}
+  .web-card__folder-config .web-card__folder-settings {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .web-card__folder-config .web-card__folder-settings > :first-child {grid-column:1/-1;}
+  .web-card__folder-item--compact .web-card__folder-item-price-summary {flex:1 1 auto;text-align:left;}
+  .web-card__folder-item--compact .web-card__row-actions {margin-left:auto;}
+}
+@media(max-width:520px){
+  .web-card__variation-summary .web-card__variation-price-inline {margin-left:auto;}
+  .web-card__folder-config .web-card__folder-settings,.web-card__folder-special-price {grid-template-columns:1fr;}
+  .web-card__folder-config .web-card__folder-settings > :first-child {grid-column:auto;}
+  .web-card__folder-item--compact .web-card__folder-item-info {flex:1 1 calc(100% - 65px);}
+  .web-card__folder-item--compact .web-card__folder-item-price-summary {flex:1 1 calc(100% - 145px);}
+}
+
+/* Miniaturas seguem o enquadramento universal por URL (sem letterboxing). */
+.web-card__variations .web-card__variation-thumb:not(.web-card__variation-thumb--empty) {object-fit:cover;object-position:center;}
+
+/* UX 3.3 — Molduras individuais somente nos itens internos das variações.
+   Preserva alinhamento, controles e quebra responsiva existentes. */
+.web-card__folder-detail .web-card__folder-items {
+  gap:10px;
+}
+.web-card__folder-detail .web-card__folder-item--compact {
+  padding:12px 14px;
+  border:1px solid var(--mobbi-border);
+  border-radius:8px;
+  background:#fff;
+}
+
+
+/* Revisão 3.3 — molduras externas também no cadastro variável.
+   Usa o mesmo acabamento das seções de Item único, sem criar cards pesados. */
+.web-card__variations, .web-card__complements--variavel {
+  border:1px solid var(--mobbi-border);
+  border-radius:8px;
+  padding:16px;
+  background:#fff;
+  min-width:0;
+}
+.web-card__complements--variavel {margin-top:26px;}
+/* O preço é informação da pasta e fica ao lado da ação de edição,
+   fora do botão que navega para o conteúdo. */
+.web-card__variation-summary > .web-card__variation-price-inline {margin-left:auto;}
+.web-card__variation-summary > .web-card__folder-open {flex:1 1 auto;min-width:0;}
+.web-card__complements--variavel .web-card__complement-count {
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:4px 9px;border-radius:5px;background:#f6f4fa;
+  font-size:11px;font-weight:500;color:var(--mobbi-text-secondary);
+}
+.web-card__complements--variavel .web-card__folder-title {gap:7px;}
+.web-card__complements--variavel .web-card__folder-title-main {flex:0 1 auto;min-width:0;}
+@media(max-width:740px){
+  .web-card__variations,.web-card__complements--variavel {padding:12px;}
+}
+@media(max-width:640px){
+  .web-card__variation-summary > .web-card__variation-price-inline {margin-left:0;}
+  .web-card__variation-summary > .web-card__folder-open {flex-basis:100%;}
+  .web-card__complements--variavel .web-card__complement-count {display:none;}
+}
+/* Complementos do Item variável repetem a densidade visual do Item único. */
+.web-card__complements--variavel .web-card__folder-open-content {gap:15px;}
+.web-card__complements--variavel .web-card__variation-summary-main {display:grid;gap:4px;min-width:0;flex:1;}
+.web-card__complements--variavel .web-card__folder-chevron {margin-left:2px;flex:none;}
+.web-card__complements--variavel .web-card__complement-count {flex:none;white-space:nowrap;}
+
+/* Mensagem curta dentro do modal compartilhado, sem redefinir o Design System. */
+.web-card__draft-content {display:grid;gap:8px;}
+.web-card__draft-content .web-card__draft-message {
+  margin:0; font-size:13px; line-height:1.5; color:var(--mobbi-text-primary);
+}
+.web-card__draft-content .web-card__draft-note {
+  margin:0; font-size:12px; line-height:1.45; color:var(--mobbi-text-muted);
+}
+
+/* Revisão final 3.3 — opções de complementos em linhas com moldura,
+   no Item único e no Item variável, sem criar um layout de cards grandes. */
+.web-card__complements .web-card__folder-detail .web-card__folder-items {
+  display:grid;
+  gap:10px;
+}
+.web-card__complements .web-card__folder-detail .web-card__folder-item {
+  padding:12px 14px;
+  border:1px solid var(--mobbi-border);
+  border-radius:8px;
+  background:#fff;
+}
+
+/* Escolha do formato ocupa a mesma largura e alinhamento do formulário.
+   Antes, max-width + margin:auto isolavam dois cards no centro da página. */
+.web-card__panel--choose {
+  padding:20px 22px;
+  border:1px solid var(--mobbi-border);
+  border-radius:8px;
+  background:#fff;
+}
+.web-card__panel--choose .web-card__mode-select {
+  max-width:none;
+  width:100%;
+  margin:0;
+  padding:0;
+  gap:16px;
+}
+.web-card__panel--choose .web-card__mode-options {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.web-card__panel--choose .web-card__mode-choice {
+  min-height:124px;
+  padding:16px 18px;
+  border-radius:8px;
+  box-shadow:none;
+}
+.web-card__panel--choose .web-card__mode-copy {gap:5px;}
+.web-card__panel--choose .web-card__mode-copy strong {font-size:15px;}
+.web-card__panel--choose .web-card__mode-copy small {font-size:12px;line-height:1.4;}
+.web-card__panel--choose .web-card__mode-example {
+  font-size:11px;
+  font-weight:400;
+  color:var(--mobbi-text-secondary);
+}
+@media(max-width:1050px) {
+  .web-card__panel--choose .web-card__mode-options {grid-template-columns:minmax(0,1fr);}
+  .web-card__panel--choose .web-card__mode-choice {min-height:104px;}
+}
+@media(max-width:700px) {
+  .web-card__panel--choose {padding:14px;}
+  .web-card__complements .web-card__folder-detail .web-card__folder-item {padding:10px;}
+}
+
+/* Etapa 3.4 — formação de preço opcional, sem campos permanentes no cadastro. */
+.web-card__price-field-with-button {display:flex;align-items:flex-end;gap:8px;min-width:0;}
+.web-card__price-field-with-button > :first-child {flex:1 1 auto;min-width:0;}
+.web-card__price-field-with-button > button {flex:0 0 auto;white-space:nowrap;}
+.web-card__price-modal {width:min(100%,760px);}
+.web-card__price-form {display:grid;gap:16px;min-width:0;}
+.web-card__price-form-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.web-card__price-summary {display:grid;grid-template-columns:170px minmax(0,1fr);align-items:center;gap:14px;border:1px solid var(--mobbi-border);border-radius:8px;padding:12px;}
+.web-card__price-donut {width:155px;height:155px;position:relative;margin:auto;}
+.web-card__price-donut > svg {display:block;width:100%;height:100%;}
+.web-card__price-donut-center {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;text-align:center;pointer-events:none;}
+.web-card__price-donut-center small {font-size:10px;color:var(--mobbi-text-secondary);}
+.web-card__price-donut-center strong {font-size:13px;font-variant-numeric:tabular-nums;}
+.web-card__price-legend {display:grid;gap:12px;min-width:0;}
+.web-card__price-legend-row {display:flex;align-items:center;gap:8px;font-size:12px;}
+.web-card__price-legend-row > span:nth-child(2) {flex:1;min-width:0;}
+.web-card__price-legend-row > strong {white-space:nowrap;font-variant-numeric:tabular-nums;}
+.web-card__price-legend-dot {width:9px;height:9px;border-radius:50%;flex:0 0 9px;}
+.web-card__price-invalid {color:#a23b32;}
+/* Combinação: somente um limite de opções, configurado no modal de variação. */
+.web-card__combination-field {display:grid;gap:12px;border-top:1px solid var(--mobbi-border);padding-top:15px;}
+.web-card__combination-toggle {display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;cursor:pointer;}
+.web-card__combination-toggle input {accent-color:var(--mobbi-brand-primary);width:17px;height:17px;}
+.web-card__combination-field > :not(.web-card__combination-toggle) {max-width:350px;}
+.web-card__combination-status {grid-column:1/-1;display:grid;gap:5px;margin:0;font-size:12px;}
+.web-card__combination-status span {color:var(--mobbi-text-secondary);}
+@media(max-width:620px){
+  .web-card__price-field-with-button {align-items:stretch;flex-direction:column;}
+  .web-card__price-form-grid {grid-template-columns:minmax(0,1fr);}
+  .web-card__price-summary {grid-template-columns:minmax(0,1fr);}
+}
+
+/* 3.4 — refinamento final: lápis inline padronizado nas pastas e tipografia de configuração. */
+.web-card__folder-title-name {display:flex;align-items:center;gap:6px;min-width:0;}
+.web-card__folder-title-name h3 {margin:0;font-size:16px;overflow-wrap:anywhere;}
+.web-card__folder-title-name .web-card__complement-pencil {flex:0 0 36px;}
+.web-card__folder-config .web-card__combination-status strong {font-size:14px;line-height:1.4;}
+.web-card__simplification-help {margin:0;}
+
+/* Etapa 3.4 — seleção e edição em lote dos itens da variação.
+   Só aparece em modo de seleção; não modifica o cadastro normal. */
+/* Mantém Selecionar itens à esquerda de + Adicionar item, sem herdar o grid do cabeçalho. */
+.web-card__folder-list-heading > .web-card__bulk-heading-actions {display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:nowrap;}
+.web-card__bulk-toolbar {display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--mobbi-border);border-radius:8px;background:#faf9fc;padding:10px 12px;}
+.web-card__bulk-all {display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;}
+.web-card__bulk-all input,.web-card__bulk-row-check input {width:17px;height:17px;accent-color:var(--mobbi-brand-primary);cursor:pointer;}
+.web-card__bulk-count {color:var(--mobbi-text-secondary);font-size:12px;margin-left:auto;font-variant-numeric:tabular-nums;}
+.web-card__bulk-row-check {display:flex;align-items:center;justify-content:center;flex:0 0 24px;cursor:pointer;}
+.web-card__folder-detail .web-card__folder-item--selected {border-color:var(--mobbi-brand-primary);background:#fcfaff;}
+.web-card__bulk-modal {display:grid;gap:15px;min-width:0;}
+.web-card__bulk-summary {font-size:13px;color:var(--mobbi-text-secondary);margin:0;line-height:1.5;}
+.web-card__bulk-summary strong {color:var(--mobbi-text-primary);}
+@media(max-width:740px){
+  .web-card__folder-list-heading > .web-card__bulk-heading-actions {width:100%;justify-content:flex-start;flex-wrap:wrap;}
+  .web-card__bulk-heading-actions > button {flex:1 1 140px;}
+  .web-card__bulk-count {margin-left:0;}
+  .web-card__bulk-toolbar > button {flex:1 1 120px;}
+}
+
+/* Erro de categorias: recuperar sem perder o formulario. */
+.web-card__category-recovery {display:grid;justify-items:start;gap:8px;}
+
+/* 3.5A — Itens em linhas-card compactas, com navegação acessível por link. */
+.web-card__item-list {display:grid;gap:8px;min-width:0;}
+.web-card__item-row {position:relative;min-width:0;border:1px solid var(--mobbi-border);border-radius:8px;background:#fff;transition:border-color .15s,background .15s;}
+.web-card__item-row:hover,.web-card__item-row:focus-within {border-color:#c9b6ef;background:#fcfaff;z-index:2;}
+.web-card__item-link {display:grid;grid-template-columns:62px minmax(0,1fr) minmax(130px,auto) 14px;align-items:center;gap:13px;min-height:88px;padding:12px 158px 12px 13px;color:inherit;text-decoration:none;}
+.web-card__item-link:hover {text-decoration:none;color:inherit;}
+.web-card__item-thumb {width:62px;height:62px;display:grid;place-items:center;overflow:hidden;border-radius:7px;background:#f7f4fc;color:#a4a0b1;border:1px solid #e8e1f2;}
+.web-card__item-thumb img {width:100%;height:100%;object-fit:cover;display:block;}
+.web-card__item-content {min-width:0;display:grid;gap:4px;}
+.web-card__item-content h3 {font-size:14px;line-height:1.3;margin:0;font-weight:700;overflow-wrap:anywhere;}
+.web-card__item-content p {font-size:12px;color:var(--mobbi-text-secondary);margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.web-card__item-meta {display:flex;flex-wrap:wrap;gap:5px;font-size:11px;color:var(--mobbi-text-secondary);line-height:1.5;}
+.web-card__item-meta b {color:#aaa2b8;font-weight:400;}
+/* Ajuste 19: replicar as mesmas pills da listagem mobile apenas no metadado do desktop.
+   O mobile continua usando suas próprias pills e o restante do card desktop fica igual. */
+@media(min-width:601px){
+ .web-card__item-meta > .web-card__item-meta-pill {display:inline-flex;align-items:center;max-width:100%;padding:3px 6px;border-radius:5px;background:#f4f3f6;color:#675f70;font-size:10.5px;line-height:1.35;white-space:nowrap;}
+ /* Categorias muito longas podem quebrar dentro da pill sem estourar a coluna de dados. */
+ .web-card__item-meta > .web-card__item-meta-pill--category {min-width:0;white-space:normal;overflow-wrap:anywhere;}
+}
+/* Resumo secundário da listagem: existe somente no layout mobile. */
+.web-card__item-meta-mobile {display:none;}
+/* Identidade, resumos e preço específicos da listagem mobile. */
+.web-card__item-mobile-identity,.web-card__item-bottom-mobile {display:none;}
+.web-card__item-menu .web-card__item-menu-edit {display:none;}
+/* Descrição em faixa própria no celular; a cópia desktop segue no conteúdo original. */
+.web-card__item-description-mobile {display:none;}
+.web-card__item-value {justify-self:end;border-left:1px solid var(--mobbi-border);padding-left:15px;display:grid;gap:3px;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.web-card__item-value small {font-size:11px;color:var(--mobbi-text-secondary);}
+.web-card__item-value strong {font-size:15px;color:var(--mobbi-brand-primary);}
+.web-card__item-chevron {font-size:23px;font-weight:300;line-height:1;color:var(--mobbi-text-muted);text-align:right;}
+.web-card__item-actions {display:flex;align-items:center;justify-content:flex-end;gap:7px;position:absolute;right:13px;top:50%;transform:translateY(-50%);z-index:4;}
+.web-card__item-edit,.web-card__item-more {display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 7px;border:0;border-radius:6px;background:transparent;color:var(--mobbi-brand-primary);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.web-card__item-edit:hover,.web-card__item-more:hover,.web-card__item-more[aria-expanded=true] {background:var(--mobbi-brand-soft);}
+.web-card__item-edit:focus-visible,.web-card__item-more:focus-visible,.web-card__item-menu button:focus-visible,.web-card__detail-breadcrumb button:focus-visible {outline:2px solid var(--mobbi-brand-primary);outline-offset:2px;}
+.web-card__item-more {width:34px;height:34px;}
+.web-card__item-menu-wrap {position:relative;}
+.web-card__item-menu {position:absolute;right:0;top:calc(100% + 6px);z-index:11;min-width:160px;display:grid;padding:5px;border:1px solid var(--mobbi-border);border-radius:7px;background:#fff;box-shadow:0 8px 22px rgb(42 27 63 / 12%);}
+.web-card__item-menu button {display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:5px;background:transparent;color:var(--mobbi-text-primary);font:inherit;font-size:12px;text-align:left;padding:10px;cursor:pointer;}
+.web-card__item-menu button:hover {background:#f5f1fc;}
+.web-card__item-menu .web-card__item-menu-danger {color:#bc3030;}
+.web-card__item-menu .web-card__item-menu-danger:hover {background:#fff1f1;}
+
+/* 3.5A — Menu flutuante: manter todas as linhas-card compactas.
+   O card que abriu os tres pontos fica acima dos demais apenas na camada visual.
+   Nao altera altura, padding nem desloca o botao Editar. */
+.web-card__item-row:has(.web-card__item-more[aria-expanded="true"]) {
+  z-index:20;
+}
+@media(max-width:850px){
+ .web-card__item-link {grid-template-columns:56px minmax(0,1fr) minmax(105px,auto);gap:10px;padding-right:135px;}
+ .web-card__item-thumb {width:56px;height:56px;}
+ .web-card__item-chevron {display:none;}
+ .web-card__item-value {padding-left:10px;}
+ .web-card__item-value strong {font-size:13px;}
+ .web-card__item-actions {right:8px;}
+}
+/* 3.6C · Ajuste 17 — somente listagem de itens no celular (<=600px).
+   ⋯ no topo, nome sem disputa com status, descrição larga, quantidade/valor no rodapé.
+   Desktop mantém a mesma geometria e o botão Editar visível. */
+@media(max-width:600px){
+ .web-card__item-row {display:block;}
+ .web-card__item-link {width:100%;grid-template-columns:54px minmax(0,1fr);column-gap:10px;row-gap:10px;padding:11px 11px 12px;min-height:0;align-items:start;}
+ .web-card__item-thumb {width:54px;height:54px;grid-column:1;grid-row:1;}
+ .web-card__item-content {grid-column:2;grid-row:1;gap:6px;min-width:0;align-self:center;padding-right:31px;}
+ .web-card__item-content h3 {padding-right:45px;}
+ /* "Desativado" é mais largo que "Ativo": não pode sobrepor nomes longos. */
+ .web-card__item-row:has(.web-card__item-mobile-identity .web-card__availability-label:not(.web-card__availability-label--active)) .web-card__item-content h3 {padding-right:73px;}
+ .web-card__item-content p,.web-card__item-meta,.web-card__item-content .web-card__title-with-status > .web-card__availability-label {display:none;}
+ .web-card__item-content h3 {font-size:12.5px;line-height:1.4;overflow-wrap:break-word;}
+ .web-card__item-mobile-identity {display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px;min-width:0;}
+ .web-card__item-mobile-identity .web-card__availability-label {position:absolute;top:15px;right:45px;font-size:10px;padding:1px 6px;border-radius:5px;line-height:1.4;}
+ .web-card__item-category-mobile {font-size:11px;line-height:1.35;color:var(--mobbi-text-secondary);overflow-wrap:break-word;min-width:0;}
+ .web-card__item-description-mobile {grid-column:1 / -1;display:-webkit-box;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;overflow-wrap:break-word;color:var(--mobbi-text-secondary);font-size:12px;line-height:1.5;}
+ .web-card__item-value {display:none;}
+ .web-card__item-bottom-mobile {grid-column:1 / -1;display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;}
+ /* Ajuste 18: chips de metadados, somente na listagem mobile. Não existem chips vazios. */
+ .web-card__item-meta-mobile {display:flex;flex:1 1 auto;min-width:0;flex-wrap:wrap;align-items:center;gap:4px;color:var(--mobbi-text-secondary);}
+ .web-card__item-meta-pill {display:inline-flex;align-items:center;max-width:100%;padding:3px 6px;border-radius:5px;background:#f4f3f6;color:#675f70;font-size:10.5px;line-height:1.35;white-space:nowrap;}
+ .web-card__item-value-mobile {flex:0 0 auto;display:flex;align-items:baseline;justify-content:flex-end;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums;}
+ .web-card__item-value-mobile small {font-size:10px;color:var(--mobbi-text-secondary);}
+ .web-card__item-value-mobile strong {font-size:13px;color:var(--mobbi-brand-primary);font-weight:700;}
+ .web-card__item-actions {position:absolute;right:7px;top:7px;bottom:auto;transform:none;border:0;padding:0;gap:0;}
+ .web-card__item-row .web-card__item-edit {display:none;}
+ .web-card__item-row .web-card__item-menu-edit {display:flex;}
+ .web-card__item-more {width:34px;height:34px;}
+ .web-card__item-menu {top:calc(100% + 3px);}
+}
+/* Em telas sensíveis ao toque, evita que o hover permaneça após o tap.
+   O foco de teclado continua perceptível via :focus-visible. */
+@media(max-width:600px) and (hover:none) and (pointer:coarse){
+ .web-card__item-row:hover,.web-card__item-row:focus-within {border-color:var(--mobbi-border);background:#fff;}
+ .web-card__item-row:has(.web-card__item-link:focus-visible),.web-card__item-row:has(.web-card__item-more:focus-visible) {border-color:#c9b6ef;background:#fcfaff;}
+ .web-card__item-row:active {background:#faf8fd;}
+}
+
+/* 3.5A — Detalhe somente-leitura: dados canônicos, sem modificar o formulário. */
+/* Breadcrumb e retorno na mesma linha. O botão usa o padrão secundário do sistema. */
+.web-card__detail-page {gap:15px;}
+.web-card__detail-topbar {display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;}
+.web-card__detail-topbar > button {flex-shrink:0;min-width:76px;}
+.web-card__detail-breadcrumb {display:flex;align-items:center;gap:9px;min-width:0;font-size:12px;color:var(--mobbi-text-secondary);overflow-wrap:anywhere;}
+.web-card__detail-breadcrumb button {color:var(--mobbi-brand-primary);border:0;background:transparent;padding:3px 0;font:inherit;cursor:pointer;}
+.web-card__detail-hero {display:flex;align-items:center;gap:16px;padding:16px;border:1px solid var(--mobbi-border);background:#fff;border-radius:8px;position:relative;min-height:126px;}
+.web-card__detail-photo,.web-card__detail-no-photo {border-radius:7px;object-fit:cover;background:#f7f4fc;border:1px solid #e8e1f2;}
+.web-card__detail-hero-photo {width:96px;height:96px;flex-shrink:0;}
+.web-card__detail-no-photo {display:grid;place-content:center;justify-items:center;gap:5px;color:#9e96ac;}
+.web-card__detail-no-photo span {font-size:10px;}
+.web-card__detail-hero-text {min-width:0;flex:1;display:grid;gap:6px;}
+.web-card__detail-hero-text h1 {font-size:21px;margin:0;overflow-wrap:anywhere;}
+.web-card__detail-hero-text p {font-size:12px;margin:0;color:var(--mobbi-text-secondary);}
+.web-card__detail-hero-actions {display:grid;justify-items:end;align-content:start;gap:8px;flex:none;align-self:flex-start;}
+.web-card__detail-hero-actions .web-card__item-actions {position:static;transform:none;justify-content:flex-end;}
+.web-card__detail-price {display:flex;align-items:baseline;gap:9px;color:var(--mobbi-brand-primary);}
+.web-card__detail-price span {font-size:12px;color:var(--mobbi-text-secondary);}
+.web-card__detail-price strong {font-size:17px;font-variant-numeric:tabular-nums;}
+.web-card__detail-layout {display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px;align-items:start;}
+.web-card__detail-main {min-width:0;display:grid;gap:14px;}
+.web-card__detail-section,.web-card__detail-aside {display:grid;gap:11px;padding:17px;border:1px solid var(--mobbi-border);border-radius:8px;background:#fff;min-width:0;}
+.web-card__detail-section h2,.web-card__detail-aside h2 {margin:0;font-size:15px;}
+.web-card__detail-title-row {display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.web-card__detail-title-row span,.web-card__detail-count {font-size:11px;color:var(--mobbi-brand-primary);background:var(--mobbi-brand-soft);border-radius:5px;padding:5px 7px;white-space:nowrap;}
+.web-card__detail-description {margin:0;color:var(--mobbi-text-secondary);font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;}
+.web-card__detail-single-price {font-size:13px;display:flex;justify-content:space-between;gap:10px;padding:11px;border:1px solid var(--mobbi-border);border-radius:6px;}
+.web-card__detail-single-price strong {color:var(--mobbi-brand-primary);}
+.web-card__detail-accordion {border:1px solid var(--mobbi-border);border-radius:7px;background:#fff;min-width:0;}
+.web-card__detail-accordion-title {display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer;list-style:none;min-width:0;}
+.web-card__detail-accordion-title::-webkit-details-marker {display:none;}
+.web-card__detail-accordion-title::marker {content:"";}
+.web-card__detail-accordion-title:hover {background:#fcfbff;}
+.web-card__detail-accordion-title:focus-visible {outline:2px solid var(--mobbi-brand-primary);outline-offset:-2px;border-radius:6px;}
+.web-card__detail-accordion-arrow {display:inline-flex;align-items:center;justify-content:center;flex:0 0 25px;width:25px;height:25px;border:1px solid #e4d8f4;border-radius:6px;background:#faf7ff;color:var(--mobbi-brand-primary);transition:transform .18s ease,background .18s ease;}
+.web-card__detail-accordion-arrow svg {display:block;}
+.web-card__detail-accordion:not([open]) .web-card__detail-accordion-arrow {transform:rotate(-90deg);}
+.web-card__detail-accordion[open] > .web-card__detail-accordion-title .web-card__detail-accordion-arrow {background:#f0e9ff;}
+.web-card__detail-accordion-main {flex:1;min-width:0;display:grid;gap:4px;font-size:13px;}
+.web-card__detail-accordion-main strong {overflow-wrap:anywhere;}
+.web-card__detail-accordion-main small {font-size:11px;color:var(--mobbi-text-secondary);}
+.web-card__detail-variation-price {font-size:13px;color:var(--mobbi-brand-primary);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.web-card__detail-subtitle {margin:0;padding:0 12px 10px;font-size:12px;color:var(--mobbi-text-secondary);}
+.web-card__detail-options {border-top:1px solid var(--mobbi-border);padding:0 12px;}
+.web-card__detail-option {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #ede9f3;min-width:0;}
+.web-card__detail-option-thumb {width:44px;height:44px;object-fit:cover;object-position:center;flex:none;border:1px solid var(--mobbi-border);border-radius:6px;background:#fff;}
+.web-card__detail-option:last-child {border-bottom:0;}
+.web-card__detail-option div {min-width:0;display:grid;gap:3px;}
+.web-card__detail-option strong {font-size:12px;overflow-wrap:anywhere;}
+.web-card__detail-option small {font-size:11px;color:var(--mobbi-text-secondary);}
+.web-card__detail-option > span {font-size:11px;color:var(--mobbi-text-secondary);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.web-card__detail-empty {padding:11px 12px;font-size:12px;color:var(--mobbi-text-secondary);margin:0;}
+.web-card__detail-overrides {margin:0 12px 12px;padding:9px;border:1px solid var(--mobbi-border);border-radius:6px;font-size:12px;color:var(--mobbi-text-secondary);}
+.web-card__detail-overrides summary {cursor:pointer;color:var(--mobbi-brand-primary);font-weight:600;}
+.web-card__detail-overrides-content {display:grid;gap:10px;padding-top:10px;}
+.web-card__detail-overrides-content > div {display:grid;gap:3px;}
+.web-card__detail-overrides-content p {margin:0;}
+.web-card__detail-overrides-content small {font-size:11px;}
+.web-card__detail-aside {position:sticky;top:14px;gap:14px;}
+.web-card__detail-aside h2 {border-bottom:1px solid var(--mobbi-border);padding-bottom:12px;}
+.web-card__detail-primary {display:grid;gap:5px;}
+.web-card__detail-primary small {font-size:12px;color:var(--mobbi-text-secondary);}
+.web-card__detail-primary strong {font-size:18px;color:var(--mobbi-brand-primary);font-variant-numeric:tabular-nums;}
+.web-card__detail-aside dl {margin:0;display:grid;}
+.web-card__detail-aside dl div {display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--mobbi-border);font-size:12px;}
+.web-card__detail-aside dt {color:var(--mobbi-text-secondary);}
+.web-card__detail-aside dd {margin:0;text-align:right;font-weight:600;}
+.web-card__detail-help {font-size:11px;line-height:1.6;color:var(--mobbi-text-secondary);background:#f9f6fc;border-radius:6px;padding:12px;margin:0;}
+@media(max-width:930px){.web-card__detail-layout {grid-template-columns:minmax(0,1fr);}.web-card__detail-aside {position:static;}}
+@media(max-width:600px){
+ .web-card__detail-hero {align-items:flex-start;flex-wrap:wrap;gap:12px;}
+ .web-card__detail-hero-photo {height:65px;width:65px;}
+ .web-card__detail-hero-text {padding:0;}
+ .web-card__detail-hero-text h1 {font-size:17px;}
+ .web-card__detail-hero-actions {width:100%;gap:10px;padding-top:10px;border-top:1px solid var(--mobbi-border);}
+ .web-card__detail-hero-actions .web-card__item-actions {width:100%;justify-content:flex-end;}
+ .web-card__detail-section,.web-card__detail-aside {padding:13px;}
+ .web-card__detail-option {flex-wrap:wrap;}
+ .web-card__detail-option > span {white-space:normal;}
+}
+
+/* Etapa 3.5B — status junto ao nome em todos os níveis, com quebra natural no mobile. */
+.web-card__title-with-status {display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;min-width:0;}
+.web-card__title-with-status > h1,.web-card__title-with-status > h3,.web-card__title-with-status > strong {min-width:0;overflow-wrap:anywhere;}
+.web-card__title-with-status > .web-card__availability-label {flex:0 0 auto;}
+/* Etapa 3.5B — disponibilidade por ocorrência, sem sobrepor UX do cadastro. */
+.web-card__availability-label {display:inline-flex;align-items:center;max-width:100%;width:max-content;border:1px solid #e4dde9;border-radius:5px;background:#f8f6fa;color:#695f70;font-size:11px;font-weight:600;line-height:1.3;padding:3px 6px;white-space:normal;}
+.web-card__availability-label.web-card__availability-label--active {background:#eef8f1;border-color:#bddfca;color:#287246;}
+.web-card__availability-menu {display:inline-flex;position:relative;flex:0 0 auto;align-items:center;vertical-align:middle;}
+.web-card__availability-menu > .web-card__item-menu {display:grid;min-width:120px;white-space:nowrap;}
+.web-card__availability-menu > .web-card__item-more {width:35px;height:35px;padding:6px;}
+.web-card__availability-option-actions {display:flex!important;align-items:center;justify-content:flex-end;gap:8px;flex:0 1 auto;min-width:0;}
+.web-card__detail-option .web-card__detail-option-text {min-width:0;flex:1;display:grid;gap:3px;}
+.web-card__detail-option-price {font-size:11px;color:var(--mobbi-text-secondary);font-variant-numeric:tabular-nums;text-align:right;}
+.web-card__detail-accordion-title .web-card__availability-label {flex-shrink:0;}
+.web-card__availability-search {display:grid;gap:8px;}
+.web-card__availability-results {border:1px solid var(--mobbi-border);border-radius:7px;padding:9px 11px;display:grid;gap:7px;}
+.web-card__availability-results-header {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mobbi-text-secondary);font-size:12px;}
+.web-card__availability-batch {display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.web-card__availability-batch > button {font-size:12px;}
+.web-card__availability-result {display:flex;align-items:center;gap:10px;justify-content:space-between;border-top:1px solid var(--mobbi-border);min-width:0;font-size:12px;padding:6px 0;}
+.web-card__availability-result > span:first-child {min-width:0;flex:1;overflow-wrap:anywhere;}
+.web-card__availability-result > span:first-child strong {color:var(--mobbi-text-primary);}
+@media(max-width:600px){
+  .web-card__detail-accordion-title {gap:6px;flex-wrap:wrap;}
+  .web-card__detail-accordion-main {flex-basis:52%;}
+  .web-card__availability-menu > .web-card__item-more {min-width:44px;min-height:44px;}
+  .web-card__detail-option .web-card__availability-option-actions {flex-wrap:wrap;justify-content:flex-end;}
+  .web-card__availability-result {flex-wrap:wrap;}
+  .web-card__availability-batch > button {min-height:44px;}
+}
+
+/* Busca transversal de sabores/itens nas variações — apresentação compacta. */
+.web-card__variations-bulk-tools {display:flex;align-items:end;gap:10px;flex-wrap:wrap;min-width:0;}
+.web-card__variations-search {flex:1 1 220px;max-width:400px;min-width:0;}
+.web-card__variations-bulk-tools > button {margin-left:auto;}
+.web-card__variation-results {border:1px solid var(--mobbi-border);border-radius:8px;padding:10px 12px;background:#fff;min-width:0;display:grid;gap:7px;}
+.web-card__variation-results-heading {display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;}
+.web-card__variation-results-heading span {font-size:12px;color:var(--mobbi-text-secondary);}
+.web-card__variation-result-list {display:grid;min-width:0;}
+.web-card__variation-result {display:flex;align-items:center;gap:12px;min-width:0;padding:8px 5px;border-top:1px solid var(--mobbi-border);}
+.web-card__variation-result--selected {background:#fcfaff;}
+.web-card__variation-result-name {display:grid;gap:3px;flex:1 1 220px;min-width:0;font-size:13px;}
+.web-card__variation-result-name span {font-size:12px;color:var(--mobbi-text-secondary);overflow-wrap:anywhere;}
+.web-card__variation-result-name strong {overflow-wrap:anywhere;}
+.web-card__variation-result-price {flex:0 1 200px;text-align:right;font-size:12px;color:var(--mobbi-text-secondary);overflow-wrap:anywhere;}
+.web-card__variation-modal--bulk-compact {width:min(100%,480px);}
+.web-card__variation-selected-list {display:flex;gap:5px;flex-wrap:wrap;max-height:90px;overflow-y:auto;}
+.web-card__variation-selected-list span {font-size:12px;padding:4px 7px;border:1px solid var(--mobbi-border);border-radius:5px;background:#faf9fc;}
+@media(max-width:640px){
+  .web-card__variations-bulk-tools > button {margin-left:0;flex:1 1 100%;}
+  .web-card__variations-search {flex-basis:100%;max-width:none;}
+  .web-card__variation-result {flex-wrap:wrap;}
+  .web-card__variation-result-price {flex:1 1 auto;text-align:left;}
+  .web-card__variation-result > button {margin-left:auto;}
+}
+
+/* 3.5C — mesmo diálogo para ações de disponibilidade em todos os níveis. */
+.web-card__disable-dialog{display:grid;gap:11px;font-size:13px;}
+.web-card__disable-description{margin:0 0 3px;line-height:1.5;}
+.web-card__disable-option{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--mobbi-border);border-radius:7px;padding:11px 12px;cursor:pointer;}
+.web-card__disable-option:has(input:checked){border-color:#a884ee;background:#fbf9ff;}
+.web-card__disable-option input{margin:3px 0 0;accent-color:#793ce0;flex:0 0 auto;}
+.web-card__disable-option>span{display:grid;gap:3px;}
+.web-card__disable-option strong{font-size:13px;font-weight:650;}
+.web-card__disable-option small{font-size:12px;line-height:1.45;color:var(--mobbi-text-secondary);}
+.web-card__disable-option:has(input:disabled){opacity:.6;cursor:not-allowed;}
+
+/* 3.6A — Prévia somente leitura, utilizando o modal e os botões do Design System. */
+.web-card__preview-modal {width:min(100%,680px);max-height:min(92dvh,820px);}
+.web-card__preview {display:grid;gap:13px;min-width:0;}
+.web-card__preview-item {display:flex;align-items:center;gap:12px;min-width:0;padding-bottom:12px;border-bottom:1px solid var(--mobbi-border);}
+.web-card__preview-item > div {display:grid;gap:4px;min-width:0;}
+.web-card__preview-item strong {font-size:15px;overflow-wrap:anywhere;}
+.web-card__preview-item p {margin:0;font-size:12px;color:var(--mobbi-text-secondary);overflow-wrap:anywhere;}
+.web-card__preview-item small {color:var(--mobbi-text-muted);font-size:11px;}
+/* Moldura fotográfica: dimensões seguem o aspecto NATURAL da foto.
+   Diferente do antigo contain em retângulo fixo, não deixa barras internas,
+   não estica nem corta a imagem. Variáveis definem apenas a área máxima. */
+.web-card__photo-frame {
+  --mobbi-photo-max-width:74px;
+  --mobbi-photo-max-height:62px;
+  --mobbi-photo-ratio:1.2;
+  position:relative;display:flex;align-items:center;justify-content:center;flex:none;
+  width:min(var(--mobbi-photo-max-width),calc(var(--mobbi-photo-max-height) * var(--mobbi-photo-ratio)));
+  height:min(var(--mobbi-photo-max-height),calc(var(--mobbi-photo-max-width) / var(--mobbi-photo-ratio)));
+  max-width:100%;overflow:hidden;padding:0;border:1px solid var(--mobbi-border);
+  border-radius:6px;background:var(--mobbi-surface-soft);box-sizing:border-box;
+}
+.web-card__photo-frame--main {--mobbi-photo-max-width:108px;--mobbi-photo-max-height:88px;}
+.web-card__photo-frame--option {--mobbi-photo-max-width:54px;--mobbi-photo-max-height:54px;}
+.web-card__photo-frame > .web-card__photo-foreground {display:block;width:100%;height:100%;min-width:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center;background:transparent;}
+.web-card__preview-photo {width:100%;height:100%;object-fit:contain;object-position:center;background:transparent;}
+.web-card__preview-section {display:grid;gap:10px;padding-bottom:13px;border-bottom:1px solid var(--mobbi-border);min-width:0;}
+.web-card__preview-head {display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:13px;}
+.web-card__preview-head strong {font-size:13px;}
+.web-card__preview-head small,.web-card__preview-hint {font-size:11px;color:var(--mobbi-text-secondary);margin:0;}
+/* 3.6A — Quantidade de opções: seletor numérico compacto, toque de 44 px. */
+.web-card__preview-count-options {display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;}
+.web-card__preview-count-options > button {flex:0 0 44px;width:44px;min-width:44px;min-height:44px;padding:0;font-size:13px;font-weight:650;}
+.web-card__preview-count-options > .web-card__preview-count-choice--selected {border-color:var(--mobbi-brand-primary);background:var(--mobbi-brand-soft);color:var(--mobbi-brand-primary);}
+.web-card__preview-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0;}
+.web-card__preview-grid > button {justify-content:space-between;align-items:center;min-width:0;text-align:left;height:auto;min-height:48px;padding:9px 11px;}
+.web-card__preview-choice > span {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;width:100%;}
+.web-card__preview-choice-main {font-size:12px;font-weight:650;overflow-wrap:anywhere;}
+.web-card__preview-choice small {font-size:11px;font-weight:400;overflow-wrap:anywhere;}
+.web-card__preview-grid > .web-card__preview-choice--selected,.web-card__preview-options .web-card__preview-selected {border-color:var(--mobbi-brand-primary);background:var(--mobbi-brand-soft);color:var(--mobbi-brand-primary);}
+.web-card__preview-options {display:grid;gap:0;}
+.web-card__preview-option {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--mobbi-border);min-width:0;}
+.web-card__preview-option > .web-card__preview-option-info {display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 190px;}
+.web-card__preview-option-thumb {width:100%;height:100%;object-fit:contain;object-position:center;background:transparent;}
+.web-card__preview-option-copy {display:grid;gap:3px;min-width:0;overflow-wrap:anywhere;}
+.web-card__preview-option strong {font-size:12px;overflow-wrap:anywhere;}
+.web-card__preview-option small {font-size:11px;color:var(--mobbi-text-secondary);}
+.web-card__preview-option > button {flex:none;}
+.web-card__preview-quantity {display:flex;align-items:center;gap:6px;flex:none;}
+.web-card__preview-quantity > button {min-width:36px;padding:0 10px;}
+.web-card__preview-quantity output {min-width:22px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums;}
+.web-card__preview-total {display:grid;gap:7px;background:#f8f7fa;border:1px solid var(--mobbi-border);border-radius:7px;padding:12px;}
+.web-card__preview-total > div {display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12px;}
+.web-card__preview-total > div span {color:var(--mobbi-text-secondary);}
+.web-card__preview-total strong {font-variant-numeric:tabular-nums;text-align:right;font-size:13px;font-weight:650;color:var(--mobbi-text-primary);}
+.web-card__preview-status {font-size:12px!important;font-weight:600;color:var(--mobbi-text-secondary)!important;}
+.web-card__preview-grand {margin-top:3px;padding-top:9px;border-top:1px solid var(--mobbi-border);font-weight:650;color:var(--mobbi-text-primary);}
+.web-card__preview-grand--pending {align-items:flex-start;}
+.web-card__preview-grand strong {font-size:15px;}
+.web-card__preview-pending {border:1px solid var(--mobbi-border);border-radius:6px;padding:10px 12px;font-size:12px;background:#faf9fc;}
+.web-card__preview-pending ul {margin:6px 0 0;padding-left:18px;display:grid;gap:4px;}
+.web-card__preview-disclaimer {margin:0;font-size:11px;color:var(--mobbi-text-muted);}
+.web-card__detail-preview-button {margin:0;justify-self:stretch;}
+.web-card__detail-preview-button > button {width:100%;}
+@media(max-width:700px) {
+  .web-card__form-actions {flex-wrap:wrap;}
+  .web-card__form-actions > button {flex:1 1 160px;}
+  .web-card__detail-preview-button {margin:0;width:100%;}
+  .web-card__detail-preview-button > button {width:100%;}
+  .web-card__preview-grid {grid-template-columns:1fr;}
+  .web-card__preview-option {flex-wrap:wrap;}
+  .web-card__preview-option > button,.web-card__preview-option > .web-card__preview-quantity {margin-left:auto;}
+}
+
+/* 3.6C - Ajuste 2: cabeçalhos e textos no mobile.
+   Aplicar só no Cardápio. O SectionHeader e os botões oficiais de packages/ui
+   permanecem intactos; não modificar o formato de venda nem os dados salvos. */
+@media (max-width:520px) {
+  /* Em 356–393 px, o título não disputa horizontalmente com a ação de adicionar. */
+  .web-card__variations > .web-card__folder-anchor .mb-section-header,
+  .web-card__complements > .mb-section-header {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    align-items:start;
+    gap:10px;
+    min-width:0;
+  }
+  .web-card__variations > .web-card__folder-anchor .mb-section-header h2,
+  .web-card__complements > .mb-section-header h2 {
+    min-width:0;
+    max-width:100%;
+    line-height:1.35;
+    overflow-wrap:anywhere;
+  }
+  .web-card__variations > .web-card__folder-anchor .mb-section-header > div,
+  .web-card__complements > .mb-section-header > div {
+    min-width:0;
+    width:100%;
+  }
+  .web-card__variations > .web-card__folder-anchor .mb-section-header > div > button,
+  .web-card__complements > .mb-section-header > div > button {
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    min-height:44px;
+  }
+  .web-card__variations > .web-card__folder-anchor .mb-section-header button > span,
+  .web-card__complements > .mb-section-header button > span {
+    min-width:0;
+    white-space:normal;
+    text-align:center;
+    overflow-wrap:anywhere;
+  }
+
+  /* Descrições grandes, inclusive URLs sem espaços, ficam DENTRO do textarea.
+     Em telas estreitas não esticar o textarea até a área da foto. */
+  .web-card__identity-description > div,
+  .web-card__identity-description > div > div {
+    min-width:0;
+    max-width:100%;
+    width:100%;
+  }
+  .web-card__identity-description > div > div {overflow:hidden;}
+  .web-card__identity-panel--unico .web-card__identity-description textarea,
+  .web-card__identity-panel--variavel .web-card__identity-description textarea {
+    display:block;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    min-height:150px;
+    height:auto;
+    box-sizing:border-box;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+    white-space:pre-wrap;
+  }
+  .web-card__identity-media .web-card__media-controls,
+  .web-card__media--compact .web-card__media-controls {min-width:0;max-width:100%;}
+  .web-card__identity-media .web-card__media-controls > div > div,
+  .web-card__media--compact .web-card__media-controls > div > div {
+    min-width:0;
+    max-width:100%;
+    overflow:hidden;
+  }
+  .web-card__identity-media .web-card__media-controls input[type="url"],
+  .web-card__media--compact .web-card__media-controls input[type="url"] {
+    min-width:0;
+    max-width:100%;
+    text-overflow:ellipsis;
+  }
+  .web-card__folder-title-main,
+  .web-card__variation-summary-main,
+  .web-card__folder-item-info {min-width:0;max-width:100%;}
+  .web-card__folder-title-main h3,
+  .web-card__folder-title-main p,
+  .web-card__folder-item-info strong,
+  .web-card__folder-item-info span {overflow-wrap:anywhere;}
+}
+
+
+/* 3.6C Ajuste 3 — pastas compactas e configuração de venda no modal de 2 etapas.
+   Sem estilos globais de botões/modais e sem ocultar overflow da página. */
+.web-card__variation-summary {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto auto;
+  align-items:center;
+  gap:8px;
+  padding:10px 12px;
+  min-width:0;
+}
+.web-card__variation-summary > .web-card__folder-open {
+  min-width:0;
+  width:100%;
+  flex:none;
+  padding:0!important;
+  text-align:left;
+  white-space:normal;
+}
+.web-card__folder-open-content {min-width:0;max-width:100%;gap:10px;}
+.web-card__variation-summary .web-card__variation-thumb {
+  width:36px;height:36px;flex:0 0 36px;
+}
+.web-card__variation-thumb--symbol {font-size:17px;font-weight:500;color:var(--mobbi-brand-primary);}
+.web-card__variation-summary .web-card__variation-summary-main {min-width:0;flex:1;gap:3px;grid-template-columns:minmax(0,1fr);}
+.web-card__variation-summary-main > strong {font-size:13px;line-height:1.35;overflow-wrap:anywhere;}
+.web-card__variation-summary-main > span {font-size:11px;line-height:1.45;overflow-wrap:anywhere;}
+.web-card__variation-summary .web-card__folder-chevron {font-size:20px;flex:0 0 auto;}
+.web-card__variation-summary > .web-card__variation-price-inline {margin-left:0;min-width:0;}
+.web-card__variation-summary > .web-card__folder-menu {justify-self:end;}
+.web-card__complements .web-card__variation-summary {grid-template-columns:minmax(0,1fr) auto auto;}
+.web-card__complements .web-card__variation-summary-main > span {color:var(--mobbi-text-secondary);}
+
+/* Configuração sempre editada no modal; a pasta mostra só o resumo legível. */
+.web-card__folder-config--compact {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;padding:10px 12px;min-width:0;
+}
+.web-card__folder-config--compact .web-card__folder-config-head {min-width:0;flex:1;gap:3px;}
+.web-card__folder-config--compact .web-card__folder-config-head strong {font-size:12px;}
+.web-card__folder-config--compact .web-card__folder-config-head span {font-size:11px;line-height:1.45;overflow-wrap:anywhere;}
+.web-card__folder-config--compact > button {flex:0 0 auto;}
+.web-card__variation-steps {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0;}
+.web-card__variation-steps > span {
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--mobbi-border);border-radius:6px;
+  padding:9px 7px;text-align:center;font-size:12px;
+  color:var(--mobbi-text-secondary);line-height:1.3;min-width:0;
+}
+.web-card__variation-steps > .web-card__variation-step--current {
+  color:var(--mobbi-brand-primary);background:var(--mobbi-brand-soft);
+  border-color:#d9c6f5;font-weight:650;
+}
+.web-card__variation-steps > .web-card__variation-step--done {color:#347452;}
+.web-card__variation-sale-fields {display:grid;gap:13px;min-width:0;}
+.web-card__variation-sale-limits {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0;}
+.web-card__variation-sale-fields .web-card__combination-toggle {min-height:44px;}
+
+/* Reduzir a largura mínima nas seções; grids e botões acomodam texto sem
+   criar a barra horizontal do documento. Popovers permanecem visíveis. */
+.web-card__variations,.web-card__complements,.web-card__folder-detail,
+.web-card__folder-list-heading,.web-card__variation-list,
+.web-card__identity-layout,.web-card__identity-fields,
+.web-card__variation-summary-main,.web-card__form-actions {min-width:0;max-width:100%;}
+.web-card__folder-list-heading > div {min-width:0;}
+.web-card__folder-list-heading > .web-card__bulk-heading-actions {min-width:0;max-width:100%;flex-wrap:wrap;}
+.web-card__variations > .web-card__folder-anchor .mb-section-header,
+.web-card__complements > .mb-section-header {min-width:0;max-width:100%;}
+
+@media(max-width:700px){
+  .web-card__variation-summary {grid-template-columns:minmax(0,1fr) auto auto;gap:9px 7px;}
+  .web-card__variation-summary > .web-card__folder-open {grid-column:1/-1;min-width:0;flex-basis:auto;}
+  .web-card__variation-summary > .web-card__variation-price-inline {grid-column:1;justify-items:start;text-align:left;}
+  .web-card__variation-summary > button:not(.web-card__folder-open) {grid-column:2;margin:0;}
+  .web-card__variation-summary > .web-card__folder-menu {grid-column:3;}
+  .web-card__complements .web-card__variation-summary {grid-template-columns:minmax(0,1fr) auto auto;}
+  .web-card__complements .web-card__variation-summary > button:not(.web-card__folder-open) {grid-column:2;}
+  .web-card__complements .web-card__variation-summary > .web-card__folder-menu {grid-column:3;}
+  .web-card__folder-config--compact {align-items:flex-start;flex-wrap:wrap;}
+  .web-card__folder-config--compact > button {margin-left:auto;}
+}
+@media(max-width:420px){
+  .web-card__variation-sale-limits {grid-template-columns:minmax(0,1fr);}
+  .web-card__variation-steps > span {font-size:11px;}
+  .web-card__folder-config--compact > button {width:100%;}
+}
+
+
+/* 3.6C Ajuste 6 — mobile: título completo de pasta e opções de complemento
+   com a mesma hierarquia dos itens internos das variações. */
+.web-card__complements .web-card__variation-summary-main > span {
+  font-size:11px;
+  line-height:1.4;
+}
+.web-card__complements .web-card__folder-item--complement {
+  min-width:0;
+  gap:10px;
+}
+.web-card__complements .web-card__folder-item--complement .web-card__folder-item-info {
+  min-width:0;
+  flex:1 1 auto;
+}
+.web-card__complements .web-card__folder-item--complement .web-card__folder-item-info strong {
+  overflow-wrap:break-word;
+  word-break:normal;
+}
+.web-card__complements .web-card__folder-item--complement .web-card__folder-item-price-summary {
+  min-width:0;
+  flex:0 1 120px;
+}
+.web-card__complements .web-card__folder-item--complement .web-card__row-actions {
+  display:flex;
+  flex:0 0 auto;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:6px;
+}
+@media (max-width:980px) {
+  /* Duas linhas quando falta espaço: nunca estreitar o título entre botões. */
+  .web-card__complements .web-card__folder-item--complement .web-card__folder-item-info {
+    flex:1 1 calc(100% - 66px);
+  }
+  .web-card__complements .web-card__folder-item--complement .web-card__folder-item-price-summary {
+    flex:1 1 auto;
+    text-align:left;
+  }
+  .web-card__complements .web-card__folder-item--complement .web-card__row-actions {
+    margin-left:auto;
+  }
+}
+@media (max-width:700px) {
+  /* Voltar e preço na primeira linha; nome e lápis na segunda, sem disputar espaço. */
+  .web-card__variations .web-card__folder-title {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:8px 10px;
+  }
+  .web-card__variations .web-card__folder-title > button:first-child {
+    grid-column:1;
+    grid-row:1;
+    justify-self:start;
+    min-width:0;
+  }
+  .web-card__variations .web-card__folder-title > .web-card__folder-title-main {
+    grid-column:1/-1;
+    grid-row:2;
+    min-width:0;
+    width:100%;
+  }
+  .web-card__variations .web-card__folder-title > .web-card__variation-price-inline {
+    grid-column:2;
+    grid-row:1;
+    justify-self:end;
+    margin:0;
+    min-width:0;
+  }
+  .web-card__variations .web-card__folder-title-name h3 {
+    overflow-wrap:break-word;
+    word-break:normal;
+  }
+}
+@media (max-width:520px) {
+  .web-card__complements .web-card__folder-item--complement .web-card__folder-item-info {
+    flex:1 1 calc(100% - 62px);
+  }
+  .web-card__complements .web-card__folder-item--complement .web-card__folder-item-price-summary {
+    flex:1 1 calc(100% - 130px);
+  }
+  .web-card__complements .web-card__folder-item--complement .web-card__row-actions {
+    justify-content:flex-end;
+  }
+}
+
+
+/* 3.6C Ajuste 7 — Cards compactos, sem alteração estrutural ao marcar seleção. */
+.web-card__folder-config--compact {padding:9px 11px;}
+.web-card__variation-steps > button {
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--mobbi-border);border-radius:6px;
+  padding:9px 7px;text-align:center;font:inherit;font-size:12px;
+  line-height:1.3;color:var(--mobbi-text-secondary);background:#fff;
+  cursor:pointer;min-width:0;
+}
+.web-card__variation-steps > button:focus-visible {
+  outline:2px solid var(--mobbi-brand-primary);outline-offset:2px;
+}
+.web-card__variation-steps > button.web-card__variation-step--current {
+  color:var(--mobbi-brand-primary);background:var(--mobbi-brand-soft);
+  border-color:#d9c6f5;font-weight:650;
+}
+.web-card__variation-fields {display:grid;gap:14px;min-width:0;}
+@media(max-width:420px){
+  .web-card__variation-steps > button {font-size:11px;}
+}
+
+/* O contêiner das pastas é mais estreito que a página, até em tablet.
+   Empilhar preço + ações numa só linha evita 3/4 linhas nos cards. */
+@media(max-width:980px){
+  .web-card__folder-detail .web-card__folder-item--compact {
+    display:grid;
+    grid-template-columns:48px minmax(0,1fr) auto;
+    grid-template-areas:'thumb info info' 'price price actions';
+    align-items:center;
+    gap:7px 10px;
+    min-width:0;
+    padding:10px;
+  }
+  .web-card__folder-detail .web-card__folder-item--compact > .web-card__variation-thumb {
+    grid-area:thumb;margin:0;
+  }
+  .web-card__folder-detail .web-card__folder-item--compact > .web-card__folder-item-info {
+    grid-area:info;min-width:0;max-width:none;flex:auto;
+    align-self:center;
+  }
+  .web-card__folder-detail .web-card__folder-item--compact > .web-card__folder-item-price-summary {
+    grid-area:price;flex:auto;min-width:0;max-width:none;
+    align-self:center;text-align:left;
+  }
+  .web-card__folder-detail .web-card__folder-item--compact > .web-card__row-actions {
+    grid-area:actions;display:flex;flex:auto;justify-content:flex-end;
+    margin:0;gap:6px;min-width:0;
+  }
+  .web-card__folder-detail .web-card__folder-item--selecting {
+    grid-template-columns:48px minmax(0,1fr) auto;
+    grid-template-areas:'thumb info info' 'price price check';
+  }
+  .web-card__folder-detail .web-card__folder-item--selecting > .web-card__bulk-row-check {
+    grid-area:check;align-self:center;justify-self:end;
+    flex:none;width:48px;min-height:48px;margin:0;
+  }
+  .web-card__folder-detail .web-card__folder-item--selecting > .web-card__folder-item-price-summary {
+    justify-self:start;
+  }
+  .web-card__complements .web-card__folder-detail .web-card__folder-item--complement > .web-card__folder-item-info {
+    flex:auto;min-width:0;
+  }
+  .web-card__complements .web-card__folder-detail .web-card__folder-item--complement > .web-card__folder-item-price-summary {
+    flex:auto;text-align:left;
+  }
+  .web-card__complements .web-card__folder-detail .web-card__folder-item--complement > .web-card__row-actions {
+    margin:0;justify-content:flex-end;
+  }
+}
+
+/* Etapa 3.6C · Ajuste 8 — somente menu nas opções internas, sem botão Editar exposto.
+   Menor peso visual sem reduzir a área de toque dos três pontos. */
+.web-card__folder-detail .web-card__folder-item--menu-only {
+  padding-block:8px;
+}
+.web-card__folder-detail .web-card__row-actions--menu-only {
+  gap:0;
+  min-width:42px;
+}
+@media (max-width:980px) {
+  .web-card__folder-detail .web-card__folder-item--menu-only {
+    row-gap:4px;
+    padding:8px 10px;
+  }
+}
+
+/* Etapa 3.6C · Ajuste 9 — menu dos itens internos no mesmo eixo do título.
+   Os itens em seleção por lote continuam com a grade própria do Ajuste 7. */
+@media (max-width:980px) {
+  .web-card__folder-detail .web-card__folder-item--menu-only {
+    grid-template-columns:48px minmax(0,1fr) 42px;
+    grid-template-areas:
+      'thumb info actions'
+      'price price price';
+    align-items:start;
+    column-gap:10px;
+    row-gap:4px;
+  }
+  .web-card__folder-detail .web-card__folder-item--menu-only > .web-card__folder-item-info {
+    grid-area:info;
+    min-width:0;
+    align-self:start;
+  }
+  .web-card__folder-detail .web-card__folder-item--menu-only > .web-card__row-actions--menu-only {
+    grid-area:actions;
+    min-width:42px;
+    width:42px;
+    justify-self:end;
+    align-self:start;
+    margin:-6px -3px 0 0;
+  }
+  .web-card__folder-detail .web-card__folder-item--menu-only > .web-card__folder-item-price-summary {
+    grid-area:price;
+    justify-self:start;
+    text-align:left;
+  }
+}
+
+/* As pastas já são botões semânticos: evidenciar a ação de abrir,
+   sem transformar Editar ou o menu ⋯ em uma segunda ação de navegação. */
+.web-card__variation-summary > .web-card__folder-open--reactive {
+  cursor:pointer;
+  border-radius:6px;
+  transition:background-color 140ms ease;
+}
+.web-card__variation-summary > .web-card__folder-open--reactive .web-card__folder-chevron {
+  transition:transform 140ms ease,color 140ms ease;
+}
+@media (hover:hover) {
+  .web-card__variation-summary > .web-card__folder-open--reactive:hover {
+    background:var(--mobbi-brand-soft)!important;
+  }
+  .web-card__variation-summary > .web-card__folder-open--reactive:hover .web-card__folder-chevron {
+    color:var(--mobbi-brand-primary);
+    transform:translateX(3px);
+  }
+}
+.web-card__variation-summary > .web-card__folder-open--reactive:focus-visible {
+  outline:2px solid var(--mobbi-brand-primary);
+  outline-offset:2px;
+  background:var(--mobbi-brand-soft)!important;
+}
+.web-card__variation-summary > .web-card__folder-open--reactive:active {
+  background:var(--mobbi-brand-soft)!important;
+  transform:translateY(1px);
+}
+@media (prefers-reduced-motion:reduce) {
+  .web-card__variation-summary > .web-card__folder-open--reactive,
+  .web-card__variation-summary > .web-card__folder-open--reactive .web-card__folder-chevron {
+    transition:none;
+  }
+  .web-card__variation-summary > .web-card__folder-open--reactive:active {
+    transform:none;
+  }
+}
+
+/* Etapa 3.6C · Ajuste 11 — alinhamento fixo do "Abrir ›" no celular.
+   Sem pill, moldura nem botão extra: o indicador pertence ao botão de pasta.
+   Apenas até 600px; em tablet/desktop o desenho da V053 é preservado. */
+.web-card__folder-mobile-cta {display:none;}
+@media (max-width:600px) {
+  /* Ícone | texto flexível | ação de largura fixa. O texto longo quebra somente
+     em sua própria coluna, sem deslocar o indicador de abertura. */
+  .web-card__variation-summary > .web-card__folder-open--reactive .web-card__folder-open-content {
+    display:grid;
+    grid-template-columns:36px minmax(0,1fr) 48px;
+    column-gap:10px;
+    align-items:center;
+    width:100%;
+    min-width:0;
+  }
+  .web-card__variation-summary > .web-card__folder-open--reactive .web-card__variation-summary-main {
+    min-width:0;
+    width:100%;
+  }
+  .web-card__variation-summary > .web-card__folder-open--reactive .web-card__folder-chevron {
+    display:none;
+  }
+  .web-card__variation-summary > .web-card__folder-open--reactive .web-card__folder-mobile-cta {
+    display:inline-flex;
+    grid-column:3;
+    align-items:center;
+    justify-content:flex-end;
+    justify-self:end;
+    gap:3px;
+    width:48px;
+    min-width:0;
+    padding:0;
+    border:0;
+    border-radius:0;
+    background:transparent;
+    box-shadow:none;
+    color:var(--mobbi-brand-primary);
+    font-size:11px;
+    font-weight:700;
+    line-height:1.2;
+    white-space:nowrap;
+  }
+  .web-card__variation-summary > .web-card__folder-open--reactive .web-card__folder-mobile-cta-arrow {
+    font-size:17px;
+    font-weight:500;
+    line-height:0.8;
+  }
+  .web-card__variation-summary > .web-card__folder-open--reactive:active .web-card__folder-mobile-cta {
+    color:var(--mobbi-brand-primary-hover);
+  }
+}
+
+/* Etapa 3.6C · Ajuste 12 — correção validada no DOM REAL do Button.
+   O componente compartilhado insere um span de rótulo ao redor do conteúdo.
+   Esse wrapper era inline-flex com largura intrínseca; a grade interna de 48px
+   alinhava "Abrir ›" ao TEXTO, não à borda direita do card.
+   Expandir o wrapper somente nos botões de abrir pastas e somente no mobile. */
+@media (max-width:600px) {
+  .web-card__variation-summary > .web-card__folder-open--reactive > span:first-child {
+    display:flex;
+    flex:1 1 100%;
+    width:100%;
+    min-width:0;
+  }
+}
+
+/* Etapa 3.6C · Ajuste 21 — ações do cabeçalho do detalhe somente no celular.
+   Reutiliza um único CardapioAcoesItem, incluindo seus diálogos e permissões.
+   De 601px em diante o cabeçalho e o botão Editar visível permanecem como na V064. */
+@media(max-width:600px){
+ .web-card__detail-hero-text {flex:1 1 0;min-width:0;}
+ .web-card__detail-hero-text > .web-card__title-with-status {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:6px;min-height:34px;padding-right:40px;}
+ .web-card__detail-hero-text > .web-card__title-with-status > h1 {padding-top:5px;min-width:0;overflow-wrap:anywhere;}
+ .web-card__detail-hero-text > .web-card__title-with-status > .web-card__availability-label {margin-top:7px;justify-self:end;}
+ .web-card__detail-hero-actions {width:100%;padding-top:0;border-top:0;gap:0;}
+ .web-card__detail-hero-actions > .web-card__item-actions {position:absolute;top:16px;right:16px;width:auto;transform:none;gap:0;}
+ .web-card__detail-hero-actions .web-card__item-edit {display:none;}
+ .web-card__detail-hero-actions .web-card__item-menu-edit {display:flex;}
+ .web-card__detail-hero-actions > .web-card__detail-preview-button {width:100%;}
+}
+/* Quando o selo é largo ou a tela é muito estreita, reservar uma linha de
+   status/ações e liberar toda a coluna textual para o nome, sem comprimi-lo. */
+@media(max-width:400px){
+ .web-card__detail-hero-text > .web-card__title-with-status:has(> .web-card__availability-label:not(.web-card__availability-label--active)) {grid-template-columns:minmax(0,1fr) auto;grid-template-rows:34px auto;padding-right:0;}
+ .web-card__detail-hero-text > .web-card__title-with-status:has(> .web-card__availability-label:not(.web-card__availability-label--active)) > h1 {grid-column:1/-1;grid-row:2;padding-top:0;}
+ .web-card__detail-hero-text > .web-card__title-with-status:has(> .web-card__availability-label:not(.web-card__availability-label--active)) > .web-card__availability-label {grid-column:2;grid-row:1;margin-right:40px;}
+}
+@media(max-width:360px){
+ .web-card__detail-hero-text > .web-card__title-with-status {grid-template-columns:minmax(0,1fr) auto;grid-template-rows:34px auto;padding-right:0;}
+ .web-card__detail-hero-text > .web-card__title-with-status > h1 {grid-column:1/-1;grid-row:2;padding-top:0;}
+ .web-card__detail-hero-text > .web-card__title-with-status > .web-card__availability-label {grid-column:2;grid-row:1;margin-right:40px;}
+}
+
+/* 3.7A — categorias: lista leve, ações no menu sem recorte horizontal da tabela. */
+.web-card__category-list {display:grid;min-width:0;border-top:1px solid var(--mobbi-border);}
+.web-card__category-row {display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0;min-height:44px;padding:4px 0;border-bottom:1px solid var(--mobbi-border);font-size:13px;}
+.web-card__category-row > strong {min-width:0;overflow-wrap:anywhere;}
+.web-card__category-row > .web-card__item-menu-wrap {flex:none;}
+
+/* V094 — Ações pareadas: + Adicionar à esquerda de Visualizar prévia. */
+.web-card__detail-preview-button {display:flex;justify-content:flex-end;align-items:center;gap:8px;}
+.web-card__detail-preview-button > button {width:auto;white-space:nowrap;}
+.web-card__preview-units {display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--mobbi-border);font-size:13px;}
+.web-card__preview-units input {width:85px;max-width:35%;height:42px;text-align:center;border:1px solid var(--mobbi-border);border-radius:6px;font:inherit;}
+@media(max-width:700px){.web-card__detail-preview-button{width:100%;}.web-card__detail-preview-button > button{flex:1 1 0;min-width:0;font-size:12px;}}

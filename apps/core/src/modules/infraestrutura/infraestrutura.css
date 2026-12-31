@@ -1,0 +1,100 @@
+/* Infraestrutura — painel administrativo compacto, sem cartões decorativos. */
+.core-infra {width:100%;max-width:1260px;margin:0 auto;display:grid;gap:17px;min-width:0;color:var(--mobbi-text-primary);}
+.core-infra__panel {display:grid;gap:12px;padding:18px;border:1px solid var(--mobbi-border);border-radius:8px;background:var(--mobbi-surface);min-width:0;}
+.core-infra__heading-actions {display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;}
+.core-infra__mode {display:grid;gap:0;min-width:0;}
+.core-infra__routes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);overflow:hidden;}
+.core-infra__route {--core-infra-route-accent:var(--mobbi-brand-primary);display:flex;align-items:center;gap:10px;padding:12px;min-width:0;background:var(--mobbi-surface);}
+.core-infra__route[data-rota="contingencia"] {--core-infra-route-accent:var(--mobbi-warning);}
+.core-infra__route + .core-infra__route {border-left:1px solid var(--mobbi-border);}
+.core-infra__route[data-selected="true"] {background:var(--mobbi-surface-soft);box-shadow:inset 0 -2px var(--core-infra-route-accent);}
+.core-infra__route-icon {display:grid;place-items:center;width:30px;height:30px;flex:none;color:var(--mobbi-text-secondary);}
+.core-infra__route-icon svg {width:22px;height:22px;}
+.core-infra__route[data-selected="true"] .core-infra__route-icon {color:var(--core-infra-route-accent);}
+.core-infra__route-info {display:grid;gap:3px;min-width:0;flex:1;}
+.core-infra__route-info small,.core-infra__route-state {font-size:12px;color:var(--mobbi-text-secondary);line-height:1.35;}
+.core-infra__route-info strong {font-size:13px;font-weight:650;overflow-wrap:anywhere;}
+.core-infra__route-state {white-space:nowrap;}
+.core-infra__route[data-selected="true"] .core-infra__route-state {font-weight:650;color:var(--core-infra-route-accent);}
+.core-infra__mode-control {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 5px;}
+.core-infra__mode-control strong {font-size:13px;font-weight:650;}
+.core-infra__mode-hint {margin:3px 0 0;font-size:12px;line-height:1.5;color:var(--mobbi-text-secondary);}
+.core-infra__mode-switch {display:grid;place-items:center;flex:none;min-width:48px;min-height:44px;padding:4px;border:0;background:transparent;border-radius:var(--mobbi-radius-md);cursor:pointer;}
+.core-infra__mode-switch:focus-visible {outline:3px solid var(--mobbi-brand-ring);outline-offset:2px;}
+.core-infra__mode-switch:disabled {cursor:default;opacity:.65;}
+.core-infra__switch-track {box-sizing:border-box;width:42px;height:24px;border-radius:var(--mobbi-radius-pill);position:relative;display:block;background:var(--mobbi-text-secondary);border:1px solid transparent;}
+.core-infra__switch-thumb {position:absolute;width:16px;height:16px;top:3px;left:3px;background:var(--mobbi-surface);border-radius:50%;transition:transform .16s ease;}
+.core-infra__mode-switch[data-modo="contingencia"] .core-infra__switch-track {background:var(--mobbi-warning);}
+.core-infra__mode-switch[data-modo="contingencia"] .core-infra__switch-thumb {transform:translateX(18px);}
+.core-infra__mode-switch[data-modo="desconhecido"] .core-infra__switch-track {background:var(--mobbi-border);}
+.core-infra__mode-switch[data-modo="desconhecido"] .core-infra__switch-thumb {visibility:hidden;}
+/* Faixa de contexto: três campos equilibrados, sem competir com as rotas. */
+.core-infra__metadata {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:10px 0;background:var(--mobbi-surface-soft);border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);}
+.core-infra__metadata > div {display:grid;align-content:center;gap:5px;min-width:0;padding:2px 16px;}
+.core-infra__metadata > div + div {border-left:1px solid var(--mobbi-border);}
+.core-infra__metadata dt {font-size:12px;line-height:1.4;color:var(--mobbi-text-secondary);}
+.core-infra__metadata dd {margin:0;font-size:13px;line-height:1.4;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.core-infra__integration-note {display:flex;align-items:baseline;gap:7px;margin:0;font-size:12px;line-height:1.5;color:var(--mobbi-text-secondary);}
+.core-infra__integration-note > span {display:inline-block;flex:none;width:6px;height:6px;border-radius:50%;background:var(--mobbi-warning);}
+.core-infra__section-caption {font-size:12px;color:var(--mobbi-text-secondary);}
+.core-infra__actions {display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.core-infra__reason {white-space:normal;overflow-wrap:anywhere;min-width:140px;max-width:420px;}
+.core-infra__actor {white-space:normal;overflow-wrap:anywhere;font-size:12px;color:var(--mobbi-text-secondary);max-width:220px;}
+.core-infra__version {font-variant-numeric:tabular-nums;}
+.core-infra__modal-copy {margin:0 0 12px;font-size:13px;line-height:1.55;color:var(--mobbi-text-secondary);}
+.core-infra__reconcile-filter {display:grid;grid-template-columns:minmax(0,360px) auto;align-items:end;justify-content:start;gap:10px;}
+@media(max-width:700px){.core-infra__panel{padding:13px;}}
+@media(max-width:650px){.core-infra__routes{grid-template-columns:minmax(0,1fr);}.core-infra__route + .core-infra__route{border-left:0;border-top:1px solid var(--mobbi-border);}.core-infra__route[data-selected="true"]{box-shadow:inset 2px 0 var(--core-infra-route-accent);}.core-infra__heading-actions{justify-content:flex-start;}.core-infra__metadata{grid-template-columns:minmax(0,1fr);padding:0 12px;}.core-infra__metadata > div{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:10px 0;}.core-infra__metadata > div + div{border-left:0;border-top:1px solid var(--mobbi-border);}.core-infra__reconcile-filter{grid-template-columns:minmax(0,1fr);}}
+@media(prefers-reduced-motion:reduce){.core-infra__switch-thumb{transition:none;}}
+/* V134 — conciliação compacta, sem painel de estatísticas fictícias. */
+.core-infra__reconcile-summary {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;background:var(--mobbi-surface-soft);border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);font-size:13px;}
+.core-infra__panel > p.core-infra__section-caption {margin:0;}
+/* V134A — consulta por intenção, sem painéis simultâneos. */
+/* V134B — abas e seleção com os estilos canônicos do Core. */
+.core-infra__consulta-modos {justify-self:stretch;}
+/* Somente o reset do elemento button: o visual vem de mb-tabs__link. */
+.core-infra__consulta-tab {border-top:0;border-left:0;border-right:0;border-radius:0;background:transparent;font-family:inherit;cursor:pointer;}
+.core-infra__consulta-tab:disabled {opacity:.65;cursor:not-allowed;}
+.core-infra__consulta-toolbar {display:flex;align-items:center;justify-content:flex-start;gap:16px;flex-wrap:wrap;}
+.core-infra__consulta-filtros {display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.core-infra__consulta-metricas {display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.core-infra__consulta-metricas > div {display:grid;gap:3px;}
+.core-infra__consulta-metricas > div + div {border-left:1px solid var(--mobbi-border);padding-left:16px;}
+.core-infra__consulta-metricas span {color:var(--mobbi-text-secondary);font-size:12px;}
+.core-infra__consulta-metricas strong {font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;}
+.core-infra__consulta-table {table-layout:auto;}
+.core-infra__consulta-table th:first-child {width:100%;}
+.core-infra__consulta-table td:first-child {overflow-wrap:anywhere;}
+.core-infra__consulta-table th.core-infra__consulta-count,.core-infra__consulta-table td.core-infra__consulta-count {text-align:center;white-space:nowrap;padding-inline:16px;font-variant-numeric:tabular-nums;}
+.core-infra__consulta-table th.core-infra__consulta-action,.core-infra__consulta-table td.core-infra__consulta-action {text-align:right;white-space:nowrap;}
+.core-infra__consulta-row-actions {justify-content:flex-end;flex-wrap:nowrap;gap:4px;}
+.core-infra__consulta-pagination {justify-content:flex-end;}
+@media(max-width:650px){
+  .core-infra__consulta-toolbar > button {width:100%;}
+  .core-infra__consulta-metricas {gap:12px;}
+  .core-infra__consulta-metricas > div + div {padding-left:12px;}
+  .core-infra__reconcile-summary > button {width:100%;}
+  .core-infra__consulta-table {min-width:540px;}
+}
+/* Conciliação operacional: ações do design system, detalhes somente quando abertos. */
+.core-infra__operacional-detalhes {display:grid;gap:8px;padding:12px;border:1px solid var(--mobbi-border);border-radius:var(--mobbi-radius-md);background:var(--mobbi-surface);white-space:normal;}
+.core-infra__operacional-detalhes > details {border-top:1px solid var(--mobbi-border);padding-top:8px;}
+.core-infra__operacional-detalhes summary {cursor:pointer;font-weight:600;}
+.core-infra__operacional-detalhes p {margin:6px 0;overflow-wrap:anywhere;}
+.core-infra__operacional-detalhes pre {white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;}
+
+/* Progresso confirmado da conciliação; usa somente os tokens do MOBBI. */
+.core-infra__progress {display:grid;gap:10px;min-width:0;}
+.core-infra__progress-heading {display:flex;justify-content:space-between;align-items:center;gap:12px;}
+.core-infra__progress-count {color:var(--mobbi-brand-primary);font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.core-infra__progress > p {margin:0;overflow-wrap:anywhere;}
+.core-infra__progress-bar {appearance:none;width:100%;height:10px;border:0;border-radius:var(--mobbi-radius-pill);overflow:hidden;background:var(--mobbi-brand-soft);color:var(--mobbi-brand-primary);}
+.core-infra__progress-bar::-webkit-progress-bar {background:var(--mobbi-brand-soft);border-radius:var(--mobbi-radius-pill);}
+.core-infra__progress-bar::-webkit-progress-value {background:var(--mobbi-brand-primary);border-radius:var(--mobbi-radius-pill);}
+.core-infra__progress-bar::-moz-progress-bar {background:var(--mobbi-brand-primary);border-radius:var(--mobbi-radius-pill);}
+.core-infra__progress-modules {display:grid;gap:8px;border-top:1px solid var(--mobbi-border);border-bottom:1px solid var(--mobbi-border);padding:12px 0;}
+.core-infra__progress-module {display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:13px;}
+.core-infra__progress-module strong {font-variant-numeric:tabular-nums;white-space:nowrap;}
+.core-infra__progress-marker {text-align:center;color:var(--mobbi-text-secondary);font-weight:700;}
+.core-infra__progress-marker[data-state="done"] {color:var(--mobbi-success);}
+.core-infra__progress-marker[data-state="attention"] {color:var(--mobbi-warning);}

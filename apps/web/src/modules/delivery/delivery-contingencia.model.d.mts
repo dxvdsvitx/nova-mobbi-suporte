@@ -1,0 +1,9 @@
+export const COLECAO_DELIVERY_CF:string;
+export function criarDeliveryCF(...args:any[]):any;
+export function estadoInicialDelivery():any;
+export function prontoDeliveryCF(...args:any[]):any;
+export function aplicarEventoDeliveryCF(...args:any[]):any;
+export function adicionarEventoDeliveryCF(...args:any[]):any;
+export function historicoDeliveryCF(...args:any[]):any;
+export function projetarDeliveryCF(...args:any[]):any;
+export function conferirDeliveryCF(...args:any[]):any;
